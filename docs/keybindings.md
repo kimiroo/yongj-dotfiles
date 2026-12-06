@@ -12,6 +12,8 @@
 | Super+PrtScr / PrtScr | 현재 모니터 저장+복사 / 복사만 |
 | Super+Shift+PrtScr / Shift+PrtScr | 전체 화면 저장+복사 / 복사만 |
 | Super+Shift+Escape | 전원 메뉴 (바 전원 버튼과 같은 패널) |
+| Super+` | 드롭다운 터미널 (Ghostty, 화면 위 가운데, 어느 태그에서든 같은 창) |
+| Super+,/. / Super+Shift+,/. | 왼쪽/오른쪽 모니터 포커스 / 창 보내기 (Alt+Shift·Super+Alt+←/→ 대체) |
 | Super+H/J/K/L, Super+방향키 | 포커스 이동 (같은 동작. vim 키는 nvim 연습 겸) |
 | Super+Shift+H/J/K/L, Super+Shift+방향키 | 창 위치 바꾸기 |
 | Super+1~9 / Super+Shift+1~9 | 태그 가기 / 창을 그 태그로 보내기 (i3) |
@@ -29,7 +31,7 @@ Super+Shift+C 설정 다시 읽기 · Super+Shift+D GTK 라이트/다크
 Super+Up/Down 위아래 포커스(방향키 체계) · Super+Shift+Space 띄우기/타일 ·
 Super+W 레이아웃 바꾸기 · Super+−/Super+Shift+− 스크래치패드 · Alt+Tab 창 전환 · Super+Tab 오버뷰
 
-**모니터**: Super+,/. 모니터 포커스 · Super+Shift+,/. 창을 옆 모니터로
+**모니터**: (적용됨) · Super+Shift+,/. 창을 옆 모니터로
 
 **앱에 돌려줄 것(지금 Mango가 가로챔)**: Alt+Q/F/A/Z/X/E/\\, Alt+Enter, Ctrl+Alt+방향키(크기), Ctrl+Shift+방향키(이동)
 
@@ -38,3 +40,13 @@ Super+W 레이아웃 바꾸기 · Super+−/Super+Shift+− 스크래치패드 �
 2. ~~Super+D~~ → 안 씀(바탕화면 보기 스크립트 만들었다가 삭제, 12-06)
 3. ~~Super+Up/Down~~ → 포커스 이동(i3)으로. 최소화는 작업 표시줄이 없어 되살리기 불편 → 안 씀. 전체 화면은 Super+F(적용, 12-06)
 4. 지금 쓰는 키 중 남길 것 (Alt+Enter 터미널, Alt+방향 포커스 등)
+
+## Good to know (나중에 시도)
+
+- **창 묶기(그룹, 탭처럼)**: 여러 창을 한 칸에 겹쳐 두고 위 탭 막대로 오감. 창을 많이 여는 습관에 유용할 듯.
+  - `groupjoin,left|right|up|down`: 그 방향 창과 묶기 · `groupfocus,next|prev`: 묶음 안에서 전환 · `groupleave`: 빼기
+  - `togglegroupbar`: 탭 막대 켜고 끄기. 막대 색은 `group_bar_decorate_*`로 이미 팔레트에 맞춰 둠
+  - 키 후보: Super+Ctrl+H/J/K/L 묶기, Super+W 묶음 안 전환, Super+Ctrl+U 빼기 (써 보고 결정)
+- `view_insert,prev|next`: 지금 태그 옆에 빈 태그 끼워 넣고 이동
+- `focus_window_or_workspace,dir`: 그 방향에 창이 없으면 옆 태그로 넘어가는 포커스 (HJKL에 써 볼 만함)
+- `toggle_special_tag` / `tag_special_tag`: 타일 배치되는 스크래치패드(오버레이 태그)
