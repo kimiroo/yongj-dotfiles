@@ -1,2 +1,5 @@
 [Hotkey/TriggerKeys]
 0=Hangul
+
+[Behavior/DisabledAddons]
+0=clipboard
