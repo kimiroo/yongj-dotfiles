@@ -2,7 +2,8 @@
 """screenshot: take a screenshot and copy it to the clipboard (optionally also save it).
 
   screenshot region   [--save]   drag a free rectangle (Esc cancels)
-  screenshot window   [--save]   click one of the visible windows
+  screenshot window   [--save]   click one of the visible windows: its own content, even where other
+                                 windows cover it (grim -T); if the app refuses that, the visible area
   screenshot monitor  [--save]   the monitor under the mouse
   screenshot all      [--save]   every monitor
   --delay <seconds>              wait first (the chooser uses it so its own panel is gone)
@@ -41,39 +42,49 @@ def pictures_dir():
     return os.path.join(d, "Screenshots")
 
 
-def window_boxes():
-    """'x,y wxh' for every window visible now (on an active tag of its monitor)."""
+def visible_clients():
+    """Windows visible now (on an active tag of their monitor)."""
     mons = mmsg("get", "all-monitors")
     mons = mons.get("monitors", mons) if isinstance(mons, dict) else mons
     active = {m["name"]: {t["index"] for t in m.get("tags", []) if t["is_active"]} for m in mons}
     clients = mmsg("get", "all-clients").get("clients", [])
-    boxes = []
-    for c in clients:
-        if c.get("is_minimized") or not set(c.get("tags", [])) & active.get(c.get("monitor"), set()):
-            continue
-        boxes.append(f"{c['x']},{c['y']} {c['width']}x{c['height']}")
-    return "\n".join(boxes)
+    return [c for c in clients if not c.get("is_minimized")
+            and set(c.get("tags", [])) & active.get(c.get("monitor"), set())]
+
+
+def box(c):
+    return f"{c['x']},{c['y']} {c['width']}x{c['height']}"
 
 
 def grim_args(mode):
-    """Arguments for grim, or None when the user cancelled the selection."""
+    """List of grim argument sets to try in order, or None when the user cancelled."""
     if mode == "all":
-        return []
+        return [[]]
     if mode == "monitor":
         mon = mmsg("get", "cursorpos").get("monitor")
-        return ["-o", mon] if mon else []
+        return [["-o", mon] if mon else []]
     if mode == "region":
         r = run(SLURP + ["-d"])
     elif mode == "window":
-        r = run(SLURP + ["-r"], input=window_boxes())
+        clients = visible_clients()
+        r = run(SLURP + ["-r"], input="\n".join(box(c) for c in clients))
     else:
         raise SystemExit(__doc__)
     geom = r.stdout.strip()
-    return ["-g", geom] if r.returncode == 0 and geom else None
+    if r.returncode != 0 or not geom:
+        return None
+    tries = [["-g", geom]]
+    if mode == "window":
+        picked = next((c for c in clients if box(c) == geom), None)
+        if picked and picked.get("foreign_toplevel_id"):
+            # the window's own content (not covered by others); some apps (e.g. Firefox with
+            # Mango 0.19) fail with "Invalid stride" -> fall back to the visible area
+            tries.insert(0, ["-T", picked["foreign_toplevel_id"]])
+    return tries
 
 
-def notify(path, saved):
-    title = "Screenshot copied" + (" and saved" if saved else "")
+def notify(path, saved, note=""):
+    title = "Screenshot copied" + (" and saved" if saved else "") + note
     body = path if saved else "In the clipboard"
     if saved:
         # wait for the click in the background, so this command returns right away
@@ -92,8 +103,8 @@ def main(argv):
     mode, save = argv[0], "--save" in argv
     if "--delay" in argv:
         time.sleep(float(argv[argv.index("--delay") + 1]))
-    args = grim_args(mode)
-    if args is None:
+    tries = grim_args(mode)
+    if tries is None:
         return 1  # cancelled
     if save:
         d = pictures_dir()
@@ -103,12 +114,16 @@ def main(argv):
         fd, path = tempfile.mkstemp(prefix="screenshot-", suffix=".png",
                                     dir=os.environ.get("XDG_RUNTIME_DIR"))
         os.close(fd)
-    if run(["grim", *args, path]).returncode != 0:
+    for n, args in enumerate(tries):
+        if run(["grim", *args, path]).returncode == 0:
+            break
+    else:
         run(["notify-send", "-u", "critical", "-a", "Screenshot", "Screenshot failed"])
         return 1
+    note = " (visible area)" if mode == "window" and n > 0 else ""
     with open(path, "rb") as f:
         subprocess.run(["wl-copy", "--type", "image/png"], stdin=f)
-    notify(path, save)
+    notify(path, save, note)
     return 0
 
 

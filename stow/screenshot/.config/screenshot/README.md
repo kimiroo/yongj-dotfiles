@@ -9,6 +9,9 @@
 - 스크립트: `~/.config/screenshot/screenshot region|window|monitor|all [--save] [--delay 초]`
 - 항상 클립보드에 PNG 복사. `--save`면 `$(xdg-user-dir PICTURES)/Screenshots/날짜_시각.png`에도 저장하고
   알림의 Open 버튼으로 열기. 저장 안 한 것은 `$XDG_RUNTIME_DIR`의 임시 파일(로그아웃하면 사라짐)
-- 창 선택: 지금 보이는 창 테두리 중 하나를 클릭(Mango `mmsg`로 창 위치를 받아 slurp에 넘김)
+- 창 선택: 지금 보이는 창 테두리 중 하나를 클릭(Mango `mmsg`로 창 위치를 받아 slurp에 넘김).
+  찍기는 창 단위 캡처(`grim -T <foreign_toplevel_id>`) → 다른 창에 가려져도 그 창 내용만 온전히(테두리 제외).
+  Mango 0.19 + Firefox는 `Invalid stride`로 실패 → 화면에 보이는 영역으로 대신 찍고 알림에 "(visible area)" 표시.
+  (Ghostty 등은 성공. Mango가 고치면 Firefox도 자동으로 창 단위로 찍힘)
 - 선택 창은 셸 팝업 모듈 `~/.config/shell-popups/screenshot`(다른 팝업과 같은 모양)
 - 도구: grim, slurp, wl-clipboard, libnotify (전부 fedora). slurp 색은 팔레트
