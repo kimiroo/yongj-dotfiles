@@ -8,15 +8,16 @@
 |---|---|
 | Super+T, Super+Enter | 터미널 (Ghostty) — Super+T는 Hyprland 때 습관 |
 | Super+F | 전체 화면 토글 (i3) |
-| Super+D | 바탕화면 보기 (윈도우식, 다시 누르면 복귀) — `stow/show-desktop` |
+| Super+H/J/K/L | 포커스 이동 (vim 키, nvim 연습 겸) |
+| Super+Shift+H/J/K/L | 창 위치 바꾸기 |
 | (마우스 가운데 클릭) | 앱에 돌려줌 (예전: 창 최대화) |
 
 ## 초안 (아직 미적용)
 **실행·시스템**: Super+Space 런처 · Super+E 파일 · Super+V 클립보드 · Super+N 알림 센터 ·
-Super+L 잠금 · Super+Escape 전원 메뉴 · Super+Shift+S/Print 영역 스크린샷 · Shift+Print 전체 ·
+Super+Escape 잠금(지금 그대로) · 전원 메뉴 키는 미정 · Super+Shift+S/Print 영역 스크린샷 · Shift+Print 전체 ·
 Super+Shift+C 설정 다시 읽기 · Super+Shift+D GTK 라이트/다크
 
-**창**: Super+Q·Alt+F4 닫기 · Super+방향키/HJK(L) 포커스 · Super+Shift+방향 창 위치 · Super+Ctrl+방향 크기 ·
+**창**: Super+Q·Alt+F4 닫기 · Super+방향키 포커스(HJKL과 같은 동작) · Super+Shift+방향 창 위치 · Super+Ctrl+방향 크기 ·
 Super+Up/Down 위아래 포커스(방향키 체계) · Super+Shift+Space 띄우기/타일 ·
 Super+W 레이아웃 바꾸기 · Super+−/Super+Shift+− 스크래치패드 · Alt+Tab 창 전환 · Super+Tab 오버뷰
 
@@ -26,7 +27,7 @@ Super+,/. 모니터 포커스 · Super+Shift+,/. 창을 옆 모니터로
 **앱에 돌려줄 것(지금 Mango가 가로챔)**: Ctrl+1~9, Ctrl+←/→, Alt+1~9, Alt+방향키, Alt+Q/F/A/Z/X/E/\\, Alt+Enter
 
 ## 정할 것
-1. Super+L: 잠금(윈도우) vs 오른쪽 포커스(i3 HJKL). 추천: 잠금, 포커스는 방향키 위주
-2. ~~Super+D~~ → 바탕화면 보기로 결정·적용(12-06)
+1. ~~Super+L~~ → HJKL 포커스(오른쪽). 잠금은 Super+Escape 유지(12-06)
+2. ~~Super+D~~ → 안 씀(바탕화면 보기 스크립트 만들었다가 삭제, 12-06)
 3. ~~Super+Up/Down~~ → 포커스 이동(i3)으로. 최소화는 작업 표시줄이 없어 되살리기 불편 → 안 씀. 전체 화면은 Super+F(적용, 12-06)
 4. 지금 쓰는 키 중 남길 것 (Alt+Enter 터미널, Alt+방향 포커스 등)
