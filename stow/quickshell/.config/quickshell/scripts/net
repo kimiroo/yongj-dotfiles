@@ -86,7 +86,10 @@ def wifi_psk(dev, ssid, sec, auto="yes"):
     if rc != 0:
         return 1
     # set the key through nmcli's editor on stdin, not on the command line
-    rc, _ = nm("connection", "edit", "id", ssid, stdin=f"set wifi-sec.psk {pw}\nsave yes\nquit\n")
+    # ("save persistent": "save yes" is not valid here; the editor still exits 0, so check its output)
+    rc, out = nm("connection", "edit", "id", ssid, stdin=f"set wifi-sec.psk {pw}\nsave persistent\nquit\n")
+    if rc == 0 and "successfully updated" not in out:
+        rc = 1
     if rc == 0:
         rc, _ = nm("connection", "up", "id", ssid, timeout=40)
     if rc != 0:
