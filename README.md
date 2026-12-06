@@ -126,6 +126,7 @@ desktop-baseline/
 | wtype | fedora | 붙여넣기 키 대신 누르기 | cliphist-paste 모듈용 |
 | swayidle | fedora | 자동 잠금 | swaylock은 원래 설치돼 있었음 |
 | gtklock | fedora | 잠금 화면(12-07부터 비상용: Quickshell이 꺼져 있을 때) | swaylock은 원 하나뿐이라 시계·비밀번호 칸이 있는 gtklock으로. 기본 모양(CSS 없음). swaylock-effects는 Terra에만, hyprlock은 둘 다 없음 |
+| wlrctl | fedora | 로그인 화면에서 마우스를 주 모니터 가운데로(가상 포인터) | `/usr/local/bin/greeter`. 모니터 모드 전환 때 포인터가 다른 모니터로 밀려나서 |
 | wlopm | fedora | 모니터 끄기/켜기 | wlroots output-power 프로토콜(Mango 지원). 컴포지터 무관 |
 
 이미 설치돼 있던 것 중 이번에 쓴 것: `waybar`, `fuzzel`(updates), `plocate`, `python3`, `glib2`(gio),
