@@ -448,7 +448,8 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] **wine-sni-bridge 패치 적용**: Wine 앱(게임·카톡)을 다 끈 상태에서 `systemctl --user restart wine-sni-bridge`
   → 앱 실행 → 트레이 아이콘이 흰 창 대신 각자 그림인지(실행 중에 다시 시작하면 Wine이 아이콘을 따로 큰 창으로 띄움)
 - [ ] Wine 트레이 아이콘 우클릭 → 그 앱 자체 메뉴가 뜨는지
-- [ ] 카카오톡 창이 전부 떠 있는 창으로 열리는지(Steam으로 띄운 Proton 앱 = `steam_proton`, 다른 비 Steam Proton 앱도 같이 뜸)
+- [ ] 카카오톡 떠 있는 창: Bottles → KakaoTalk 병 → 설정 → 환경 변수에 `SteamGameId` = `kakaotalk` 추가 후 카톡 다시 실행
+  (soda 러너는 Proton 계열이라 창 이름이 `steam_proton` → 이 변수로 `steam_app_kakaotalk`이 됨, 규칙은 `kakaotalk` 포함 이름)
 - [ ] Wi-Fi 암호 연결(핫스팟, WPA3) 다시
 - [ ] 바의 한/EN 배지가 한영 키를 따라 바뀌는지, 클릭 전환
 - [ ] 볼륨 팝업: Apps에 재생 중인 앱(게임·Firefox) 표시(12-07 수정), LG ULTRAGEAR ↔ BM22LH 전환(소리 따라가는지), 우클릭 숨기기·Hidden에서 되살리기

@@ -14,13 +14,20 @@ except Exception: print(0)')
 y=$(printf '%s' "$pos" | python3 -I -c 'import json,sys
 try: print(int(json.load(sys.stdin)["y"]))
 except Exception: print(0)')
-bridge=$(mmsg get all-clients 2>/dev/null | python3 -I -c 'import json,sys
+# movewin reads "-N" / "+N" as a relative move and a plain N as a position, so a position above y=0 cannot
+# be given directly: move by the difference from where the window is now
+move=$(mmsg get all-clients 2>/dev/null | python3 -I -c '
+import json, sys
+tx, ty = int(sys.argv[1]) - 16, int(sys.argv[2]) - 16
 try:
-    print(next(c["id"] for c in json.load(sys.stdin)["clients"] if c["appid"] == "wine-sni-bridge"))
+    c = next(c for c in json.load(sys.stdin)["clients"] if c["appid"] == "wine-sni-bridge")
 except Exception:
-    pass')
+    sys.exit()
+f = lambda d: ("+%d" % d) if d >= 0 else ("-%d" % -d)
+print("movewin,%s,%s client,%d" % (f(tx - c["x"]), f(ty - c["y"]), c["id"]))
+' "$x" "$y")
 case $want in
-    wine-tray-*) [ -n "$bridge" ] && mmsg dispatch "movewin,$((x - 16)),$((y - 16))" "client,$bridge" >/dev/null ;;
+    wine-tray-*) [ -n "$move" ] && mmsg dispatch $move >/dev/null ;;
 esac
 for it in $(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
             org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems | grep -o '"[^"]*"' | tr -d '"'); do
