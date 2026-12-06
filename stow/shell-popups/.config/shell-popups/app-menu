@@ -26,7 +26,7 @@ OTHER = ("Other", "Other")
 CSS = """
 .pane + .pane { border-left: 1px solid @bl_border; }
 .row .arrow { color: @bl_muted; font-size: 9px; }
-.row.active .arrow { color: @bl_accent; }
+.row.open .arrow, .row.hover .arrow { color: @bl_accent; }
 """
 
 
@@ -78,8 +78,8 @@ def build(on_launch):
 
     def activate(cat_row, key):
         for r in rows:
-            r.get_style_context().remove_class("active")
-        cat_row.get_style_context().add_class("active")
+            r.get_style_context().remove_class("open")
+        cat_row.get_style_context().add_class("open")
         # right starts hidden via no_show_all; show_all() is a no-op while that flag is set
         right.set_no_show_all(False)
         right.show_all()

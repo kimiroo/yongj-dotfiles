@@ -19,16 +19,7 @@ from popup import Gtk, label  # noqa: E402
 CAFFEINE = os.path.expanduser("~/.config/caffeine/caffeine")
 
 CSS = """
-.cafmenu .icon { font-family: "Font Awesome 7 Free"; font-weight: 900; color: @bl_muted; min-width: 18px; }
-.cafmenu .row.hover .icon { color: @bl_fg; }
-.cafmenu .row.active .icon, .cafmenu .check { color: @bl_accent; }
-.cafmenu .status { padding: 9px 14px 7px 14px; }
-.cafmenu separator { background: @bl_border; min-height: 1px; margin: 0; }
-.cafmenu entry { background: @bl_surface; color: @bl_fg; border: 1px solid @bl_border;
-                 padding: 3px 8px; margin: 4px 12px 8px 12px; min-height: 0; }
-.cafmenu entry:focus { border-color: @bl_accent; }
-.cafmenu .hint { font-size: 12px; padding: 8px 14px 0 14px; }
-.cafmenu .error { color: @bl_urgent; padding: 0 14px 6px 14px; font-size: 12px; }
+.cafmenu .check { color: @bl_accent; }
 """
 
 
@@ -52,9 +43,8 @@ def icon(glyph):
 
 class Panel:
     def __init__(self):
-        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.box = popup.panel_box(250)
         self.box.get_style_context().add_class("cafmenu")
-        self.box.set_size_request(240, -1)
         self.error = None
         self.rebuild()
         popup.every(1000 * 20, self.refresh_status, self.box)
@@ -69,7 +59,7 @@ class Panel:
 
     def refresh_status(self):
         if self.status_label is not None:
-            self.status_label.set_text(f"Caffeine — {json.loads(caf('status', '--json').stdout)['text']}")
+            self.status_label.set_text(json.loads(caf("status", "--json").stdout)["text"])
         return True
 
     def rebuild(self):
@@ -81,28 +71,24 @@ class Panel:
             "presets", ["15m", "30m", "1h", "2h"])
         add = lambda w: self.box.pack_start(w, False, False, 0)  # noqa: E731
 
-        self.status_label = label(f"Caffeine — {st['text']}", "status", "muted")
-        add(self.status_label)
-        add(Gtk.Separator())
+        add(popup.title("Caffeine"))
+        self.status_label = label(st["text"], "muted")
+        add(popup.inset(self.status_label, 0, 6))
 
-        r = popup.menu_row("Indefinite", icon(""), on_click=lambda _w: self.act("start", "indefinite"))
-        if cur and cur["mode"] == "indefinite":
-            r.get_style_context().add_class("active")
-        add(r)
+        add(popup.menu_row("Indefinite", icon(""), on_click=lambda _w: self.act("start", "indefinite"),
+                           current=bool(cur and cur["mode"] == "indefinite")))
         for i, p in enumerate(cfg_presets):
-            r = popup.menu_row(human(p), icon(""),
-                               on_click=lambda _w, i=i: self.act("start", "preset", str(i)))
-            if cur and cur["mode"] == "timer" and cur.get("label") == p:
-                r.get_style_context().add_class("active")
-            add(r)
+            add(popup.menu_row(human(p), icon(""),
+                               on_click=lambda _w, i=i: self.act("start", "preset", str(i)),
+                               current=bool(cur and cur["mode"] == "timer" and cur.get("label") == p)))
 
         # GTK3 hides an entry's placeholder while it has focus (it gets it on open): use a label
-        add(label("Custom — 1h30m, 45m or until 18:00, then Enter", "hint", "muted"))
+        add(popup.heading("Custom — 1h30m, 45m or until 18:00, Enter"))
         entry = Gtk.Entry()
         entry.connect("activate", self.custom)
-        add(entry)
+        add(popup.inset(entry, 2, 8))
         if self.error:
-            add(label(self.error, "error"))
+            add(popup.note(self.error, "error"))
         add(Gtk.Separator())
 
         check = label("" if st["keep_display_on"] else "", "icon", "check", xalign=0.5)

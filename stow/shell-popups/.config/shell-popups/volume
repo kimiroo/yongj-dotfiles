@@ -15,12 +15,7 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 import popup  # noqa: E402
 from popup import Gtk, label  # noqa: E402
 
-CSS = """
-.device { background: transparent; border: none; padding: 5px 8px; }
-.device:hover { background: @bl_surface2; }
-.device.current { box-shadow: inset 2px 0 @bl_accent; }
-.device.current label { color: @bl_fg; }
-"""
+CSS = ""
 
 
 def pactl_json(*args):
@@ -56,10 +51,7 @@ def build():
     inputs = pactl_json("list", "sink-inputs")
     cur = next((s for s in sinks if s["name"] == default), sinks[0] if sinks else None)
 
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-    popup.pad(box)
-    box.set_size_request(340, -1)
-    box.pack_start(label("Volume", "big"), False, False, 0)
+    box = popup.panel_box(340)
 
     if cur:
         pct = label(f"{vol_percent(cur):3d}%", "mono", xalign=1.0)
@@ -71,35 +63,31 @@ def build():
             pactl("set-sink-volume", "@DEFAULT_SINK@", f"{v}%")
             pct.set_text(f"{v:3d}%")
 
+        box.pack_start(popup.title("Volume", mute), False, False, 0)
         row = Gtk.Box(spacing=10)
         row.pack_start(slider(vol_percent(cur), set_out), True, True, 0)
         row.pack_start(pct, False, False, 0)
-        row.pack_start(mute, False, False, 0)
-        box.pack_start(row, False, False, 0)
+        box.pack_start(popup.inset(row), False, False, 0)
+    else:
+        box.pack_start(popup.title("Volume"), False, False, 0)
 
-    box.pack_start(label("Output device", "heading"), False, False, 4)
+    box.pack_start(popup.heading("Output device"), False, False, 0)
     for s in sinks:
-        b = Gtk.Button()
-        b.get_style_context().add_class("device")
-        lab = label(s.get("description") or s["name"], "muted" if s["name"] != default else "")
-        lab.set_ellipsize(3)  # END
-        lab.set_max_width_chars(40)
-        b.add(lab)
-        if s["name"] == default:
-            b.get_style_context().add_class("current")
 
-        def choose(_b, name=s["name"]):
+        def choose(_w, name=s["name"]):
             pactl("set-default-sink", name)
             for i in pactl_json("list", "sink-inputs"):
                 pactl("move-sink-input", str(i["index"]), name)
             rebuild()
 
-        b.connect("clicked", choose)
-        box.pack_start(b, False, False, 0)
+        is_default = s["name"] == default
+        box.pack_start(popup.menu_row(s.get("description") or s["name"], on_click=choose,
+                                      muted=not is_default, current=is_default, max_chars=38),
+                       False, False, 0)
 
-    box.pack_start(label("Apps", "heading"), False, False, 4)
+    box.pack_start(popup.heading("Apps"), False, False, 0)
     if not inputs:
-        box.pack_start(label("No apps playing audio", "muted"), False, False, 0)
+        box.pack_start(popup.note("No apps playing audio"), False, False, 0)
     for i in inputs:
         props = i.get("properties", {})
         name = props.get("application.name") or props.get("media.name") or f"#{i['index']}"
@@ -109,11 +97,11 @@ def build():
             pactl("set-sink-input-volume", str(idx), f"{v}%")
             pl.set_text(f"{v:3d}%")
 
-        box.pack_start(label(name), False, False, 0)
+        box.pack_start(popup.inset(label(name), 4, 0), False, False, 0)
         r = Gtk.Box(spacing=10)
         r.pack_start(slider(vol_percent(i), set_app), True, True, 0)
         r.pack_start(pct, False, False, 0)
-        box.pack_start(r, False, False, 0)
+        box.pack_start(popup.inset(r, 0, 4), False, False, 0)
     return box
 
 

@@ -16,11 +16,7 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 import popup  # noqa: E402
 from popup import GLib, Gtk, label  # noqa: E402
 
-CSS = """
-.device { background: transparent; border: none; padding: 6px 8px; }
-.device:hover { background: @bl_surface2; }
-.device.connected { box-shadow: inset 2px 0 @bl_accent; }
-"""
+CSS = ""
 SCAN_SECONDS = 10
 
 
@@ -57,16 +53,11 @@ class Panel:
     def __init__(self):
         self.busy = {}       # mac -> status text while an action runs
         self.scanning = False
-        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        popup.pad(self.box)
-        self.box.set_size_request(340, -1)
-        head = Gtk.Box(spacing=10)
-        head.pack_start(label("Bluetooth", "big"), True, True, 0)
+        self.box = popup.panel_box(340)
         self.power = Gtk.ToggleButton(label="On")
         self.power.connect("toggled", self.on_power)
-        head.pack_start(self.power, False, False, 0)
-        self.box.pack_start(head, False, False, 0)
-        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.box.pack_start(popup.title("Bluetooth", self.power), False, False, 0)
+        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.box.pack_start(self.body, False, False, 0)
         self._sync_power = True
         self.refresh()
@@ -109,19 +100,8 @@ class Panel:
 
     # --- view ---
     def device_button(self, mac, name, status, connected, on_click):
-        b = Gtk.Button()
-        b.get_style_context().add_class("device")
-        if connected:
-            b.get_style_context().add_class("connected")
-        row = Gtk.Box(spacing=12)
-        n = label(name, "" if connected else "muted")
-        n.set_ellipsize(3)
-        n.set_max_width_chars(28)
-        row.pack_start(n, True, True, 0)
-        row.pack_end(label(status, "muted", xalign=1.0), False, False, 0)
-        b.add(row)
-        b.connect("clicked", lambda *_: on_click())
-        return b
+        return popup.menu_row(name, trail=status, on_click=lambda _w: on_click(),
+                              muted=not connected, current=connected, max_chars=28)
 
     def refresh(self):
         on = powered()
@@ -132,14 +112,14 @@ class Panel:
         for c in self.body.get_children():
             self.body.remove(c)
         if not on:
-            self.body.pack_start(label("Bluetooth is off", "muted"), False, False, 0)
+            self.body.pack_start(popup.note("Bluetooth is off"), False, False, 0)
             self.body.show_all()
             return False
 
         paired = devices("Paired")
-        self.body.pack_start(label("Paired devices", "heading"), False, False, 4)
+        self.body.pack_start(popup.heading("Paired devices"), False, False, 0)
         if not paired:
-            self.body.pack_start(label("None", "muted"), False, False, 0)
+            self.body.pack_start(popup.note("None"), False, False, 0)
         for mac, name in paired:
             i = info(mac)
             status = self.busy.get(mac) or ("Connected" if i["connected"] else "")
@@ -152,13 +132,10 @@ class Panel:
         known = {m for m, _ in paired}
         found = [(m, n) for m, n in devices() if m not in known
                  and n.replace("-", ":") != m]  # skip nameless devices (name == address)
-        head = Gtk.Box(spacing=10)
-        head.pack_start(label("New devices", "heading"), True, True, 0)
         sb = Gtk.Button(label=f"Scanning… ({SCAN_SECONDS}s)" if self.scanning else "Scan")
         sb.set_sensitive(not self.scanning)
         sb.connect("clicked", self.scan)
-        head.pack_end(sb, False, False, 0)
-        self.body.pack_start(head, False, False, 6)
+        self.body.pack_start(popup.heading("New devices", sb), False, False, 0)
         for mac, name in found:
             self.body.pack_start(self.device_button(
                 mac, name, self.busy.get(mac, "Pair"), False,

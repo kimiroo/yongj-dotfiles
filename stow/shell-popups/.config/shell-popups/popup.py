@@ -31,8 +31,17 @@ window.shell-popup { background: transparent; }
 .panel { background: @bl_bg; border: 1px solid @bl_border; color: @bl_fg; }
 .mono { font-family: "CodexMono EA Nerd", monospace; }
 .muted { color: @bl_muted; }
+/* One look for every panel: title 14px/600, section heading 12px muted, rows 14px.
+   Panels have no outer padding: rows run edge to edge like the app menu; other content is inset
+   14px (see title(), heading(), inset()). */
 .heading { color: @bl_muted; font-size: 12px; font-weight: 600; }
-.big { font-size: 16px; font-weight: 600; }
+.big, .title { font-size: 14px; font-weight: 600; }
+.error { color: @bl_urgent; font-size: 12px; }
+separator { background: @bl_border; min-height: 1px; margin: 0; }
+entry { background: @bl_surface; color: @bl_fg; border: 1px solid @bl_border; padding: 3px 8px; min-height: 0; }
+entry:focus { border-color: @bl_accent; }
+.icon { font-family: "Font Awesome 7 Free"; font-weight: 900; color: @bl_muted; min-width: 18px; }
+.row.hover .icon { color: @bl_fg; }
 levelbar trough { background: @bl_surface2; border: none; padding: 0; min-height: 6px; }
 levelbar block { border: none; min-height: 6px; min-width: 1px; }
 levelbar block.filled { background: @bl_accent; }
@@ -41,12 +50,15 @@ levelbar.hot block.filled { background: @bl_urgent; }
 scale trough { background: @bl_surface2; min-height: 4px; border: none; }
 scale highlight { background: @bl_accent; border: none; }
 scale slider { background: @bl_fg; min-width: 12px; min-height: 12px; margin: -5px 0; border: none; }
-/* menu rows (app menu, power menu): see menu_row() */
+/* list rows (every panel): see menu_row().
+   hover / open (app-menu category showing its apps) = lighter background + blue stripe on the left;
+   current (default device, connected network, running preset) = blue stripe only */
 .row { color: @bl_fg; background: transparent; }
-.row.hover, .row.active { background: @bl_surface2; }
-.row.active { box-shadow: inset 2px 0 @bl_accent; }
-.row.disabled label { color: @bl_muted; }
-button { background: @bl_surface; color: @bl_fg; border: 1px solid @bl_border; padding: 2px 10px; }
+.row.hover, .row.open { background: @bl_surface2; box-shadow: inset 2px 0 @bl_accent; }
+.row.current { box-shadow: inset 2px 0 @bl_accent; }
+.row.hover.current { background: @bl_surface2; }
+.row .muted { color: @bl_muted; }
+button { background: @bl_surface; color: @bl_fg; border: 1px solid @bl_border; padding: 1px 10px; min-height: 0; font-size: 12px; }
 button:hover { border-color: @bl_accent; }
 button:checked { background: @bl_accent2; color: #ffffff; border-color: @bl_accent2; }
 """
@@ -222,12 +234,17 @@ def standalone(name, create, arg=None):
     Gtk.main()
 
 
-def menu_row(text, lead=None, trail=None, on_click=None):
-    """One menu line in the app-menu look: [lead widget] text [trail widget], hover highlight.
-    Mouse only (an EventBox takes no keyboard focus). on_click(row) runs on a left click."""
+def menu_row(text, lead=None, trail=None, on_click=None, *, after=None, muted=False,
+             current=False, max_chars=None, on_right_click=None):
+    """One list line, the same everywhere: [lead] text [after] ... [trail].
+    Hover = background + blue stripe; current=True = stripe only. Mouse only (an EventBox takes
+    no keyboard focus, so a stray Enter can't trigger it). on_click(row) on left click,
+    on_right_click(row) on right click. trail may be a widget or a string (shown muted)."""
     ev = Gtk.EventBox()
     ctx = ev.get_style_context()
     ctx.add_class("row")
+    if current:
+        ctx.add_class("current")
     box = Gtk.Box(spacing=32)
     # GTK3 event boxes ignore CSS padding: use margins
     box.set_margin_top(7)
@@ -237,16 +254,72 @@ def menu_row(text, lead=None, trail=None, on_click=None):
     if lead is not None:
         box.pack_start(lead, False, False, 0)
         box.set_spacing(10)
-    box.pack_start(Gtk.Label(label=text, xalign=0), True, True, 0)
+    text_label = label(text, "muted" if muted else "")
+    if max_chars:
+        text_label.set_ellipsize(3)  # END
+        text_label.set_max_width_chars(max_chars)
+    box.pack_start(text_label, after is None, True, 0)
+    if after is not None:
+        box.pack_start(after, False, False, 0)
+        box.pack_start(Gtk.Box(), True, True, 0)
+    if isinstance(trail, str):
+        trail = label(trail, "muted", xalign=1.0)
     if trail is not None:
         box.pack_end(trail, False, False, 0)
     ev.add(box)
     # GtkEventBox never gets the CSS :hover state: track the pointer ourselves
     ev.connect("enter-notify-event", lambda *_: ctx.add_class("hover"))
     ev.connect("leave-notify-event", lambda _w, e: e.detail != Gdk.NotifyType.INFERIOR and ctx.remove_class("hover"))
-    if on_click:
-        ev.connect("button-release-event", lambda w, e: e.button == 1 and (on_click(w) or True))
+
+    def release(w, e):
+        if e.button == 1 and on_click:
+            on_click(w)
+        elif e.button == 3 and on_right_click:
+            on_right_click(w)
+        return True
+    ev.connect("button-release-event", release)
     return ev
+
+
+def inset(widget, top=4, bottom=4):
+    """Non-row content (sliders, entries, notes) gets the same side inset as row text."""
+    widget.set_margin_start(14)
+    widget.set_margin_end(12)
+    widget.set_margin_top(top)
+    widget.set_margin_bottom(bottom)
+    return widget
+
+
+def title(text, *right):
+    """Panel title line (+ optional widgets on the right, e.g. an On/Off toggle)."""
+    box = Gtk.Box(spacing=8)
+    box.pack_start(label(text, "title"), True, True, 0)
+    for w in reversed(right):
+        box.pack_end(w, False, False, 0)
+    return inset(box, 10, 6)
+
+
+def heading(text, *right):
+    """Section heading (small, muted) + optional widgets on the right."""
+    box = Gtk.Box(spacing=8)
+    box.pack_start(label(text, "heading"), True, True, 0)
+    for w in reversed(right):
+        box.pack_end(w, False, False, 0)
+    return inset(box, 10, 4)
+
+
+def note(text, *classes):
+    """Inset one-line text (e.g. "Bluetooth is off", errors)."""
+    return inset(label(text, *(classes or ("muted",))), 4, 6)
+
+
+def panel_box(width=None):
+    """Vertical box for a panel: no outer padding (rows go edge to edge)."""
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    box.set_margin_bottom(4)
+    if width:
+        box.set_size_request(width, -1)
+    return box
 
 
 def pad(widget, top=12, side=14):

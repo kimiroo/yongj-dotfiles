@@ -19,10 +19,7 @@ from popup import Gtk, label  # noqa: E402
 POWER = os.path.expanduser("~/.config/power/power")
 
 CSS = """
-.prow .icon { font-family: "Font Awesome 7 Free"; font-weight: 900; color: @bl_muted; min-width: 18px; }
-.prow.hover .icon { color: @bl_fg; }
-.prow.danger.hover .icon { color: @bl_urgent; }
-.powermenu separator { background: @bl_border; min-height: 1px; margin: 0; }
+.row.danger.hover .icon { color: @bl_urgent; }
 """
 
 # (action, label, Font Awesome icon, logind capability or None, danger)
@@ -50,9 +47,8 @@ def run(action):
 
 
 def create(_arg=None):
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-    box.get_style_context().add_class("powermenu")
-    box.set_size_request(180, -1)
+    box = popup.panel_box(180)
+    box.set_margin_bottom(0)
     rows = [r for r in ROWS if r is None or r[3] is None or can(r[3])]
     # drop separators that would end up doubled or at the edges
     rows = [r for i, r in enumerate(rows)
@@ -67,7 +63,6 @@ def create(_arg=None):
         row = popup.menu_row(text, label(icon, "icon", xalign=0.5),
                              on_click=lambda _w, a=action: run(a))
         ctx = row.get_style_context()
-        ctx.add_class("prow")
         if danger:
             ctx.add_class("danger")
         box.pack_start(row, False, False, 0)

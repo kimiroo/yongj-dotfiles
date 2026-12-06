@@ -16,15 +16,7 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 import popup  # noqa: E402
 from popup import GLib, Gtk, label  # noqa: E402
 
-CSS = """
-.net { background: transparent; border: none; padding: 6px 8px; }
-.net:hover { background: @bl_surface2; }
-.net.connected { box-shadow: inset 2px 0 @bl_accent; }
-entry { background: @bl_surface; color: @bl_fg; border: 1px solid @bl_border; padding: 4px 8px; }
-entry:focus { border-color: @bl_accent; }
-.error { color: @bl_urgent; }
-.icon { font-family: "Font Awesome 7 Free"; font-weight: 900; font-size: 11px; }
-"""
+CSS = ""
 MAX_NETWORKS = 12
 
 
@@ -76,11 +68,9 @@ class Panel:
         self.eth_labels = {}    # dev -> (label, up, state)
         self.rates = {}         # dev -> (rx, tx) bytes/s
         self.prev_bytes = {}
-        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        popup.pad(self.box)
-        self.box.set_size_request(360, -1)
-        self.box.pack_start(label("Network", "big"), False, False, 0)
-        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.box = popup.panel_box(360)
+        self.box.pack_start(popup.title("Network"), False, False, 0)
+        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.box.pack_start(self.body, False, False, 0)
         self._sync = True
         self.refresh()
@@ -90,22 +80,10 @@ class Panel:
 
     # ---------- helpers ----------
     def row_button(self, left, right, connected, on_click, muted=False, lock=False):
-        b = Gtk.Button()
-        b.get_style_context().add_class("net")
-        if connected:
-            b.get_style_context().add_class("connected")
-        r = Gtk.Box(spacing=12)
-        lab = label(left, "muted" if muted else "")
-        lab.set_ellipsize(3)
-        lab.set_max_width_chars(28)
-        r.pack_start(lab, False, False, 0)
-        if lock:
-            r.pack_start(label("\uf023", "icon", "muted"), False, False, 0)
-        r.pack_start(Gtk.Box(), True, True, 0)
-        r.pack_end(label(right, "mono", xalign=1.0), False, False, 0)
-        b.add(r)
-        b.connect("clicked", lambda *_: on_click())
-        return b
+        lock_icon = label("\uf023", "icon", "lock") if lock else None
+        return popup.menu_row(left, trail=label(right, "mono", "muted", xalign=1.0), after=lock_icon,
+                              on_click=lambda _w: on_click(), muted=muted, current=connected,
+                              max_chars=28)
 
     def act(self, key, text, cmd, **kw):
         self.busy[key] = text
@@ -163,21 +141,14 @@ class Panel:
         eths = [d for d in devs if d[1] == "ethernet"]
         if not eths:
             return
-        self.body.pack_start(label("Wired", "heading"), False, False, 4)
+        self.body.pack_start(popup.heading("Wired"), False, False, 0)
         for dev, _t, state, conn in eths:
             up = state == "connected"
-            b = Gtk.Button()
-            b.get_style_context().add_class("net")
-            if up:
-                b.get_style_context().add_class("connected")
-            r = Gtk.Box(spacing=12)
-            r.pack_start(label(conn or dev, "" if up else "muted"), True, True, 0)
-            info = label(self.eth_text(dev, up, state), "mono", xalign=1.0)
-            r.pack_end(info, False, False, 0)
-            b.add(r)
-            b.set_tooltip_text("Right-click: IP / link speed <-> live transfer rate")
+            info = label(self.eth_text(dev, up, state), "mono", "muted", xalign=1.0)
             # Right-click only (left click does nothing, so nothing happens by accident)
-            b.connect("button-press-event", lambda _w, e, d=dev: e.button == 3 and (self.eth_toggle(d) or True))
+            b = popup.menu_row(conn or dev, trail=info, muted=not up, current=up,
+                               on_right_click=lambda _w, d=dev: self.eth_toggle(d))
+            b.set_tooltip_text("Right-click: IP / link speed <-> live transfer rate")
             self.eth_labels[dev] = (info, up, state)
             self.body.pack_start(b, False, False, 0)
 
@@ -229,7 +200,7 @@ class Panel:
         r.pack_start(e, True, True, 0)
         r.pack_start(go, False, False, 0)
         GLib.idle_add(e.grab_focus)
-        return r
+        return popup.inset(r, 2, 6)
 
     def wifi(self, devs):
         wdevs = [d for d in devs if d[1] == "wifi"]
@@ -237,8 +208,6 @@ class Panel:
             return
         dev = wdevs[0][0]
         on = nm("radio", "wifi").strip() == "enabled"
-        head = Gtk.Box(spacing=10)
-        head.pack_start(label("Wi-Fi", "heading"), True, True, 0)
         rescan = Gtk.Button(label="Rescan")
         rescan.set_sensitive(on)
         rescan.connect("clicked", lambda *_: self.act("_scan", "", "nmcli device wifi rescan; sleep 2"))
@@ -247,9 +216,7 @@ class Panel:
         radio.set_active(on)
         self._sync = False
         radio.connect("toggled", self.on_radio)
-        head.pack_end(radio, False, False, 0)
-        head.pack_end(rescan, False, False, 0)
-        self.body.pack_start(head, False, False, 6)
+        self.body.pack_start(popup.heading("Wi-Fi", rescan, radio), False, False, 0)
         if not on:
             return
         saved = {fields(l)[0] for l in nm("-t", "-f", "NAME,TYPE", "connection", "show").splitlines()
@@ -263,7 +230,7 @@ class Panel:
             nets.append((in_use == "*", ssid, int(sig or 0), sec))
         nets.sort(key=lambda n: (not n[0], -n[2]))
         if not nets:
-            self.body.pack_start(label("No networks found", "muted"), False, False, 0)
+            self.body.pack_start(popup.note("No networks found"), False, False, 0)
         for in_use, ssid, sig, sec in nets[:MAX_NETWORKS]:
             right = self.busy.get(ssid) or f"{'Connected  ' if in_use else ''}{bars(sig)}"
             name = ("• " if ssid in saved and not in_use else "") + ssid
@@ -276,8 +243,8 @@ class Panel:
             if self.ask == ssid:
                 self.body.pack_start(self.password_row(ssid, sec, dev), False, False, 0)
             if ssid in self.errors:
-                self.body.pack_start(label(self.errors[ssid], "error"), False, False, 0)
-        self.body.pack_start(label("• saved network", "muted"), False, False, 4)
+                self.body.pack_start(popup.note(self.errors[ssid], "error"), False, False, 0)
+        self.body.pack_start(popup.note("• saved network"), False, False, 0)
 
     def refresh(self):
         for c in self.body.get_children():
