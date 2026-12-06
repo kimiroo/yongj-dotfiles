@@ -1,0 +1,10 @@
+#!/bin/sh
+# Waybar custom/gpu: NVIDIA usage via nvidia-smi -> JSON {text, tooltip}. Docs: ../config.jsonc
+q=$(nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,name \
+    --format=csv,noheader,nounits 2>/dev/null) || { echo '{"text":"","class":"none"}'; exit 0; }
+IFS=, read -r util mu mt temp pw name <<E
+$q
+E
+trim() { echo "$1" | sed 's/^ *//; s/ *$//'; }
+util=$(trim "$util"); mu=$(trim "$mu"); mt=$(trim "$mt"); temp=$(trim "$temp"); pw=$(trim "$pw"); name=$(trim "$name")
+printf '{"text":"%s","tooltip":"%s\\nVRAM %s / %s MiB\\n%s°C  %s W"}\n' "$util" "$name" "$mu" "$mt" "${temp%.*}" "${pw%.*}"

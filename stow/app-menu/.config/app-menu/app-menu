@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""app-menu: MATE-style dropdown application menu for Wayland (GTK3 + gtk-layer-shell).
+"""app-menu: dropdown application menu for Wayland (GTK3 + gtk-layer-shell).
 
-Opens at the top-left corner (under the bar), apps grouped by freedesktop main category.
+Opens at the top-left corner (under the bar). Left: categories (with a triangle);
+hovering one shows its apps on the right. No popups, so hover works without a first click.
 Running it again while open closes it (toggle). Docs: README.md next to this file.
 """
 import os
@@ -63,35 +64,91 @@ def group_apps():
     return groups
 
 
-def item(label, gicon=None):
-    mi = Gtk.MenuItem()
-    box = Gtk.Box(spacing=8)
-    img = Gtk.Image.new_from_gicon(gicon, Gtk.IconSize.MENU) if gicon else Gtk.Image()
-    img.set_pixel_size(16)
-    box.pack_start(img, False, False, 0)
-    box.pack_start(Gtk.Label(label=label, xalign=0), True, True, 0)
-    mi.add(box)
-    return mi
+CSS = b"""
+@import url("file://%s");
+* { font-family: "Pretendard JP Variable", sans-serif; font-size: 14px; border-radius: 0; box-shadow: none; }
+#app-menu { background: @bl_bg; }
+.pane { background: @bl_bg; border: 1px solid @bl_border; }
+.pane + .pane { border-left: none; }
+.row { color: @bl_fg; background: transparent; }
+.pane > box, .pane viewport > stack > box { padding: 4px 0; }
+.row .arrow { color: @bl_muted; font-size: 9px; }
+.row.active, .row:hover { background: @bl_surface2; }
+.row.active .arrow { color: @bl_accent; }
+.row.active { box-shadow: inset 2px 0 @bl_accent; }
+"""
 
 
-def build_menu(on_launch):
-    """Vertical menubar: one row per category; hovering/clicking opens its app submenu."""
-    bar = Gtk.MenuBar()
-    bar.set_pack_direction(Gtk.PackDirection.TTB)
+def load_css():
+    colors = os.path.expanduser("~/.config/theme/colors.css")
+    prov = Gtk.CssProvider()
+    prov.load_from_data(CSS.replace(b"%s", colors.encode()))
+    Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+
+
+def row(text, arrow=False):
+    """A plain clickable row: label (+ ▸ when it has a submenu). No icons."""
+    ev = Gtk.EventBox()
+    ev.get_style_context().add_class("row")
+    box = Gtk.Box(spacing=32)
+    # GTK3 event boxes ignore CSS padding: set the row padding as margins
+    box.set_margin_top(7)
+    box.set_margin_bottom(7)
+    box.set_margin_start(14)
+    box.set_margin_end(12)
+    box.pack_start(Gtk.Label(label=text, xalign=0), True, True, 0)
+    if arrow:
+        a = Gtk.Label(label="\u25b6")
+        a.get_style_context().add_class("arrow")
+        box.pack_end(a, False, False, 0)
+    ev.add(box)
+    return ev
+
+
+def build(on_launch):
+    """Two panes: categories (left, with ▸). Hovering a category shows its apps on the right."""
     groups = group_apps()
-    for key, label, icon in CATEGORIES + [OTHER]:
+    outer = Gtk.Box()
+    left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    left.get_style_context().add_class("pane")
+    stack = Gtk.Stack()
+    stack.set_transition_type(Gtk.StackTransitionType.NONE)
+    right = Gtk.ScrolledWindow()
+    right.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    right.set_propagate_natural_height(True)
+    right.set_max_content_height(700)
+    right.add(stack)
+    right.get_style_context().add_class("pane")
+    right.set_no_show_all(True)
+    rows = []
+
+    def activate(cat_row, key):
+        for r in rows:
+            r.get_style_context().remove_class("active")
+        cat_row.get_style_context().add_class("active")
+        stack.set_visible_child_name(key)
+        right.show_all()
+
+    for key, label, _icon in CATEGORIES + [OTHER]:
         apps = groups.get(key)
         if not apps:
             continue
-        cat = item(label, Gio.ThemedIcon.new(icon))
-        sub = Gtk.Menu()
+        r = row(label, arrow=True)
+        r.connect("enter-notify-event", lambda w, _e, k=key: activate(w, k))
+        r.connect("button-press-event", lambda w, _e, k=key: activate(w, k))
+        rows.append(r)
+        left.pack_start(r, False, False, 0)
+        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         for app in apps:
-            mi = item(app.get_display_name(), app.get_icon())
-            mi.connect("activate", lambda _w, a=app: on_launch(a))
-            sub.append(mi)
-        cat.set_submenu(sub)
-        bar.append(cat)
-    return bar
+            a = row(app.get_display_name())
+            a.connect("button-release-event", lambda _w, _e, x=app: on_launch(x))
+            col.pack_start(a, False, False, 0)
+        stack.add_named(col, key)
+
+    outer.pack_start(left, False, False, 0)
+    outer.pack_start(right, False, False, 0)
+    return outer
 
 
 def main():
@@ -100,8 +157,7 @@ def main():
     with open(PIDFILE, "w") as f:
         f.write(str(os.getpid()))
 
-    # Shell UI is always dark, whatever the GTK light/dark toggle says
-    Gtk.Settings.get_default().set_property("gtk-theme-name", "adw-gtk3-dark")
+    load_css()
     win = Gtk.Window()
     win.set_name("app-menu")
     GtkLayerShell.init_for_window(win)
@@ -123,11 +179,10 @@ def main():
         app.launch([], None)
         GLib.timeout_add(100, quit_)
 
-    win.add(build_menu(launch))
+    win.add(build(launch))
     win.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and quit_())
-    # Click outside (focus moves elsewhere) closes the menu; ignore focus moves into our own submenus
-    win.connect("focus-out-event", lambda *_: GLib.timeout_add(200, lambda: (not win.is_active() and not any(
-        m.get_visible() for m in Gtk.Window.list_toplevels() if m is not win and m.get_mapped())) and quit_()))
+    # Clicking elsewhere moves keyboard focus away -> close
+    win.connect("focus-out-event", lambda *_: quit_())
     win.connect("destroy", quit_)
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, quit_)
     win.show_all()

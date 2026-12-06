@@ -44,9 +44,13 @@ tooltip label { color: @bl_fg; }
 
 #window { color: @bl_muted; }
 
-#pulseaudio, #tray, #cpu, #memory, #clock, #custom-gtk-mode, #custom-notification { padding: 0 7px; }
+#pulseaudio, #tray, #cpu, #custom-gpu, #memory, #clock, #custom-gtk-mode, #custom-notification { padding: 0 7px; }
 #tray { margin-right: 6px; }
-#cpu, #memory { color: @bl_fg; }
+/* Number group: monospace so values don't jiggle */
+#cpu, #custom-gpu, #memory, #pulseaudio { color: @bl_fg; font-family: "CodexMono EA Nerd"; }
+#cpu, #custom-gpu, #memory, #pulseaudio { padding: 0 6px; }
+#cpu { padding-left: 10px; }
+#pulseaudio { padding-right: 10px; }
 #clock { font-family: "CodexMono EA Nerd"; color: @bl_fg; }
 #pulseaudio.muted, #pulseaudio.sink-muted { color: @bl_urgent; }
 /* Icons in full text color (muted gray was hard to see) and slightly larger than text */
