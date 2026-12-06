@@ -7,7 +7,8 @@
                                bus/brightness are null when the monitor has no DDC/CI (or ddcutil is missing)
   display set <bus> <value>    brightness through DDC/CI (VCP 0x10). Waits for the previous set on that bus.
   display step <+N|-N>         every DDC/CI monitor's brightness up/down by N (bar button scroll)
-  display power <name> on|off  one monitor on/off (wlopm; the picture goes, the monitor stays in the layout)
+  display power <name> on|off  one monitor on/off (wlopm; the picture goes, the monitor stays in the layout).
+                               Turning off the last monitor that is on = `display off` (else no way back)
   display off                  every monitor off until the mouse or keyboard is used (swayidle resume)
 
 Needs: wlr-randr, wlopm; for brightness ddcutil (fedora) - its udev rule gives the logged-in user the
@@ -15,6 +16,7 @@ I2C buses (uaccess). The bus of each monitor is found once (`ddcutil detect`, sl
 $XDG_RUNTIME_DIR/display-ddc.json until the set of monitors changes.
 """
 import fcntl
+import signal
 import json
 import os
 import re
@@ -119,6 +121,30 @@ def cmd_step(delta):
         list(pool.map(one, bmap.values()))
 
 
+def cmd_off():
+    # This process stays the parent of its own swayidle: 1 s after the click every monitor goes off, the
+    # next input turns them on and signals THIS pid (known before swayidle starts), which then ends
+    # swayidle. (Not `kill $PPID` in the resume command: swayidle double-forks its commands, so their
+    # parent is the user's systemd - killing that ended the whole session, 2026-12-07.)
+    me = os.getpid()
+    idle = subprocess.Popen(["swayidle", "timeout", "1", 'wlopm --off "*"',
+                             "resume", f'wlopm --on "*"; kill -USR1 {me}'])
+
+    # the handler only ends swayidle; the wait below then returns (waiting inside the handler deadlocks)
+    for s in (signal.SIGUSR1, signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(s, lambda *_: idle.terminate())
+    idle.wait()
+    run("wlopm", "--on", "*", timeout=5)   # also when swayidle died on its own: never leave the screens off
+
+
+def cmd_power(name, on):
+    if not on:
+        st = power_states()
+        if not any(v for k, v in st.items() if k != name):
+            return cmd_off()
+    subprocess.run(["wlopm", "--on" if on else "--off", name])
+
+
 def main():
     a = sys.argv[1:]
     if a[:1] == ["list"]:
@@ -128,12 +154,9 @@ def main():
     elif a[:1] == ["step"] and len(a) == 2:
         cmd_step(int(a[1]))
     elif a[:1] == ["power"] and len(a) == 3:
-        subprocess.run(["wlopm", "--on" if a[2] == "on" else "--off", a[1]])
+        cmd_power(a[1], a[2] == "on")
     elif a[:1] == ["off"]:
-        # after the click that asked for it, turn everything off; the next input turns it back on and
-        # this swayidle ends ($PPID inside the resume command = this swayidle)
-        os.execvp("swayidle", ["swayidle", "timeout", "1", 'wlopm --off "*"',
-                               "resume", 'wlopm --on "*"; kill $PPID'])
+        cmd_off()
     else:
         print(__doc__.strip())
         sys.exit(2)
