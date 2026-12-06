@@ -30,8 +30,9 @@
 
     // Scroll to change volume, click to mute (wpctl comes with wireplumber).
     "pulseaudio": {
-        "format": "{volume}% {icon}",
-        "format-muted": "muted ",
+        // Icon font forced: Pretendard has its own glyphs at U+F026-F028 and would steal them
+        "format": "{volume}% <span font_family='Font Awesome 7 Free'>{icon}</span>",
+        "format-muted": "muted <span font_family='Font Awesome 7 Free'></span>",
         "format-icons": {
             "headphone": "",
             "default": ["", "", ""]

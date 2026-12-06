@@ -2,8 +2,9 @@
 @import url("../theme/colors.css");
 
 * {
-    font-family: "Pretendard JP Variable", "CodexMono EA Nerd", "Font Awesome 7 Free";
-    font-size: 13px;
+    /* Icons: Font Awesome before CodexMono (a mono Nerd font squeezes icons into one cell) */
+    font-family: "Pretendard JP Variable", "Font Awesome 7 Free", "CodexMono EA Nerd";
+    font-size: 14px;
     font-weight: 600;
     border: none;
     border-radius: 0;
@@ -43,7 +44,9 @@ tooltip label { color: @bl_fg; }
 #pulseaudio, #tray, #clock, #custom-gtk-mode, #custom-notification { padding: 0 10px; }
 #clock { font-family: "CodexMono EA Nerd"; color: @bl_fg; }
 #pulseaudio.muted, #pulseaudio.sink-muted { color: @bl_urgent; }
-#custom-gtk-mode, #custom-notification { color: @bl_muted; }
+/* Icons in full text color (muted gray was hard to see) and slightly larger than text */
+#custom-gtk-mode, #custom-notification, #pulseaudio { color: @bl_fg; }
+#custom-gtk-mode, #custom-notification { font-size: 16px; }
 #custom-gtk-mode:hover, #custom-notification:hover, #pulseaudio:hover, #clock:hover { background: @bl_surface2; color: @bl_fg; }
 #custom-notification.notification, #custom-notification.dnd-notification { color: @bl_accent; }
 
