@@ -7,10 +7,11 @@
 | 키 | 동작 |
 |---|---|
 | Super+T, Super+Enter | 터미널 (Ghostty) — Super+T는 Hyprland 때 습관 |
+| Super+D | 바탕화면 보기 (윈도우식, 다시 누르면 복귀) — `stow/show-desktop` |
 | (마우스 가운데 클릭) | 앱에 돌려줌 (예전: 창 최대화) |
 
 ## 초안 (아직 미적용)
-**실행·시스템**: Super+Space/Super+D 런처 · Super+E 파일 · Super+V 클립보드 · Super+N 알림 센터 ·
+**실행·시스템**: Super+Space 런처 · Super+E 파일 · Super+V 클립보드 · Super+N 알림 센터 ·
 Super+L 잠금 · Super+Escape 전원 메뉴 · Super+Shift+S/Print 영역 스크린샷 · Shift+Print 전체 ·
 Super+Shift+C 설정 다시 읽기 · Super+Shift+D GTK 라이트/다크
 
@@ -25,6 +26,6 @@ Super+,/. 모니터 포커스 · Super+Shift+,/. 창을 옆 모니터로
 
 ## 정할 것
 1. Super+L: 잠금(윈도우) vs 오른쪽 포커스(i3 HJKL). 추천: 잠금, 포커스는 방향키 위주
-2. Super+D: 런처(i3) vs 바탕화면 보기(윈도우). 추천: 런처
+2. ~~Super+D~~ → 바탕화면 보기로 결정·적용(12-06)
 3. Super+Up/Down: 최대화/최소화(윈도우) vs 포커스 이동(i3)
 4. 지금 쓰는 키 중 남길 것 (Alt+Enter 터미널, Alt+방향 포커스 등)
