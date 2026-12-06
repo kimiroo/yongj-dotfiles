@@ -97,7 +97,7 @@ class Panel:
 
     # ---------- ethernet ----------
     # Right-clicking a wired row only switches what it shows (never disconnects):
-    #   "ip"   -> IP address
+    #   "ip"   -> IP address with subnet (CIDR)
     #   "rate" -> live download/upload rate (updated every second)
     def eth_text(self, dev, up, state):
         if not up:
@@ -105,7 +105,7 @@ class Panel:
         if self.eth_mode.get(dev, "ip") == "rate":
             rx, tx = self.rates.get(dev, (0.0, 0.0))
             return f"\u2193 {human(rx)}  \u2191 {human(tx)}"
-        return nm("-g", "IP4.ADDRESS", "device", "show", dev).split("\n")[0].split("/")[0]
+        return nm("-g", "IP4.ADDRESS", "device", "show", dev).split("\n")[0]  # 10.0.0.2/24
 
     def eth_toggle(self, dev):
         self.eth_mode[dev] = "ip" if self.eth_mode.get(dev, "ip") == "rate" else "rate"
@@ -141,7 +141,7 @@ class Panel:
             # Right-click only (left click does nothing, so nothing happens by accident)
             b = popup.menu_row(conn or dev, trail=info, muted=not up, current=up,
                                on_right_click=lambda _w, d=dev: self.eth_toggle(d))
-            b.set_tooltip_text("Right-click: IP <-> live transfer rate")
+            b.set_tooltip_text("Right-click: IP/subnet <-> live transfer rate")
             self.eth_labels[dev] = (info, up, state)
             self.body.pack_start(b, False, False, 0)
 

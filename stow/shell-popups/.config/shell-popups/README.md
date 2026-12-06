@@ -10,7 +10,7 @@ Waybar에서 클릭하면 뜨는 작은 패널들. Python + GTK3 + gtk-layer-she
 | `sysinfo mem` | 메모리 수치 | 사용/가용/캐시, 스왑, 메모리 많이 쓰는 프로세스 |
 | `volume` | 볼륨 (우클릭 = 음소거) | 출력 볼륨·음소거, 출력 장치 바꾸기, 앱별 볼륨 (pactl) |
 | `media` | Now playing (우클릭 = 재생/일시정지, 가운데 = 다음) | 앨범 아트, 제목·아티스트·앨범, 이전/재생·일시정지/다음, 탐색 막대(끌어서 이동). playerctl(MPRIS). 웹 앨범 아트는 `~/.cache/media-popup/`에 한 번 받아 둠 |
-| `network` | 네트워크 아이콘 | 유선: 우클릭하면 IP ↔ 실시간 ↓/↑ 전송 속도 전환(실수로 끊기지 않게 연결/끊기 없음). VPN: NetworkManager의 VPN·WireGuard 연결이 있으면 표시, 누르면 연결/끊기(추가는 `nmcli connection import type wireguard file wg0.conf` 등). Wi-Fi: 켜기/끄기, 다시 찾기, 신호 %, 연결·저장된 것은 Wi-Fi 아래·나머지는 Other networks, 누르면 연결/끊기, 암호가 필요하면 패널 안에서 입력(암호는 nmcli 표준 입력으로 저장, 명령줄에 안 남음). 802.1X는 nmcli로 |
+| `network` | 네트워크 아이콘 | 유선: 우클릭하면 IP/서브넷 ↔ 실시간 ↓/↑ 전송 속도 전환(실수로 끊기지 않게 연결/끊기 없음). VPN: NetworkManager의 VPN·WireGuard 연결이 있으면 표시, 누르면 연결/끊기(추가는 `nmcli connection import type wireguard file wg0.conf` 등). Wi-Fi: 켜기/끄기, 다시 찾기, 신호 %, 연결·저장된 것은 Wi-Fi 아래·나머지는 Other networks, 누르면 연결/끊기, 암호가 필요하면 패널 안에서 입력(암호는 nmcli 표준 입력으로 저장, 명령줄에 안 남음). 802.1X는 nmcli로 |
 | `bluetooth` | 블루투스 아이콘 (우클릭 = 켜기/끄기) | 켜기/끄기, 등록된 기기(누르면 연결/끊기, 배터리), 새 기기 찾기(10초) → 누르면 등록·신뢰·연결 (bluetoothctl). PIN/암호 입력이 필요한 기기(일부 키보드)는 터미널의 `bluetoothctl`로 |
 
 - 위치: 앱 메뉴는 왼쪽 위, 나머지는 **누른 아이콘 바로 밑**(마우스 위치 기준, `mmsg get cursorpos`), 누른 모니터에 뜸.

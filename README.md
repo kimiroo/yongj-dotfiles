@@ -433,6 +433,9 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   - [x] gtklock (`stow/gtklock`, 테마는 항상 adw-gtk3-dark)
   - [x] ghostty (`stow/ghostty`): 테마 `plain`(색 덮어쓰기 없음, 기본) / `baseline`(팔레트)
   - [ ] 로그인 화면: greetd + gtkgreet (sudo 필요, 별도 단계)
+- [ ] VPN/WireGuard: 네트워크 팝업에 섹션은 만들어 둠(NetworkManager 연결 켜기/끄기, 가짜 목록으로 화면만 확인).
+  실제 설정 파일을 가져와(`nmcli connection import type wireguard file …`) 연결·끊기·실패 안내 확인 필요.
+  암호를 매번 묻는 VPN은 팝업 입력 미지원.
 - [ ] (선택) Hibernate: 디스크 스왑파일 + resume 설정 필요(지금 zram만, `stow/power/.config/power/README.md`)
 - [ ] Mango 창 이름표(deck 탭·Alt+Tab)에서 "…"로 잘린 한글이 자모로 쪼개짐(ㅊㅚㅅㅗ).
   Mango와 같은 Pango 코드로 따로 그리면 정상 → Mango 버그 아님. 의심: Mango가 Pretendard 설치(12-06 17:46)
