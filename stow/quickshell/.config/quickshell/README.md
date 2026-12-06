@@ -9,7 +9,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 
 | 이름 | 파일 | 내용 |
 |---|---|---|
-| app-menu | `popups/AppMenu.qml` | 맥식 한 사각형: 분류 → 클릭/Enter/→로 앱 목록, ‹ 분류/←로 뒤로. 바로 타이핑 = 앱 검색. `open app-menu Network` = 그 분류 바로 |
+| app-menu | `popups/AppMenu.qml` | MATE식 컨텍스트 메뉴: 분류에 호버하면 옆에 별도 하위 메뉴(그 줄 높이, 0.12초 지연으로 대각선 이동 허용). 애니메이션 없음. 바로 타이핑 = 앱 검색. ↑↓ →/Enter ←. `open app-menu Network` = 그 하위 메뉴 열고 시작 |
 | volume | `popups/Volume.qml` | 출력 볼륨·음소거, 출력 장치(바꾸면 재생 중인 것도 옮김), 앱별 볼륨 — Pipewire |
 | bluetooth | `popups/Bluetooth.qml` | 켜기/끄기, 페어링된 기기 연결·해제·배터리, Scan 10초 → Pair(신뢰+연결) — BlueZ |
 | network | `popups/Network.qml` | 유선(IP/서브넷, 우클릭 = 실시간 속도), VPN/WireGuard, Wi-Fi(암호 입력 포함) — `scripts/net`(nmcli) |
@@ -24,10 +24,12 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 - `Theme.qml`: 팔레트(`~/.config/theme/colors.css` 값 복사 — 바꾸면 같이)와 글꼴·줄 치수
 - `components/`: MenuRow(줄: 호버 = 배경 + 왼쪽 파란 띠, current = 띠만), Heading(제목/소제목 + 오른쪽 버튼), Btn, Slider, Level,
   Field(입력칸, 포커스 중에도 안내 글자 보임), Note, Sep, Run(명령 실행, 암호는 stdin)
-- 새 팝업: `popups/X.qml` (`arg`, `corner`, `signal done()`, 선택 `panelWidth`) + `shell.qml`의 `popups`에 등록
+- 새 팝업: `popups/X.qml` (`arg`, `corner`, `signal done()`, 선택 `panelWidth`, `ownFrame`(상자를 직접 그림, 앱 메뉴), `maxHeight`) + `shell.qml`의 `popups`에 등록
+- 팝업은 첫 레이아웃이 끝난 뒤에 보임(작은 상자가 먼저 깜빡이지 않게)
 
 주의(겪은 것)
 - `popups/` 파일을 Loader `source`로 읽으면 `qs.*` import를 못 찾음 → `shell.qml`에 Component로 선언
 - Item 기본 속성과 같은 이름 금지: `right`, `enabled`, `data` 등(덮어쓰면 오류나 내용이 통째로 사라짐)
 - 앱 목록(`DesktopEntries`)은 처음 쓸 때부터 비동기로 채워짐 → 셸 시작 때 미리 읽음. `categories`는 문자열이 아니라 목록
-- 한글 입력: Qt가 Wayland text-input으로 fcitx5에 붙음(`QT_IM_MODULE` 안 씀). 앱 메뉴 검색칸에서 확인
+- 한글 입력: Qt가 Wayland text-input으로 fcitx5에 붙음(`QT_IM_MODULE` 안 씀). 12-07 앱 메뉴 검색칸에서 확인됨
+- 아이콘: Qt 아이콘 테마에 없는 이름(전원 항목의 `system-*`는 Adwaita에 `-symbolic`만)은 깨진 격자로 그려짐 → `iconPath(이름, true)`로 확인하고 없으면 빈칸

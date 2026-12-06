@@ -10,6 +10,7 @@ Item {
     property string text: ""
     property string glyph: ""          // Font Awesome lead icon
     property string iconSource: ""     // image lead icon (apps)
+    property bool iconSlot: iconSource !== ""   // keep the 18px icon space even without an icon
     property string trail: ""          // muted text on the right
     property bool trailMono: false
     property string after: ""          // small glyph right after the text (Wi-Fi lock)
@@ -19,6 +20,7 @@ Item {
     property bool danger: false        // icon turns red on hover (reboot, power off)
     property bool keyHighlight: false  // keyboard selection
     property real maxTextWidth: 260
+    readonly property bool hovered: mouse.containsMouse
     readonly property bool hot: mouse.containsMouse || keyHighlight || open
     signal clicked()
     signal rightClicked()
@@ -45,7 +47,7 @@ Item {
             color: row.danger && mouse.containsMouse ? Theme.urgent : row.hot ? Theme.fg : Theme.muted
         }
         IconImage {
-            visible: row.iconSource !== ""
+            visible: row.iconSlot
             source: row.iconSource
             implicitSize: 18
         }

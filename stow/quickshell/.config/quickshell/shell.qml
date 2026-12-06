@@ -91,6 +91,11 @@ ShellRoot {
             Rectangle {
                 id: frame
                 readonly property string corner: content.item ? content.item.corner : "cursor"
+                // ownFrame: the popup draws its own boxes (app menu + submenu); no border, clicks between them close
+                readonly property bool own: content.item?.ownFrame ?? false
+                // hidden until the content has its real size (no tiny box flashing first)
+                property bool ready: false
+                visible: ready
                 width: Math.max(content.item ? content.item.implicitWidth : 0, content.item?.panelWidth ?? 0) + 2
                 height: content.implicitHeight + 2
                 x: corner === "left" ? 0
@@ -98,10 +103,10 @@ ShellRoot {
                    : corner === "top" ? (win.width - width) / 2
                    : Math.round(Math.max(6, Math.min(root.cursorX - width / 2, win.width - width - 6)))
                 y: corner === "top" ? 8 : 0
-                color: Theme.bg
-                border.width: 1
+                color: own ? "transparent" : Theme.bg
+                border.width: own ? 0 : 1
                 border.color: Theme.border
-                MouseArea { anchors.fill: parent }   // clicks inside never close
+                MouseArea { anchors.fill: parent; enabled: !frame.own }   // clicks inside never close
                 Loader {
                     id: content
                     x: 1; y: 1
@@ -109,9 +114,11 @@ ShellRoot {
                     focus: true
                     sourceComponent: root.popups[root.name]
                     onLoaded: {
+                        if ("maxHeight" in item) item.maxHeight = Qt.binding(() => win.height);
                         item.arg = root.arg;
                         item.done.connect(() => root.current = "");
                         item.forceActiveFocus();
+                        Qt.callLater(() => frame.ready = true);   // after the first layout pass
                     }
                 }
             }

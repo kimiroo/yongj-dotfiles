@@ -1,17 +1,19 @@
-// App menu (top-left, under the bar), macOS-style: everything inside one rectangle.
-// Categories -> click (or Enter / Right) slides in that category's apps, "‹ Category" / Left goes back.
-// `open app-menu <Category>` opens that category directly.
-// Typing searches every app (name, generic name, keywords). Up/Down + Enter work everywhere.
+// App menu (top-left, under the bar), MATE / context-menu style: a menu of categories; hovering one
+// opens its apps as a separate menu right next to it (top aligned with that row). No animation.
+// Typing searches every app (the results replace the categories). Keys: Up/Down, Right/Enter = into the
+// submenu, Left = back, Enter = launch. `open app-menu <Category>` opens with that submenu shown.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs
 import qs.components
 
-FocusScope {
+Item {
     id: menu
     property string arg: ""
     property string corner: "left"
+    property bool ownFrame: true
+    property real maxHeight: 1000       // set by the host: the popup window height
     signal done()
 
     // freedesktop main category -> label; order = menu order
@@ -23,9 +25,15 @@ FocusScope {
     ]
     readonly property var aliases: ({ "Audio": "AudioVideo", "Video": "AudioVideo" })
 
-    property string category: ""      // "" = category list
-    property int sel: 0               // keyboard selection in the current list
     readonly property string query: search.text.trim().toLowerCase()
+    property int openIndex: -1      // main-menu row whose submenu is shown
+    readonly property string openCat: query === "" ? (mainItems[openIndex]?.key ?? "") : ""
+    // y of that row (the submenu's first row lines up with it); follows layout changes
+    readonly property real subRowY: openIndex >= 0 && mainRep.count > openIndex && mainRep.itemAt(openIndex)
+        ? mainRep.itemAt(openIndex).y + mainCol.y : 0
+    property int mainSel: -1        // keyboard selection in the main menu
+    property int subSel: -1         // keyboard selection in the submenu
+    property bool inSub: false      // keyboard is in the submenu
 
     function cats(e) {
         const c = e.categories;   // a list (QList<QString>)
@@ -47,88 +55,141 @@ FocusScope {
         for (const e of apps) (g[groupOf(e)] = g[groupOf(e)] || []).push(e);
         return g;
     }
-    // what the list shows now: [{kind: "cat"|"app"|"back", ...}]
-    readonly property var items: {
-        if (query !== "") {
-            return apps.filter(e => (e.name + " " + e.genericName + " " + e.keywords).toLowerCase().includes(query))
-                       .map(e => ({ kind: "app", entry: e }));
-        }
-        if (category !== "") {
-            const label = categories.find(c => c[0] === category)[1];
-            return [{ kind: "back", label: label }].concat((groups[category] || []).map(e => ({ kind: "app", entry: e })));
-        }
-        return categories.filter(c => groups[c[0]]).map(c => ({ kind: "cat", key: c[0], label: c[1] }));
-    }
-    onItemsChanged: sel = Math.min(sel, Math.max(0, items.length - 1))
+    // main menu: categories, or search results (apps)
+    readonly property var mainItems: query !== ""
+        ? apps.filter(e => (e.name + " " + e.genericName + " " + e.keywords).toLowerCase().includes(query))
+              .map(e => ({ kind: "app", entry: e }))
+        : categories.filter(c => groups[c[0]]).map(c => ({ kind: "cat", key: c[0], label: c[1] }))
+    readonly property var subItems: query === "" && openCat !== "" ? (groups[openCat] || []) : []
 
-    function show(cat) {
-        category = cat;
-        sel = cat === "" ? Math.max(0, categories.filter(c => groups[c[0]]).findIndex(c => c[0] === lastCat)) : 1;
-        slide.from = cat === "" ? -24 : 24;
-        slide.restart();
-    }
-    property string lastCat: ""
-    function activate(i) {
-        const it = items[i];
-        if (!it) return;
-        if (it.kind === "cat") { lastCat = it.key; show(it.key); }
-        else if (it.kind === "back") show("");
-        else { it.entry.execute(); done(); }
-    }
+    onQueryChanged: { openIndex = -1; inSub = false; mainSel = query !== "" ? 0 : -1; }
+    onArgChanged: if (arg !== "") Qt.callLater(() => { const i = mainItems.findIndex(x => x.key === arg); if (i >= 0) openAt(i); })
 
-    // arg = a category to open right away (e.g. "Network"), "" = category list
-    onArgChanged: if (arg !== "") { lastCat = arg; category = arg; sel = 1; }
+    function openAt(i) {
+        const it = mainItems[i];
+        if (!it || it.kind !== "cat") return;
+        openIndex = i;
+        subSel = -1;
+        subList.positionViewAtBeginning();
+    }
+    function launch(entry) { entry.execute(); done(); }
+    // app icon, or none (blank space) when Qt's icon theme has no such icon: a missing icon would be drawn
+    // as a pink/black checker board (e.g. the power entries use Adwaita names that only exist as -symbolic)
+    function icon(name) { return Quickshell.iconPath(name, true); }
 
-    property int panelWidth: 280
-    implicitHeight: col.implicitHeight
+    // hover: switch submenus after a short pause, so moving diagonally into the open submenu
+    // across other categories does not switch it
+    Timer { id: hoverDelay; interval: 120; property int index: -1; onTriggered: menu.openAt(index) }
+
+    implicitWidth: main.width + (sub.visible ? sub.width - 1 : 0)
+    implicitHeight: Math.max(main.height, sub.visible ? sub.y + sub.height : 0)
 
     Keys.onPressed: e => {
-        if (e.key === Qt.Key_Down) { sel = Math.min(sel + 1, items.length - 1); list.positionViewAtIndex(sel, ListView.Contain); }
-        else if (e.key === Qt.Key_Up) { sel = Math.max(sel - 1, 0); list.positionViewAtIndex(sel, ListView.Contain); }
-        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) activate(sel);
-        else if (e.key === Qt.Key_Right && query === "" && items[sel] && items[sel].kind === "cat") activate(sel);
-        else if ((e.key === Qt.Key_Left || (e.key === Qt.Key_Backspace && search.text === "")) && query === "" && category !== "") show("");
-        else return;
+        const n = inSub ? subItems.length : mainItems.length;
+        if (e.key === Qt.Key_Down || e.key === Qt.Key_Up) {
+            const d = e.key === Qt.Key_Down ? 1 : -1;
+            if (inSub) { subSel = Math.max(0, Math.min(n - 1, subSel + d)); subList.positionViewAtIndex(subSel, ListView.Contain); }
+            else {
+                mainSel = Math.max(0, Math.min(n - 1, mainSel + d));
+                if (mainItems[mainSel].kind === "cat") openAt(mainSel);
+            }
+        } else if ((e.key === Qt.Key_Right || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && !inSub
+                   && mainItems[mainSel]?.kind === "cat") {
+            openAt(mainSel); inSub = true; subSel = 0;
+        } else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) {
+            const it = inSub ? { entry: subItems[subSel] } : mainItems[mainSel];
+            if (it && it.entry) launch(it.entry);
+        } else if (e.key === Qt.Key_Left && inSub) {
+            inSub = false; subSel = -1;
+        } else return;
         e.accepted = true;
     }
 
-    ColumnLayout {
-        id: col
-        width: parent.width
-        spacing: 0
-        Field {
-            id: search
-            placeholder: "Search apps"
-            Layout.margins: 8
-            Layout.bottomMargin: 4
-            input.focus: true
-            onTextChanged: menu.sel = 0
-            input.Keys.forwardTo: [menu]
+    // ---- main menu ----
+    Rectangle {
+        id: main
+        width: 240
+        height: mainCol.implicitHeight + 2
+        color: Theme.bg
+        border.width: 1
+        border.color: Theme.border
+        MouseArea { anchors.fill: parent }   // clicks on the menu never close it
+        ColumnLayout {
+            id: mainCol
+            x: 1; y: 1
+            width: parent.width - 2
+            spacing: 0
+            Field {
+                id: search
+                placeholder: "Search apps"
+                Layout.margins: 8
+                Layout.bottomMargin: 4
+                input.focus: true
+                input.Keys.forwardTo: [menu]
+            }
+            Repeater {
+                id: mainRep
+                model: menu.mainItems
+                MenuRow {
+                    required property var modelData
+                    required property int index
+                    text: modelData.kind === "app" ? modelData.entry.name : modelData.label
+                    iconSource: modelData.kind === "app" ? menu.icon(modelData.entry.icon) : ""
+                    iconSlot: modelData.kind === "app"
+                    maxTextWidth: 180
+                    trail: modelData.kind === "cat" ? "›" : ""
+                    open: modelData.kind === "cat" && menu.openCat === modelData.key
+                    keyHighlight: !menu.inSub && index === menu.mainSel
+                    onHoveredChanged: {
+                        if (!hovered) { hoverDelay.stop(); return; }
+                        menu.inSub = false;
+                        menu.mainSel = index;
+                        if (modelData.kind !== "cat") return;
+                        if (menu.openCat === "") menu.openAt(index);   // first one: right away
+                        else { hoverDelay.index = index; hoverDelay.restart(); }
+                    }
+                    onClicked: modelData.kind === "app" ? menu.launch(modelData.entry) : menu.openAt(index)
+                }
+            }
+            Note { visible: menu.mainItems.length === 0; text: "No apps found" }
+            Item { implicitHeight: 4 }
         }
+    }
+
+    // ---- submenu (apps of the hovered category), its own box right of the main menu ----
+    Rectangle {
+        id: sub
+        visible: menu.subItems.length > 0
+        x: main.width - 1
+        // top row lines up with the category row; pushed up if it would run off the screen
+        y: Math.max(0, Math.min(menu.subRowY - 5, menu.maxHeight - height - 4))
+        width: 260
+        height: subList.height + 10
+        color: Theme.bg
+        border.width: 1
+        border.color: Theme.border
+        MouseArea { anchors.fill: parent; hoverEnabled: true; onEntered: hoverDelay.stop() }
         ListView {
-            id: list
-            Layout.fillWidth: true
-            Layout.bottomMargin: 4
-            implicitHeight: Math.min(contentHeight, 640)
+            id: subList
+            x: 1; y: 5
+            width: parent.width - 2
+            height: Math.min(contentHeight, menu.maxHeight - 16)
             clip: true
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
-            model: menu.items
-            NumberAnimation on x { id: slide; from: 24; to: 0; duration: 120; easing.type: Easing.OutCubic }
+            model: menu.subItems
             delegate: MenuRow {
                 required property var modelData
                 required property int index
-                width: list.width
-                text: modelData.kind === "app" ? modelData.entry.name
-                      : modelData.kind === "back" ? modelData.label : modelData.label
-                glyph: modelData.kind === "back" ? "" : ""
-                iconSource: modelData.kind === "app" ? Quickshell.iconPath(modelData.entry.icon, "application-x-executable") : ""
-                trail: modelData.kind === "cat" ? "›" : ""
-                muted: modelData.kind === "back"
-                keyHighlight: index === menu.sel
-                onClicked: menu.activate(index)
+                width: subList.width
+                text: modelData.name
+                iconSource: menu.icon(modelData.icon)
+                iconSlot: true
+                maxTextWidth: 200
+                keyHighlight: menu.inSub && index === menu.subSel
+                onHoveredChanged: if (hovered) { hoverDelay.stop(); menu.inSub = true; menu.subSel = index; }
+                onClicked: menu.launch(modelData)
             }
         }
-        Note { visible: menu.items.length === 0; text: "No apps found" }
     }
 }

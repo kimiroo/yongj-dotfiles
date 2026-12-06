@@ -438,7 +438,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 카카오톡·Steam 등 XWayland 창을 Window로 찍기
 
 **Quickshell 팝업** (12-07 전환, 원격으로 모양만 확인)
-- [ ] 앱 메뉴: 분류 클릭 → 앱 목록 슬라이드, ‹ 뒤로, ↑↓ Enter ← →, 앱 실행. **검색칸에 한글 입력**(fcitx5)
+- [ ] 앱 메뉴: 분류 호버 → 옆 하위 메뉴(대각선으로 옮겨도 안 바뀌는지), ↑↓ → ← Enter, 앱 실행. 한글 검색은 12-07 확인됨
 - [ ] 볼륨 슬라이더·음소거·출력 장치·앱별 볼륨 / 블루투스 연결·Scan·Pair / 미디어 재생·탐색
 - [ ] 네트워크: 유선 우클릭 속도, Wi-Fi On/Off·Rescan·암호 입력 연결 / 카페인 입력칸·프리셋 / 전원 각 항목
 - [ ] 다시 로그인 후 `qs`가 자동으로 뜨는지(Mango `exec_once=qs -d -n`)
@@ -468,7 +468,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)
 
 **Quickshell로 옮기기** (`stow/quickshell`, 12-07 시작)
-- [x] 1 앱 메뉴(맥식 한 사각형, 검색) · [x] 2 바 팝업 8개 — 예전 GTK 팝업(`stow/shell-popups`)은 Quickshell이 안 떠 있을 때만 씀
+- [x] 1 앱 메뉴(MATE식 옆 하위 메뉴, 검색) · [x] 2 바 팝업 8개 — 예전 GTK 팝업(`stow/shell-popups`)은 Quickshell이 안 떠 있을 때만 씀
 - [ ] 3 런처: spotlight(앱 + `'` 파일 검색) + 클립보드 기록. 한글 입력 확인 후. fuzzel은 완성될 때까지 유지
 - [ ] 4 바 교체: Waybar → Quickshell 바(트레이 SNI 포함), swaync(알림) 대체, 다 되면 Waybar·popupd·shell-popups·fuzzel 정리
 - [ ] Mango 전용 Quickshell 연동은 없음(태그·창 정보는 `mmsg`로). Mango 쪽 IPC가 굳으면 생길 수 있음 — 지켜보기
