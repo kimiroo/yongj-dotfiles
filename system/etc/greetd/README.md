@@ -3,8 +3,8 @@
 - `quickshell/shell.qml`: 로그인 화면. 처음엔 배경화면 + 시계·날짜만(윈도우처럼), 클릭하거나 키를 누르면 어두워지며
   사용자 이름·비밀번호 칸이 나타남(첫 글자도 칸에 들어감). Esc 또는 30초 입력 없으면 다시 처음 화면. 오른쪽 아래 다시 시작·끄기.
   Quickshell의 `Quickshell.Services.Greetd`로 greetd와 직접 대화. 홈을 못 읽으니 색·글꼴은 `Theme.qml`에서 복사.
-  모니터가 여럿이면(cage는 창 하나를 전체에 띄움) 배경은 모니터마다, 시계·입력은 주 모니터 가운데.
-  주 모니터 순서: `/etc/greetd/primary`(지정) → 노트북 내장 화면(eDP·LVDS·DSI) → 가장 큰 모니터
+  모니터가 여럿이면(cage는 창 하나를 전체에 띄움) 배경·시계는 모든 모니터에(GNOME처럼), 이름·비밀번호 칸·전원 버튼은
+  마우스 포인터가 있는 모니터로 따라감. 포인터가 움직이기 전엔 주 모니터. 주 모니터 순서: `/etc/greetd/primary`(지정) → 노트북 내장 화면(eDP·LVDS·DSI) → 가장 큰 모니터
 - `../../usr/local/bin/greeter`: cage 안에서 실행. ① `/etc/greetd/kanshi.conf`로 kanshi 실행(로그인 화면도 데스크톱과
   같은 모니터 배치, cage가 출력 설정을 받음) ② `/etc/greetd/primary`("제조사 모델 일련번호")를 포트 이름으로 바꿔
   `GREETER_PRIMARY`로 넘김 ③ `qs -p /etc/greetd/quickshell`. 미리보기는 `GREETER_ETC=<폴더>`로 다른 폴더를 읽게 함

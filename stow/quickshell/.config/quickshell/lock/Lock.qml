@@ -1,6 +1,7 @@
 // Lock screen (replaces gtklock): ext-session-lock + PAM. Same look as the login screen
 // (/etc/greetd/quickshell in the repo's system/etc/greetd): idle = wallpaper + clock, click or any key =
-// dim + password box, Esc or 30 s without input = idle again.
+// dim + password box, Esc or 30 s without input = idle again. Every monitor shows the clock (like GNOME);
+// the password box is on the monitor under the mouse pointer (at lock time: Mango's cursor monitor).
 //   lock:   ~/.config/quickshell/scripts/lock   (= qs ipc call lock lock, then waits until the screen is covered)
 //   state:  $XDG_RUNTIME_DIR/quickshell-locked exists while locked, so a restarted Quickshell locks again
 // If Quickshell dies while locked, Mango keeps the screen blank (the protocol never unlocks on a crash);
@@ -22,11 +23,15 @@ Scope {
     property string message: ""
     property string pending: ""     // the password, kept until PAM asks for it
     property int serial: 0          // +1 on lock: each screen clears its box
+    property string here: ""        // screen name with the password box (follows the pointer)
+    property string typed: ""       // the password box text, shared: the box moves between monitors
 
     function lock() {
         if (sessionLock.locked) return;
         active = false; message = ""; busy = false; serial++;
         sessionLock.locked = true;
+        typed = "";
+        cursorMon.running = true;
         Quickshell.execDetached(["touch", stateFile]);
     }
     function unlock() {
@@ -61,6 +66,15 @@ Scope {
         }
     }
 
+    // the monitor under the mouse when locking: mmsg get cursorpos -> {"monitor": "DP-1", ...}
+    Process {
+        id: cursorMon
+        command: ["mmsg", "get", "cursorpos"]
+        stdout: StdioCollector {
+            onStreamFinished: { try { root.here = JSON.parse(text).monitor || root.here; } catch (e) {} }
+        }
+    }
+
     // locked before Quickshell restarted -> lock again
     Process {
         running: true
@@ -88,12 +102,13 @@ Scope {
             color: Theme.bg
 
             function wake() { root.active = true; pw.forceActiveFocus(); idle.restart(); }
-            function sleep() { root.active = false; root.message = ""; pw.text = ""; keys.forceActiveFocus(); }
+            function sleep() { root.active = false; root.message = ""; root.typed = ""; keys.forceActiveFocus(); }
+            readonly property bool mine: !!screen && (root.here === screen.name || (!root.here && screen === Quickshell.screens[0]))
 
             Connections {
                 target: root
-                function onSerialChanged() { pw.text = ""; keys.forceActiveFocus(); }
-                function onActiveChanged() { if (root.active) pw.forceActiveFocus(); else { pw.text = ""; keys.forceActiveFocus(); } }
+                function onSerialChanged() { keys.forceActiveFocus(); }
+                function onActiveChanged() { if (root.active) pw.forceActiveFocus(); else { root.typed = ""; keys.forceActiveFocus(); } }
             }
 
             Image {
@@ -113,16 +128,26 @@ Scope {
                 id: keys
                 anchors.fill: parent
                 focus: true
-                // the first key also goes into the password box (not Esc/Enter/modifiers)
+                // keys land here when this monitor has no visible box (keyboard focus is on another monitor
+                // than the pointer) or while idle: edit root.typed directly. The first key also goes in.
                 Keys.onPressed: event => {
-                    surface.wake();
-                    if (event.text.length && event.text.charCodeAt(0) >= 32) pw.insert(pw.cursorPosition, event.text);
+                    if (event.key === Qt.Key_Escape) surface.sleep();
+                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        if (root.active) { const t = root.typed; root.typed = ""; root.submit(t); }
+                        else surface.wake();
+                    } else if (event.key === Qt.Key_Backspace) { surface.wake(); root.typed = root.typed.slice(0, -1); }
+                    else {
+                        surface.wake();
+                        if (event.text.length && event.text.charCodeAt(0) >= 32) root.typed += event.text;
+                    }
                     event.accepted = true;
                 }
             }
             MouseArea {
                 anchors.fill: parent
-                onPressed: root.active ? idle.restart() : surface.wake()
+                hoverEnabled: true
+                onPositionChanged: root.here = surface.screen.name
+                onPressed: { root.here = surface.screen.name; root.active ? idle.restart() : surface.wake(); }
             }
 
             // --- clock ---
@@ -148,9 +173,9 @@ Scope {
             // --- password (fades in when active) ---
             Column {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * 0.56 + (root.active ? 0 : 12)
+                y: parent.height * 0.56 + (root.active && surface.mine ? 0 : 12)
                 spacing: 12
-                opacity: root.active ? 1 : 0
+                opacity: root.active && surface.mine ? 1 : 0
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
                 Behavior on y { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
@@ -179,8 +204,10 @@ Scope {
                         font { family: Theme.font; pixelSize: 14; letterSpacing: 2 }
                         readOnly: root.busy
                         clip: true
-                        onTextChanged: idle.restart()
-                        onAccepted: { root.submit(text); text = ""; }
+                        // the text lives in root.typed (one password for every monitor's box)
+                        text: root.typed
+                        onTextChanged: { if (text !== root.typed) root.typed = text; idle.restart(); }
+                        onAccepted: { const t = text; root.typed = ""; root.submit(t); }
                         Keys.onEscapePressed: surface.sleep()
                         Text {
                             anchors.verticalCenter: parent.verticalCenter

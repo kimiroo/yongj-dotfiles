@@ -98,13 +98,21 @@ ShellRoot {
         // back to idle after 30 s without input (not while signing in)
         Timer { id: idle; interval: 30000; onTriggered: if (!root.busy) win.sleep() }
 
-        // cage shows this one window over all monitors (their bounding box): the wallpaper is drawn per
-        // monitor, and the clock + sign-in box sit on the biggest monitor (`stage`)
+        // cage shows this one window over all monitors (their bounding box). Every monitor gets the wallpaper
+        // and the clock (like GNOME); the sign-in box + power buttons (`stage`) follow the mouse pointer's monitor.
+        // Before the pointer moves: GREETER_PRIMARY -> a built-in laptop panel -> the biggest monitor
         readonly property real ox: Math.min(...Quickshell.screens.map(s => s.x))
         readonly property real oy: Math.min(...Quickshell.screens.map(s => s.y))
         readonly property var main: Quickshell.screens.find(s => root.primary && s.name === root.primary)
             || Quickshell.screens.find(s => /^(eDP|LVDS|DSI)/.test(s.name))
             || Quickshell.screens.reduce((a, b) => b.width * b.height > a.width * a.height ? b : a, Quickshell.screens[0])
+        property var pointer: null      // the monitor under the mouse pointer, once it moved
+        readonly property var here: pointer || main
+        function track(mx, my) {
+            const gx = mx + ox, gy = my + oy;
+            const scr = Quickshell.screens.find(s => gx >= s.x && gx < s.x + s.width && gy >= s.y && gy < s.y + s.height);
+            if (scr) pointer = scr;
+        }
 
         Repeater {
             model: Quickshell.screens
@@ -126,6 +134,26 @@ ShellRoot {
                     opacity: win.active ? 0.6 : 0.15
                     Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
                 }
+
+                // --- clock ---
+                Column {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.24
+                    spacing: 2
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: Qt.formatTime(clock.date, "HH:mm")
+                        color: root.fg
+                        font { family: root.clockFont; pixelSize: 88; weight: root.mono ? Font.Normal : Font.Light }
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: Qt.formatDate(clock.date, "dddd, MMMM d")
+                        color: root.fg
+                        opacity: 0.85
+                        font { family: root.font; pixelSize: 17 }
+                    }
+                }
             }
         }
 
@@ -142,35 +170,17 @@ ShellRoot {
         }
         MouseArea {
             anchors.fill: parent
-            onPressed: win.active ? idle.restart() : win.wake()
+            hoverEnabled: true
+            onPositionChanged: mouse => win.track(mouse.x, mouse.y)
+            onPressed: mouse => { win.track(mouse.x, mouse.y); win.active ? idle.restart() : win.wake(); }
         }
 
         Item {
             id: stage
-            x: win.main ? win.main.x - win.ox : 0
-            y: win.main ? win.main.y - win.oy : 0
-            width: win.main ? win.main.width : parent.width
-            height: win.main ? win.main.height : parent.height
-
-            // --- clock ---
-            Column {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * 0.24
-                spacing: 2
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatTime(clock.date, "HH:mm")
-                    color: root.fg
-                    font { family: root.clockFont; pixelSize: 88; weight: root.mono ? Font.Normal : Font.Light }
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDate(clock.date, "dddd, MMMM d")
-                    color: root.fg
-                    opacity: 0.85
-                    font { family: root.font; pixelSize: 17 }
-                }
-            }
+            x: win.here ? win.here.x - win.ox : 0
+            y: win.here ? win.here.y - win.oy : 0
+            width: win.here ? win.here.width : parent.width
+            height: win.here ? win.here.height : parent.height
 
             // --- login (fades in when active) ---
             Column {
