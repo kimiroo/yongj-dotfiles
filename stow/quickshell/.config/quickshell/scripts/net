@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""net: NetworkManager (nmcli) helper for the Quickshell network popup.
+
+  net status                 JSON: wired devices (+ IP/CIDR), VPN/WireGuard connections, Wi-Fi list
+  net bytes                  JSON: {dev: [rx_bytes, tx_bytes]} for wired devices (live rate)
+  net up <name> | down <name>          connection up/down (VPN, saved Wi-Fi)
+  net disconnect <dev>                 disconnect a device
+  net radio on|off | rescan            Wi-Fi radio / rescan
+  net wifi-open <dev> <ssid>           join an open network
+  net wifi-psk <dev> <ssid> <security> join with a password read from stdin (never on argv);
+                                       the new profile is removed again if it fails
+Exit status 0 = success.
+"""
+import json
+import re
+import subprocess
+import sys
+
+
+def nm(*args, timeout=15, stdin=None):
+    try:
+        r = subprocess.run(["nmcli", *args], capture_output=True, text=True, timeout=timeout, input=stdin)
+        return r.returncode, r.stdout
+    except subprocess.TimeoutExpired:
+        return 1, ""
+
+
+def fields(line):
+    """nmcli -t output: ':' separated, '\\:' escaped."""
+    return [f.replace("\\:", ":") for f in re.split(r"(?<!\\):", line)]
+
+
+def devices():
+    _, out = nm("-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device")
+    return [(fields(l) + ["", "", "", ""])[:4] for l in out.splitlines() if l]
+
+
+def status():
+    devs = devices()
+    eth = []
+    for dev, typ, state, conn in devs:
+        if typ != "ethernet":
+            continue
+        ip = ""
+        if state == "connected":
+            ip = nm("-g", "IP4.ADDRESS", "device", "show", dev)[1].split("\n")[0]  # 10.0.0.2/24
+        eth.append({"dev": dev, "conn": conn, "state": state, "ip": ip})
+    vpn = []
+    for l in nm("-t", "-f", "NAME,TYPE,ACTIVE", "connection", "show")[1].splitlines():
+        name, ctype, active = (fields(l) + ["", "", ""])[:3]
+        if ctype in ("vpn", "wireguard"):
+            vpn.append({"name": name, "type": ctype, "active": active == "yes"})
+    wifi = None
+    wdev = next((d[0] for d in devs if d[1] == "wifi"), None)
+    if wdev:
+        on = nm("radio", "wifi")[1].strip() == "enabled"
+        saved = {fields(l)[0] for l in nm("-t", "-f", "NAME,TYPE", "connection", "show")[1].splitlines()
+                 if l.endswith(":802-11-wireless")}
+        nets, seen = [], set()
+        if on:
+            for l in nm("-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "no")[1].splitlines():
+                in_use, ssid, sig, sec = (fields(l) + ["", "", "0", ""])[:4]
+                if not ssid or ssid in seen:
+                    continue
+                seen.add(ssid)
+                nets.append({"ssid": ssid, "signal": int(sig or 0), "sec": "" if sec == "--" else sec,
+                             "inUse": in_use == "*", "saved": ssid in saved})
+            nets.sort(key=lambda n: (not n["inUse"], -n["signal"]))
+        wifi = {"dev": wdev, "on": on, "nets": nets[:12]}
+    return {"eth": eth, "vpn": vpn, "wifi": wifi}
+
+
+def wifi_psk(dev, ssid, sec):
+    pw = sys.stdin.readline().rstrip("\n")
+    if not pw:
+        return 1
+    mgmt = "sae" if ("WPA3" in sec and "WPA2" not in sec and "WPA1" not in sec) else "wpa-psk"
+    rc, _ = nm("connection", "add", "type", "wifi", "ifname", dev, "con-name", ssid, "ssid", ssid,
+               "wifi-sec.key-mgmt", mgmt)
+    if rc != 0:
+        return 1
+    # set the key through nmcli's editor on stdin, not on the command line
+    rc, _ = nm("connection", "edit", "id", ssid, stdin=f"set wifi-sec.psk {pw}\nsave yes\nquit\n")
+    if rc == 0:
+        rc, _ = nm("connection", "up", "id", ssid, timeout=40)
+    if rc != 0:
+        nm("connection", "delete", "id", ssid)
+    return rc
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    cmd = a[0]
+    if cmd == "status":
+        print(json.dumps(status()))
+        return 0
+    if cmd == "bytes":
+        out = {}
+        for dev, typ, _s, _c in devices():
+            if typ == "ethernet":
+                try:
+                    out[dev] = [int(open(f"/sys/class/net/{dev}/statistics/{k}_bytes").read()) for k in ("rx", "tx")]
+                except (OSError, ValueError):
+                    pass
+        print(json.dumps(out))
+        return 0
+    if cmd in ("up", "down"):
+        return nm("connection", cmd, "id", a[1], timeout=40)[0]
+    if cmd == "disconnect":
+        return nm("device", "disconnect", a[1])[0]
+    if cmd == "radio":
+        return nm("radio", "wifi", a[1])[0]
+    if cmd == "rescan":
+        rc = nm("device", "wifi", "rescan")[0]
+        subprocess.run(["sleep", "2"])
+        return rc
+    if cmd == "wifi-open":
+        return nm("device", "wifi", "connect", a[2], "ifname", a[1], timeout=40)[0]
+    if cmd == "wifi-psk":
+        return wifi_psk(a[1], a[2], a[3])
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

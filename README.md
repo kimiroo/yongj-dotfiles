@@ -95,6 +95,7 @@ desktop-baseline/
 |---|---|---|
 | fuzzel-spotlight | `stow/fuzzel-spotlight/` (링크 `~/.config/fuzzel-spotlight`) | 시제품. 앱 런처 + `f 검색어` 파일 검색(plocate 색인, systemd 타이머) |
 | cliphist-paste | `stow/cliphist-paste/` (링크 `~/.config/cliphist-paste`) | 시제품. 윈도우 Win+V처럼 클립보드 기록에서 골라 바로 붙여넣기(cliphist + fuzzel + wtype) |
+| quickshell | `stow/quickshell/` (`~/.config/quickshell`) | 셸 UI(Quickshell/QML): 앱 메뉴(맥식)·바 팝업 8개. `open`이 IPC로 부름. 옮기는 중(런처·바는 다음) |
 | screenshot | `stow/screenshot/` (`~/.config/screenshot`) | 캡처: Super+Shift+S 선택 창(자유/창/모니터/전체), Super+PrtScr 모니터 저장+복사, PrtScr 모니터 복사 |
 | wine-sni-bridge | `stow/wine-sni-bridge/` (`~/.config/wine-sni-bridge`) | Wine/Proton 옛 트레이 아이콘 → Waybar 트레이 (외부 단일 파이썬 파일, 커밋 고정) |
 | power | `stow/power/` (`~/.config/power`) | 잠금·로그아웃·절전·재부팅·종료. Waybar 전원 버튼 팝업 + fuzzel 항목(로그인 때 가능한 것만 생성) |
@@ -436,6 +437,12 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] PrtScr / Shift+PrtScr 클립보드(모니터 / 두 모니터 한 장), Super+(Shift+)PrtScr 저장, 알림 Open 버튼
 - [ ] 카카오톡·Steam 등 XWayland 창을 Window로 찍기
 
+**Quickshell 팝업** (12-07 전환, 원격으로 모양만 확인)
+- [ ] 앱 메뉴: 분류 클릭 → 앱 목록 슬라이드, ‹ 뒤로, ↑↓ Enter ← →, 앱 실행. **검색칸에 한글 입력**(fcitx5)
+- [ ] 볼륨 슬라이더·음소거·출력 장치·앱별 볼륨 / 블루투스 연결·Scan·Pair / 미디어 재생·탐색
+- [ ] 네트워크: 유선 우클릭 속도, Wi-Fi On/Off·Rescan·암호 입력 연결 / 카페인 입력칸·프리셋 / 전원 각 항목
+- [ ] 다시 로그인 후 `qs`가 자동으로 뜨는지(Mango `exec_once=qs -d -n`)
+
 **팝업·셸**
 - [ ] 팝업 전체: 줄 호버(배경 + 왼쪽 파란 띠), 현재 항목(띠만), 클릭 동작
   - [ ] `/yongj` 앱 메뉴: 분류 호버 → 앱 목록·아이콘, 앱 실행(12-06 클릭 삼킴 버그 수정 후)
@@ -459,6 +466,12 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   화면 가운데, ↑↓/HJKL·Enter·Esc, 항목별 글자 키(L 잠금, E 로그아웃, S 절전, R 재시작, P 끄기 등). 바 버튼 패널은 그대로
 - [ ] **태그 표시**: 1~4는 늘 보이고, 5 이상은 창이 있을 때만. Mango `tag_rule=id:N,no_hide:1`(빈 태그도 표시) + Waybar 태그 모듈 확인
 - [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)
+
+**Quickshell로 옮기기** (`stow/quickshell`, 12-07 시작)
+- [x] 1 앱 메뉴(맥식 한 사각형, 검색) · [x] 2 바 팝업 8개 — 예전 GTK 팝업(`stow/shell-popups`)은 Quickshell이 안 떠 있을 때만 씀
+- [ ] 3 런처: spotlight(앱 + `'` 파일 검색) + 클립보드 기록. 한글 입력 확인 후. fuzzel은 완성될 때까지 유지
+- [ ] 4 바 교체: Waybar → Quickshell 바(트레이 SNI 포함), swaync(알림) 대체, 다 되면 Waybar·popupd·shell-popups·fuzzel 정리
+- [ ] Mango 전용 Quickshell 연동은 없음(태그·창 정보는 `mmsg`로). Mango 쪽 IPC가 굳으면 생길 수 있음 — 지켜보기
 
 **시도해 볼 것** (자세한 건 [docs/keybindings.md](docs/keybindings.md) "Good to know")
 - [ ] 창 묶기(그룹, 탭 막대): 창을 많이 여는 습관용. 키 후보 Super+Ctrl+HJKL 묶기 · Super+W 전환 · Super+Ctrl+U 빼기

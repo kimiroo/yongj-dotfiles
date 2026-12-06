@@ -1,0 +1,28 @@
+// desktop-baseline palette for Quickshell (hex copied from ~/.config/theme/colors.css; keep in sync).
+// Square, flat, one accent (NixOS blue). Same metrics as the old GTK popups (shell-popups/popup.py).
+pragma Singleton
+import Quickshell
+import QtQuick
+
+Singleton {
+    readonly property color bg: "#14161a"
+    readonly property color surface: "#1c1f25"
+    readonly property color surface2: "#252a33"
+    readonly property color border: "#2e333d"
+    readonly property color fg: "#dfe3ea"
+    readonly property color muted: "#8a919e"
+    readonly property color accent: "#7ebae4"
+    readonly property color accent2: "#5277c3"
+    readonly property color urgent: "#e06c75"
+
+    readonly property string font: "Pretendard JP Variable"
+    readonly property string mono: "CodexMono EA Nerd"
+    readonly property string icons: "Font Awesome 7 Free"
+    readonly property int size: 14       // rows, titles
+    readonly property int small: 12      // headings, buttons, notes
+
+    // row metrics: text inset 14 left / 12 right, 7 top/bottom
+    readonly property int padL: 14
+    readonly property int padR: 12
+    readonly property int rowH: 34
+}

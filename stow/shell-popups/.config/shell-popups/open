@@ -1,6 +1,10 @@
 #!/bin/sh
-# open <popup> [arg]: open/toggle a bar popup. Fast path: ask the resident popupd.
-# If popupd is not running: start it for next time, and run this popup directly now.
+# open <popup> [arg]: open/toggle a bar popup (Waybar buttons and Mango keys call this).
+# 1. Quickshell shell (~/.config/quickshell, popups over IPC) when it is running
+# 2. otherwise the old GTK popups: ask the resident popupd, or start it and run this popup directly
+if [ "$(qs ipc call popups toggle "$1" "${2:-}" 2>/dev/null)" = "true" ]; then
+    exit 0
+fi
 dir=$(dirname "$(readlink -f "$0")")
 run="${XDG_RUNTIME_DIR:-/tmp}"
 fifo="$run/shell-popups.fifo"

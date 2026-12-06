@@ -1,3 +1,5 @@
+> 2026-12-07부터 Quickshell(`stow/quickshell`)로 옮김. 이 GTK 팝업은 Quickshell이 안 떠 있을 때만 쓰는 예비(바 교체 후 삭제 예정).
+
 # shell-popups
 
 Waybar에서 클릭하면 뜨는 작은 패널들. Python + GTK3 + gtk-layer-shell(새 패키지 없음).
