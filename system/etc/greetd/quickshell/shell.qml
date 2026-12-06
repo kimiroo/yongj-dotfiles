@@ -29,9 +29,9 @@ ShellRoot {
     readonly property string nameFont: mono ? monoFont : font
 
     readonly property string sessionCmd: "/usr/local/bin/mango-session"
-    // the primary monitor (Wayland has no such thing, so it is named here): the clock and the sign-in box
-    // go there. Not connected -> the biggest monitor. Names: `mmsg get all-monitors` (Mango's main = DP-1, at 0,0)
-    readonly property string primary: "DP-1"
+    // the monitor for the clock and the sign-in box: GREETER_PRIMARY (port name, set by /usr/local/bin/greeter
+    // from /etc/greetd/primary) -> a built-in laptop panel -> the biggest monitor
+    readonly property string primary: Quickshell.env("GREETER_PRIMARY") || ""
 
     // --- users: normal accounts (uid 1000-59999) with a login shell ---
     property var users: []
@@ -102,7 +102,8 @@ ShellRoot {
         // monitor, and the clock + sign-in box sit on the biggest monitor (`stage`)
         readonly property real ox: Math.min(...Quickshell.screens.map(s => s.x))
         readonly property real oy: Math.min(...Quickshell.screens.map(s => s.y))
-        readonly property var main: Quickshell.screens.find(s => s.name === root.primary)
+        readonly property var main: Quickshell.screens.find(s => root.primary && s.name === root.primary)
+            || Quickshell.screens.find(s => /^(eDP|LVDS|DSI)/.test(s.name))
             || Quickshell.screens.reduce((a, b) => b.width * b.height > a.width * a.height ? b : a, Quickshell.screens[0])
 
         Repeater {

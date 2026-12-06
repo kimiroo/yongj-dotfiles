@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""monitor-system [PORT]: use this desktop's monitor layout on the login screen too.
+
+  monitor-system          print the sudo commands that copy the saved layout (config) and the primary
+                          monitor (primary) to /etc/greetd, where the login screen reads them
+  monitor-system DP-1     first make DP-1 the primary monitor (saved in ~/.config/kanshi/primary)
+
+Primary = where the login screen puts the clock and the password box. With no primary file (or that
+monitor not connected) the login screen picks a built-in laptop panel, then the biggest monitor.
+Save the layout itself with monitor-save first. Copying needs sudo, so this only prints the commands.
+"""
+import json
+import os
+import subprocess
+import sys
+
+DIR = os.path.expanduser("~/.config/kanshi")
+PRIMARY = os.path.join(DIR, "primary")
+
+
+def criteria(o):
+    return " ".join([o.get("make") or "Unknown", o.get("model") or "Unknown", o.get("serial") or "Unknown"])
+
+
+def main():
+    if len(sys.argv) > 1:
+        port = sys.argv[1]
+        outs = json.loads(subprocess.run(["wlr-randr", "--json"], capture_output=True, text=True, check=True).stdout)
+        o = next((o for o in outs if o["name"] == port), None)
+        if not o:
+            sys.exit(f"no monitor {port} (connected: {', '.join(o['name'] for o in outs)})")
+        with open(PRIMARY, "w") as f:
+            f.write(criteria(o) + "\n")
+        print(f"primary: {port} = {criteria(o)}")
+    elif os.path.exists(PRIMARY):
+        print("primary: " + open(PRIMARY).readline().strip())
+    else:
+        print("primary: none (login screen: built-in panel, else the biggest monitor)")
+
+    home = "$HOME/.config/kanshi"
+    print("\nrun:")
+    print(f"sudo install -m 644 {home}/config /etc/greetd/kanshi.conf")
+    if os.path.exists(PRIMARY):
+        print(f"sudo install -m 644 {home}/primary /etc/greetd/primary")
+
+
+if __name__ == "__main__":
+    main()

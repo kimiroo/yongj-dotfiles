@@ -1,0 +1,25 @@
+#!/bin/sh
+# greeter: the login screen, run by greetd inside cage (config.toml: cage -s -- /usr/local/bin/greeter).
+# 1. monitor layout: kanshi with /etc/greetd/kanshi.conf (a copy of the user's ~/.config/kanshi/config,
+#    `~/.config/kanshi/monitor-system` prints the copy command). cage accepts output configuration,
+#    and kanshi keeps running so plugging a monitor in still gets the saved layout.
+# 2. primary monitor: /etc/greetd/primary = "make model serial" (kanshi's way of naming a monitor);
+#    turned into the port name (DP-1 ...) for the greeter as GREETER_PRIMARY.
+# 3. the Quickshell greeter (/etc/greetd/quickshell).
+# GREETER_ETC=<folder> instead of /etc/greetd: for a preview (README).
+ETC=${GREETER_ETC:-/etc/greetd}
+if [ -r "$ETC/kanshi.conf" ] && command -v kanshi >/dev/null; then
+    kanshi -c "$ETC/kanshi.conf" &
+    sleep 0.4
+fi
+if [ -r "$ETC/primary" ]; then
+    GREETER_PRIMARY=$(wlr-randr --json 2>/dev/null | python3 -c '
+import json, sys
+want = open(sys.argv[1]).readline().strip()
+for o in json.load(sys.stdin):
+    if " ".join([o.get("make") or "Unknown", o.get("model") or "Unknown", o.get("serial") or "Unknown"]) == want:
+        print(o["name"]); break
+' "$ETC/primary" 2>/dev/null)
+    export GREETER_PRIMARY
+fi
+exec qs -p "$ETC/quickshell"
