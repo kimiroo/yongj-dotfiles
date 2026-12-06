@@ -1,5 +1,5 @@
-# swayidle: lock after 10 min, monitors off after 15 min, lock before sleep.
+# swayidle (locker: gtklock): lock after 10 min, monitors off after 15 min, lock before sleep.
 # wlopm works on any wlroots compositor that supports output power management (Mango does).
-timeout 600 'swaylock -f -c 000000'
+timeout 600 'gtklock -d'
 timeout 900 'wlopm --off "*"' resume 'wlopm --on "*"'
-before-sleep 'swaylock -f -c 000000'
+before-sleep 'gtklock -d'
