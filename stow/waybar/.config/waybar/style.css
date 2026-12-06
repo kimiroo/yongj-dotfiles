@@ -61,6 +61,8 @@ tooltip label { color: @bl_fg; }
 #custom-gtk-mode { font-size: 13px; }
 #custom-notification { font-size: 14px; }
 #custom-notification.notification, #custom-notification.dnd-notification { color: @bl_accent; }
+#custom-power { color: @bl_fg; padding: 0 10px 0 7px; }
+#custom-power:hover { color: @bl_urgent; }
 
 #tray > .needs-attention { background: @bl_urgent; }
 menu, #tray menu { background: @bl_surface; color: @bl_fg; border: 1px solid @bl_border; }

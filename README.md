@@ -431,6 +431,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   - [x] gtklock (`stow/gtklock`, 테마는 항상 adw-gtk3-dark)
   - [x] ghostty (`stow/ghostty`): 테마 `plain`(색 덮어쓰기 없음, 기본) / `baseline`(팔레트)
   - [ ] 로그인 화면: greetd + gtkgreet (sudo 필요, 별도 단계)
+- [ ] (선택) Hibernate: 디스크 스왑파일 + resume 설정 필요(지금 zram만, `stow/power/.config/power/README.md`)
 - [ ] Mango 창 이름표(deck 탭·Alt+Tab)에서 "…"로 잘린 한글이 자모로 쪼개짐(ㅊㅚㅅㅗ).
   Mango와 같은 Pango 코드로 따로 그리면 정상 → Mango 버그 아님. 의심: Mango가 Pretendard 설치(12-06 17:46)
   이전(15:44)부터 떠 있어 글꼴 정보가 낡음. 재로그인 후 재현되는지 확인.

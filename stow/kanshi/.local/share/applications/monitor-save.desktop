@@ -2,7 +2,7 @@
 Type=Application
 Name=Save monitor layout
 Comment=Save the current monitor layout as a kanshi profile (applied automatically)
-Exec=sh -c '"$HOME/.config/kanshi/monitor-save"'
+Exec=sh -c "~/.config/kanshi/monitor-save"
 Icon=video-display
 Categories=Settings;
 Terminal=false

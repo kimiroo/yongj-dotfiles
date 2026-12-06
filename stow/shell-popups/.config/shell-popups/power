@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""power: lock / log out / suspend / hibernate / reboot / power off (under the bar button).
+
+Opening this panel is the "are you sure" step: one click on a row runs it.
+Actions go through ~/.config/power/power. Rows logind says are impossible are shown dimmed.
+"""
+import os
+import subprocess
+import sys
+import warnings
+
+sys.dont_write_bytecode = True  # keep the repo free of __pycache__
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+warnings.filterwarnings("ignore", category=DeprecationWarning)
+import popup  # noqa: E402
+from popup import Gtk, label  # noqa: E402
+
+POWER = os.path.expanduser("~/.config/power/power")
+
+CSS = """
+.prow { background: transparent; border: none; padding: 6px 10px; }
+.prow:hover { background: @bl_surface2; }
+.prow:disabled label { color: @bl_muted; }
+.prow .icon { font-family: "Font Awesome 7 Free"; font-weight: 900; min-width: 22px; }
+.prow.danger:hover .icon { color: @bl_urgent; }
+separator { background: @bl_border; min-height: 1px; margin: 4px 0; }
+"""
+
+# (action, label, Font Awesome icon, logind capability or None, danger)
+ROWS = [
+    ("lock", "Lock", "", None, False),
+    ("logout", "Log out", "", None, False),
+    None,
+    ("suspend", "Suspend", "", "Suspend", False),
+    ("hibernate", "Hibernate", "", "Hibernate", False),
+    None,
+    ("reboot", "Reboot", "", "Reboot", True),
+    ("poweroff", "Power off", "", "PowerOff", True),
+]
+
+
+def can(what):
+    out = subprocess.run([POWER, "can", what], capture_output=True, text=True).stdout.strip()
+    return out == "yes"
+
+
+def run(action):
+    popup.close_current()  # close first: the lock screen needs the keyboard
+    subprocess.Popen([POWER, action], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def create(_arg=None):
+    box = popup.pad(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0), 8, 6)
+    box.set_size_request(180, -1)
+    for r in ROWS:
+        if r is None:
+            box.pack_start(Gtk.Separator(), False, False, 0)
+            continue
+        action, text, icon, cap, danger = r
+        b = Gtk.Button()
+        # No keyboard focus: the popup grabs the keyboard when it opens, so a stray Enter/Space
+        # typed at that moment must not lock or power off. Mouse only (Esc still closes).
+        b.set_can_focus(False)
+        ctx = b.get_style_context()
+        ctx.add_class("prow")
+        if danger:
+            ctx.add_class("danger")
+        inner = Gtk.Box(spacing=8)
+        inner.pack_start(label(icon, "icon", xalign=0.5), False, False, 0)
+        inner.pack_start(label(text), True, True, 0)
+        b.add(inner)
+        if cap and not can(cap):
+            b.set_sensitive(False)
+            b.set_tooltip_text("Not available on this system")
+        b.connect("clicked", lambda _b, a=action: run(a))
+        box.pack_start(b, False, False, 0)
+    return box, "cursor", CSS
+
+
+if __name__ == "__main__":
+    popup.standalone("power", create)

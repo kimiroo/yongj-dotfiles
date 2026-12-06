@@ -1,0 +1,28 @@
+#!/bin/sh
+# power: one entry point for session/power actions (Waybar power popup, fuzzel entries).
+#   power lock | logout | suspend | hibernate | reboot | poweroff
+#   power can <Suspend|Hibernate|Reboot|PowerOff>   -> yes / no / na (asks systemd-logind)
+# suspend/hibernate: swayidle's before-sleep hook locks the screen first (gtklock).
+set -u
+
+can() {
+    busctl call org.freedesktop.login1 /org/freedesktop/login1 \
+        org.freedesktop.login1.Manager "Can$1" 2>/dev/null | awk '{gsub(/"/, "", $2); print $2}'
+}
+
+case "${1:-}" in
+    lock)      exec gtklock -d ;;
+    logout)    exec mmsg dispatch quit ;;
+    suspend)   exec systemctl suspend ;;
+    hibernate)
+        if [ "$(can Hibernate)" = yes ]; then
+            exec systemctl hibernate
+        fi
+        notify-send -u normal "Hibernate unavailable" \
+            "No disk swap / resume setup (zram only). See ~/.config/power/README.md"
+        exit 1 ;;
+    reboot)    exec systemctl reboot ;;
+    poweroff)  exec systemctl poweroff ;;
+    can)       can "${2:?}" ;;
+    *) echo "usage: power lock|logout|suspend|hibernate|reboot|poweroff|can <What>" >&2; exit 2 ;;
+esac

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Power Off
+Comment=desktop-baseline power menu (~/.config/power)
+Icon=system-shutdown
+Exec=sh -c "~/.config/power/power poweroff"
+Keywords=shutdown;poweroff;power;
+Categories=System;

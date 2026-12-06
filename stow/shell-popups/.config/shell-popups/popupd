@@ -21,7 +21,7 @@ from popup import GLib, Gtk  # noqa: E402
 RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 FIFO = os.path.join(RUN, "shell-popups.fifo")
 PIDFILE = os.path.join(RUN, "shell-popupd.pid")
-MODULES = ("app-menu", "sysinfo", "volume", "bluetooth", "network", "media")
+MODULES = ("app-menu", "sysinfo", "volume", "bluetooth", "network", "media", "power")
 
 _mods = {}
 current_key = None

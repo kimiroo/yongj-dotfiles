@@ -2,7 +2,7 @@
 // Waybar for Mango.
 //   left:   user-name launcher (dropdown app menu) | tags | layout | now playing
 //   center: focused window title
-//   right:  tray | gtk light/dark, bluetooth | numbers: cpu | gpu | memory | network | volume (monospace) | clock | notifications
+//   right:  tray | gtk light/dark, bluetooth | numbers: cpu | gpu | memory | network | volume (monospace) | clock | notifications | power
 // Style: style.css (palette: ~/.config/theme/colors.css).
 // Icons: wrapped in <span font_family='Font Awesome 7 Free'> because Pretendard has its own
 // glyphs on some of the same code points (e.g. U+F026-F028) and would otherwise draw those.
@@ -15,7 +15,7 @@
     "modules-right": ["tray", "custom/gtk-mode", "bluetooth", "custom/sep#0",
                       "cpu", "custom/sep#1", "custom/gpu", "custom/sep#2", "memory", "custom/sep#3",
                       "network", "custom/sep#4", "pulseaudio", "custom/sep#5",
-                      "clock", "custom/notification"],
+                      "clock", "custom/notification", "custom/power"],
 
     // "/<user>": click opens the dropdown app menu (~/.config/shell-popups/app-menu).
     "custom/launcher": {
@@ -186,5 +186,12 @@
         "on-click": "swaync-client -t -sw",
         "on-click-right": "swaync-client -d -sw",
         "escape": true
+    },
+
+    // Power: click = panel (lock, log out, suspend, hibernate, reboot, power off; ~/.config/power)
+    "custom/power": {
+        "format": "<span font_family='Font Awesome 7 Free'>\uf011</span>",
+        "tooltip": false,
+        "on-click": "$HOME/.config/shell-popups/open power"
     }
 }
