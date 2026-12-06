@@ -9,6 +9,7 @@ Item {
     id: row
     property string text: ""
     property string glyph: ""          // Font Awesome lead icon
+    property bool glyphSlot: glyph !== ""   // keep the icon space even when glyph is empty (checkmarks)
     property string iconSource: ""     // image lead icon (apps)
     property bool iconSlot: iconSource !== ""   // keep the 18px icon space even without an icon
     property string trail: ""          // muted text on the right
@@ -39,7 +40,7 @@ Item {
         anchors.rightMargin: Theme.padR
         spacing: 10
         Text {
-            visible: row.glyph !== ""
+            visible: row.glyphSlot
             text: row.glyph
             Layout.preferredWidth: 18
             horizontalAlignment: Text.AlignHCenter

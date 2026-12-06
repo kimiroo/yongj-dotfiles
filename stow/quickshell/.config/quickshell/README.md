@@ -16,7 +16,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 | media | `popups/Media.qml` | 앨범 아트, 제목·가수·앨범, 탐색 막대, 이전/재생/다음 — MPRIS |
 | sysinfo | `popups/SysInfo.qml` | 인자 cpu / gpu / mem — `scripts/sysinfo`, 2초마다 |
 | power | `popups/Power.qml` | 잠금·로그아웃·절전·최대 절전·재시작·끄기(가능한 것만, `~/.config/power`). 마우스 전용 |
-| caffeine | `popups/Caffeine.qml` | 무기한·프리셋·직접 입력·화면 켜 두기·끄기 (`~/.config/caffeine`) |
+| caffeine | `popups/Caffeine.qml` | Disabled(끄기)·무기한·프리셋·직접 입력·화면 켜 두기(체크) (`~/.config/caffeine`) |
 | screenshot | `popups/Screenshot.qml` | Region/Window/Monitor/All, R W M A (`~/.config/screenshot`) |
 
 구조
@@ -25,10 +25,13 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 - `components/`: MenuRow(줄: 호버 = 배경 + 왼쪽 파란 띠, current = 띠만), Heading(제목/소제목 + 오른쪽 버튼), Btn, Slider, Level,
   Field(입력칸, 포커스 중에도 안내 글자 보임), Note, Sep, Run(명령 실행, 암호는 stdin)
 - 새 팝업: `popups/X.qml` (`arg`, `corner`, `signal done()`, 선택 `panelWidth`, `ownFrame`(상자를 직접 그림, 앱 메뉴), `maxHeight`) + `shell.qml`의 `popups`에 등록
-- 팝업은 첫 레이아웃이 끝난 뒤에 보임(작은 상자가 먼저 깜빡이지 않게)
+- 팝업은 다 불러온 뒤에 보임: 데이터를 받아 오는 팝업(network·sysinfo·caffeine·power)은 `property bool loaded`를 두고
+  첫 데이터가 오면 true → 그다음 레이아웃이 끝나면 표시(최대 1.5초 기다림). 작은 상자가 커지는 모습이 안 보이게
+- 팝업이 열려 있는 동안 다른 모니터에도 투명한 층을 깔아, 거기를 눌러도 닫힘(바 영역은 제외)
 
 주의(겪은 것)
 - `popups/` 파일을 Loader `source`로 읽으면 `qs.*` import를 못 찾음 → `shell.qml`에 Component로 선언
+- 호버 순서: 다음 줄 "들어감"이 이전 줄 "나감"보다 먼저 올 수 있음 → 나갈 때는 자기 줄 것만 취소
 - Item 기본 속성과 같은 이름 금지: `right`, `enabled`, `data` 등(덮어쓰면 오류나 내용이 통째로 사라짐)
 - 앱 목록(`DesktopEntries`)은 처음 쓸 때부터 비동기로 채워짐 → 셸 시작 때 미리 읽음. `categories`는 문자열이 아니라 목록
 - 한글 입력: Qt가 Wayland text-input으로 fcitx5에 붙음(`QT_IM_MODULE` 안 씀). 12-07 앱 메뉴 검색칸에서 확인됨

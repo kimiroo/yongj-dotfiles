@@ -18,6 +18,7 @@ ColumnLayout {
 
     readonly property string power: Quickshell.env("HOME") + "/.config/power/power"
     property var caps: ({})
+    property bool loaded: false
     // [action, label, glyph, capability (null = always), danger]; null = separator
     readonly property var all: [
         ["lock", "Lock", "", null, false],
@@ -41,6 +42,7 @@ ColumnLayout {
             const c = {};
             for (const l of text().split("\n")) { const kv = l.split("="); if (kv.length === 2) c[kv[0]] = kv[1].trim(); }
             p.caps = c;
+            p.loaded = true;
         }
     }
 

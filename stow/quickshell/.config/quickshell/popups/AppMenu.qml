@@ -141,7 +141,8 @@ Item {
                     open: modelData.kind === "cat" && menu.openCat === modelData.key
                     keyHighlight: !menu.inSub && index === menu.mainSel
                     onHoveredChanged: {
-                        if (!hovered) { hoverDelay.stop(); return; }
+                        // leaving a row only cancels a switch to that row (entering the next row can come first)
+                        if (!hovered) { if (hoverDelay.index === index) hoverDelay.stop(); return; }
                         menu.inSub = false;
                         menu.mainSel = index;
                         if (modelData.kind !== "cat") return;

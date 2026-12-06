@@ -13,11 +13,12 @@ ColumnLayout {
     signal done()
     spacing: 8
     property var info: ({ title: "", sections: [] })
+    property bool loaded: false   // the host shows the popup once the first numbers are in
 
     Process {
         id: q
         command: [Quickshell.env("HOME") + "/.config/quickshell/scripts/sysinfo", p.arg || "cpu"]
-        stdout: StdioCollector { onStreamFinished: { try { p.info = JSON.parse(text); } catch (e) {} } }
+        stdout: StdioCollector { onStreamFinished: { try { p.info = JSON.parse(text); } catch (e) {} p.loaded = true; } }
     }
     // the host sets arg right after creating the popup: start once that is in (callLater = after
     // the command binding has caught up; several calls in a row run once)

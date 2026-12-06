@@ -26,6 +26,7 @@ ColumnLayout {
     property var rateMode: ({})   // dev -> true = show live rate
     property var rates: ({})      // dev -> [rx/s, tx/s]
     property var prevBytes: ({})
+    property bool loaded: false   // the host shows the popup once the first status is in
 
     Component { id: runC; Run {} }
     function run(args, done, input) {
@@ -45,7 +46,7 @@ ColumnLayout {
         id: status
         command: [p.net, "status"]
         running: true
-        stdout: StdioCollector { onStreamFinished: { try { p.st = JSON.parse(text); } catch (e) {} } }
+        stdout: StdioCollector { onStreamFinished: { try { p.st = JSON.parse(text); } catch (e) {} p.loaded = true; } }
     }
     Component.onCompleted: run(["rescan"], () => refresh())
 

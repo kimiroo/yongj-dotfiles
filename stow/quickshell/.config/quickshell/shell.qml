@@ -74,6 +74,21 @@ ShellRoot {
         function close(): void { root.current = ""; }
     }
 
+    // clicks on the other monitors close the popup too (the popup window covers only its own monitor)
+    Variants {
+        model: root.current !== "" ? Quickshell.screens.filter(s => s !== root.screen) : []
+        PanelWindow {
+            required property var modelData
+            screen: modelData
+            anchors { top: true; bottom: true; left: true; right: true }
+            color: "transparent"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "shell-popup"
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            MouseArea { anchors.fill: parent; onPressed: root.current = "" }
+        }
+    }
+
     LazyLoader {
         active: root.current !== ""
         PanelWindow {
@@ -93,9 +108,14 @@ ShellRoot {
                 readonly property string corner: content.item ? content.item.corner : "cursor"
                 // ownFrame: the popup draws its own boxes (app menu + submenu); no border, clicks between them close
                 readonly property bool own: content.item?.ownFrame ?? false
-                // hidden until the content has its real size (no tiny box flashing first)
+                // shown only when complete: the popup's data is in (`loaded`, if it has one; at most 1.5 s)
+                // and one layout pass is done -> no small box growing into the full panel
                 property bool ready: false
-                visible: ready
+                readonly property bool loaded: content.item ? (content.item.loaded ?? true) : false
+                property bool timedOut: false
+                visible: ready && (loaded || timedOut)
+                onLoadedChanged: if (loaded) { ready = false; Qt.callLater(() => frame.ready = true); }
+                Timer { interval: 1500; running: true; onTriggered: frame.timedOut = true }
                 width: Math.max(content.item ? content.item.implicitWidth : 0, content.item?.panelWidth ?? 0) + 2
                 height: content.implicitHeight + 2
                 x: corner === "left" ? 0

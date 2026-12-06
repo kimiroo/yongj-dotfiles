@@ -1,5 +1,5 @@
-// Caffeine (bar cup): status, Indefinite / presets (running one = stripe), custom duration
-// ("1h30m", "45m" or "until 18:00", Enter), Keep screen on, Turn off. Logic: ~/.config/caffeine/caffeine.
+// Caffeine (bar cup): status, Disabled / Indefinite / presets (the current one = stripe), custom duration
+// ("1h30m", "45m" or "until 18:00", Enter), Keep screen on (check). Logic: ~/.config/caffeine/caffeine.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -19,6 +19,7 @@ ColumnLayout {
     property var st: ({ state: null, keep_display_on: true, text: "" })
     property var presets: ["15m", "30m", "1h", "2h"]
     property string error: ""
+    property bool loaded: false    // the host shows the popup once the status is in
 
     Component { id: runC; Run {} }
     function status() { stat.running = true; }
@@ -39,7 +40,7 @@ ColumnLayout {
         id: stat
         command: [p.caf, "status", "--json"]
         running: true
-        stdout: StdioCollector { onStreamFinished: { try { p.st = JSON.parse(text); } catch (e) {} } }
+        stdout: StdioCollector { onStreamFinished: { try { p.st = JSON.parse(text); } catch (e) {} p.loaded = true; } }
     }
     Timer { interval: 20000; repeat: true; running: true; onTriggered: p.status() }
     FileView {
@@ -52,6 +53,11 @@ ColumnLayout {
         Layout.leftMargin: Theme.padL; Layout.bottomMargin: 6
         text: p.st.text
         font.family: Theme.font; font.pixelSize: Theme.size; color: Theme.muted
+    }
+    MenuRow {
+        text: "Disabled"; glyph: "\uf28b"
+        current: !p.st.state
+        onClicked: p.st.state ? p.act(["stop"]) : p.done()
     }
     MenuRow {
         text: "Indefinite"; glyph: ""
@@ -79,12 +85,8 @@ ColumnLayout {
     MenuRow {
         text: "Keep screen on"
         glyph: p.st.keep_display_on ? "" : ""
+        glyphSlot: true
         onClicked: { const r = runC.createObject(p, { command: [p.caf, "display", "toggle"], done: () => p.status() }); r.running = true; p.error = ""; }
-    }
-    MenuRow {
-        visible: !!p.st.state
-        text: "Turn off"; glyph: ""
-        onClicked: p.act(["stop"])
     }
     Item { implicitHeight: 4 }
 }
