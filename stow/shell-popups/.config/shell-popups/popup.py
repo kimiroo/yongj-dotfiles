@@ -275,11 +275,15 @@ def menu_row(text, lead=None, trail=None, on_click=None, *, after=None, muted=Fa
     ev.connect("leave-notify-event", lambda _w, e: e.detail != Gdk.NotifyType.INFERIOR and ctx.remove_class("hover"))
 
     def release(w, e):
+        # Only swallow the click when this row handles it: callers may connect their own
+        # button handlers (the app menu launches apps that way).
         if e.button == 1 and on_click:
             on_click(w)
-        elif e.button == 3 and on_right_click:
+            return True
+        if e.button == 3 and on_right_click:
             on_right_click(w)
-        return True
+            return True
+        return False
     ev.connect("button-release-event", release)
     return ev
 
