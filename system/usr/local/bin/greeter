@@ -24,6 +24,44 @@ for o in json.load(sys.stdin):
 ' "$ETC/primary" 2>/dev/null)
     export GREETER_PRIMARY
 fi
+# 4. the mouse pointer: kanshi switches modes right after cage starts (LG 60 -> 165 Hz); while a monitor is
+#    re-enabled the pointer gets pushed onto another one and stays there. Once the layout has settled
+#    (wlr-randr unchanged for 0.6 s, at most 6 s), put it in the middle of the primary monitor - same choice
+#    as the greeter: GREETER_PRIMARY -> built-in panel -> biggest. Needs wlrctl (virtual pointer; cage has it).
+center_pointer() {
+    command -v wlrctl >/dev/null || return 0
+    prev= same=0 i=0
+    while [ $i -lt 30 ]; do
+        cur=$(wlr-randr --json 2>/dev/null | md5sum)
+        if [ "$cur" = "$prev" ]; then same=$((same + 1)); [ $same -ge 3 ] && break; else same=0; fi
+        prev=$cur; sleep 0.2; i=$((i + 1))
+    done
+    # relative moves only: first far up-left (clamped to the top-left-most monitor's corner), then over
+    set -- $(wlr-randr --json 2>/dev/null | python3 -c '
+import json, re, sys
+outs = []
+for o in json.load(sys.stdin):
+    if not o.get("enabled"): continue
+    m = next((m for m in o["modes"] if m.get("current")), None)
+    if not m: continue
+    sc = o.get("scale") or 1
+    w, h = m["width"] / sc, m["height"] / sc
+    if o.get("transform", "normal") in ("90", "270", "flipped-90", "flipped-270"): w, h = h, w
+    outs.append((o["name"], o["position"]["x"], o["position"]["y"], w, h))
+if not outs: sys.exit()
+want = sys.argv[1]
+t = (next((o for o in outs if want and o[0] == want), None)
+     or next((o for o in outs if re.match(r"(eDP|LVDS|DSI)", o[0])), None)
+     or max(outs, key=lambda o: o[3] * o[4]))
+corner = min(outs, key=lambda o: o[1] + o[2])
+print(int(t[1] + t[3] / 2 - corner[1]), int(t[2] + t[4] / 2 - corner[2]))
+' "${GREETER_PRIMARY:-}")
+    [ $# -eq 2 ] || return 0
+    wlrctl pointer move -30000 -30000
+    wlrctl pointer move "$1" "$2"
+}
+center_pointer &
+
 # not exec: once the greeter quits, stop kanshi too so cage (and so the greeter) ends at once -
 # greetd starts the session only after that
 qs -p "$ETC/quickshell"

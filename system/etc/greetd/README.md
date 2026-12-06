@@ -8,6 +8,9 @@
 - `../../usr/local/bin/greeter`: cage 안에서 실행. ① `/etc/greetd/kanshi.conf`로 kanshi 실행(로그인 화면도 데스크톱과
   같은 모니터 배치, cage가 출력 설정을 받음) ② `/etc/greetd/primary`("제조사 모델 일련번호")를 포트 이름으로 바꿔
   `GREETER_PRIMARY`로 넘김 ③ `qs -p /etc/greetd/quickshell`. 미리보기는 `GREETER_ETC=<폴더>`로 다른 폴더를 읽게 함
+- 마우스: 로그인 화면이 뜬 직후 kanshi가 모드를 바꾸며(LG 60→165Hz) 모니터를 다시 켜는 동안 포인터가 다른 모니터로
+  밀려나 그대로 있었음 → `greeter`가 배치가 자리 잡은 뒤(wlr-randr가 0.6초 그대로, 최대 6초) 주 모니터 가운데로 옮김.
+  `wlrctl`(가상 포인터, cage가 지원, fedora 패키지) 필요 — 없으면 이 단계만 건너뜀
 - 데스크톱 모니터 설정을 로그인 화면에 복사: wdisplays로 배치 → `monitor-save` → `~/.config/kanshi/monitor-system [주 모니터 포트]`
   → 출력된 sudo 명령 실행(`kanshi.conf`, `primary`를 `/etc/greetd`로). 자세한 건 `stow/kanshi/README.md`
   사용자가 여럿이면 이름을 눌러 바꿈. 미리보기: `cage` 헤드리스로 띄우고 `grim`으로 캡처(아래)
