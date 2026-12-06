@@ -1,0 +1,14 @@
+# dnf5 -> snapper: pre/post snapshot of / (snapper config "root") around every dnf transaction.
+# Taken from the example in `man libdnf5-actions` (emulates the DNF4 snapper plugin),
+# plus --cleanup-algorithm number so snapper-cleanup keeps only the latest pairs (NUMBER_LIMIT).
+# Install: sudo install -m 644 <this file> /etc/dnf/libdnf5-plugins/actions.d/snapper.actions
+# Source of truth: ~/.config/desktop-baseline/system/etc/dnf/libdnf5-plugins/actions.d/snapper.actions
+
+# Snapshot description = the dnf command line.
+pre_transaction::::/usr/bin/sh -c echo\ "tmp.snapper_descr=$(ps\ -o\ command\ --no-headers\ -p\ '${pid}')"
+
+# Pre snapshot before the transaction; remember its number.
+pre_transaction::::/usr/bin/sh -c echo\ "tmp.snapper_pre_number=$(snapper\ -c\ root\ create\ -t\ pre\ --cleanup-algorithm\ number\ -p\ -d\ '${tmp.snapper_descr}')"
+
+# Post snapshot after the transaction, paired with the pre one; then clear the variables.
+post_transaction::::/usr/bin/sh -c [\ -n\ "${tmp.snapper_pre_number}"\ ]\ &&\ snapper\ -c\ root\ create\ -t\ post\ --pre-number\ "${tmp.snapper_pre_number}"\ --cleanup-algorithm\ number\ -d\ "${tmp.snapper_descr}"\ ;\ echo\ tmp.snapper_pre_number\ ;\ echo\ tmp.snapper_descr
