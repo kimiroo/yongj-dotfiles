@@ -18,4 +18,5 @@ hit = [c for c in cl if c["is_visible"] and not c["is_minimized"]
 hit.sort(key=lambda c: (not c["is_fullscreen"], not c["is_floating"]))
 print(hit[0]["id"] if hit else (prev if prev is not None else ""))
 ' "$pos" "$clients" "$prev") || exit 0
-[ -n "$id" ] && mmsg dispatch "focusid,$id" >/dev/null
+# the target goes as "client,<id>" (focusid takes no argument of its own)
+[ -n "$id" ] && mmsg dispatch focusid "client,$id" >/dev/null
