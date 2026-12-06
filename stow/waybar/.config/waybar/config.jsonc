@@ -58,7 +58,7 @@
     // Note: on-click* values here are shell commands (they replace the built-in actions).
     "mpris": {
         // letter_spacing on the icon = a small gap (in 1/1024 pt) instead of a space character
-        "format": "<span font_family='Font Awesome 7 Free' letter_spacing='6144'>{status_icon}</span>{dynamic}",
+        "format": "<span font_family='Font Awesome 7 Free' letter_spacing='11264'>{status_icon}</span>{dynamic}",
         "dynamic-order": ["title", "artist"],
         "dynamic-len": 50,
         "status-icons": { "playing": "\uf04b", "paused": "\uf04c", "stopped": "\uf04d" },

@@ -138,10 +138,22 @@ class Popup:
                 GtkLayerShell.set_monitor(win, mon)
                 width = mon.get_geometry().width
 
-                def place(*_):
-                    w = frame.get_allocated_width()
+                def place(w):
                     holder.set_margin_start(int(max(6, min(x - w / 2, width - w - 6))))
-                frame.connect("size-allocate", lambda *_: GLib.idle_add(place) and False)
+
+                # Place before the first frame using the natural width (no jump from the left edge);
+                # stay invisible until the real allocation confirms the position.
+                frame.show_all()
+                place(frame.get_preferred_width()[1])
+                holder.set_opacity(0)
+
+                def settle(*_):
+                    w = frame.get_allocated_width()
+                    if w > 1:
+                        place(w)
+                        holder.set_opacity(1)
+                    return False
+                frame.connect("size-allocate", lambda *_: GLib.idle_add(settle) and False)
         backdrop.add(holder)
         win.add(backdrop)
 

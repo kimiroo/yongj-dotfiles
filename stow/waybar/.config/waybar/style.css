@@ -37,12 +37,12 @@ tooltip label { color: @bl_fg; }
 #workspaces button.urgent { color: @bl_urgent; border-bottom-color: @bl_urgent; }
 
 #layout {
-    color: @bl_muted;
+    color: @bl_fg;
     padding: 0 10px;
 }
 #layout:hover { background: @bl_surface2; color: @bl_fg; }
 
-#window { color: @bl_muted; }
+#window { color: @bl_fg; }
 
 #pulseaudio, #tray, #network, #bluetooth, #cpu, #custom-gpu, #memory, #clock, #custom-gtk-mode, #custom-notification { padding: 0 7px; }
 #tray { margin-right: 6px; }
@@ -74,5 +74,4 @@ menu, #tray menu { background: @bl_surface; color: @bl_fg; border: 1px solid @bl
 #network.disconnected, #network.disabled { color: @bl_muted; }
 
 /* Now playing (mpris), next to the layout */
-#mpris { color: @bl_muted; padding: 0 10px; }
-#mpris.playing { color: @bl_fg; }
+#mpris { color: @bl_fg; padding: 0 10px; }
