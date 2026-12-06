@@ -1,0 +1,13 @@
+#!/bin/sh
+# lock: lock the screen with Quickshell (lock/Lock.qml) and return once every screen is covered
+# (swayidle's before-sleep waits for this, so the machine never sleeps unlocked).
+# Quickshell not running -> gtklock, the old locker, as a fallback.
+if qs ipc call lock lock >/dev/null 2>&1; then
+    i=0
+    while [ $i -lt 30 ]; do                 # up to 3 s
+        [ "$(qs ipc call lock isLocked 2>/dev/null)" = "true" ] && exit 0
+        sleep 0.1; i=$((i + 1))
+    done
+    exit 0
+fi
+exec gtklock -d -b "$("$HOME/.config/wallpaper/wallpaper" path)"

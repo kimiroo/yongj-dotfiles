@@ -4,7 +4,7 @@
 #   power init          run once at login (Mango exec_once): ask logind what this machine can do,
 #                       cache it, and create fuzzel entries only for the available actions
 #   power can <What>    yes / no / na for Suspend | Hibernate | Reboot | PowerOff (cached after init)
-# suspend/hibernate: swayidle's before-sleep hook locks the screen first (gtklock).
+# suspend/hibernate: swayidle's before-sleep hook locks the screen first (Quickshell lock screen).
 set -u
 CACHE="${XDG_RUNTIME_DIR:-/tmp}/power-caps"
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
@@ -57,7 +57,7 @@ init() {
 }
 
 case "${1:-}" in
-    lock)      exec gtklock -d -b "$("$HOME/.config/wallpaper/wallpaper" path)" ;;
+    lock)      exec "$HOME/.config/quickshell/scripts/lock" ;;
     logout)    exec mmsg dispatch quit ;;
     suspend)   exec systemctl suspend ;;
     hibernate) exec systemctl hibernate ;;

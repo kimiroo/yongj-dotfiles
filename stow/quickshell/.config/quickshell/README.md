@@ -46,6 +46,21 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 - 한글 입력: Qt가 Wayland text-input으로 fcitx5에 붙음(`QT_IM_MODULE` 안 씀). 12-07 앱 메뉴 검색칸에서 확인됨
 - 아이콘: Qt 아이콘 테마에 없는 이름(전원 항목의 `system-*`는 Adwaita에 `-symbolic`만)은 깨진 격자로 그려짐 → `iconPath(이름, true)`로 확인하고 없으면 빈칸
 
+## 잠금 화면 (12-07, gtklock 대체)
+
+| 파일 | 하는 일 |
+|---|---|
+| `lock/Lock.qml` | ext-session-lock(모든 모니터를 덮음) + PAM. 로그인 화면과 같은 모양: 처음엔 배경화면 + 시계, 클릭/키 = 어두워지며 비밀번호 칸(첫 글자도 들어감), Esc·30초 = 처음으로 |
+| `pam/lock` | PAM 설정(`auth include login`, gtklock과 같음). `PamContext.configDirectory`로 이 폴더를 읽음 → `/etc` 안 건드림 |
+| `scripts/lock` | `qs ipc call lock lock` 후 화면이 다 덮일 때까지(`isLocked`, 최대 3초) 기다림. Quickshell이 없으면 gtklock |
+
+- 부르는 곳: Super+Esc, swayidle(10분, 절전 직전), `power lock`
+- 잠겨 있는 동안 `$XDG_RUNTIME_DIR/quickshell-locked` 있음 → Quickshell이 죽어도(Mango는 화면을 계속 가림)
+  systemd가 다시 띄우고 다시 잠금. 헤드리스 Mango에서 확인함(잠금 → 강제 종료 → 다시 실행 → 다시 잠김)
+- 잠금 화면 비상 해제(비밀번호가 안 먹는 등): Ctrl+Alt+F3 → 로그인 →
+  `systemctl --user stop quickshell; rm -f $XDG_RUNTIME_DIR/quickshell-locked; WAYLAND_DISPLAY=wayland-0 gtklock -d`
+  → 원래 화면(Ctrl+Alt+F1/F2)에서 gtklock으로 풀고 → `systemctl --user start quickshell`
+
 ## 바 (12-07, Waybar 대체)
 
 | 파일 | 하는 일 |

@@ -84,7 +84,7 @@ desktop-baseline/
 | 런처 | fuzzel 1.15.0 + [fuzzel-spotlight 모듈](stow/fuzzel-spotlight/.config/fuzzel-spotlight/README.md) |
 | 알림 | SwayNotificationCenter (swaync) 0.12.6 — 기록 패널 |
 | 클립보드 | cliphist 0.7.0 + [cliphist-paste 모듈](stow/cliphist-paste/.config/cliphist-paste/README.md) (Super+V → 고르면 바로 붙여넣기) |
-| 잠금/유휴 | gtklock + swayidle, 모니터 끄기 wlopm (swaylock은 비상용으로 남김) |
+| 잠금/유휴 | Quickshell 잠금 화면(비상용 gtklock) + swayidle, 모니터 끄기 wlopm (swaylock은 비상용으로 남김) |
 | 스크린샷 | grim + slurp |
 | 암호 창(polkit) | mate-polkit |
 | 화면 공유 | xdg-desktop-portal-wlr (Mango 기본 portal 설정이 요구) |
@@ -97,7 +97,7 @@ desktop-baseline/
 | cliphist-paste | `stow/cliphist-paste/` (링크 `~/.config/cliphist-paste`) | 시제품. 윈도우 Win+V처럼 클립보드 기록에서 골라 바로 붙여넣기(cliphist + fuzzel + wtype) |
 | quickshell | `stow/quickshell/` (`~/.config/quickshell`) | 셸 UI(Quickshell/QML): 앱 메뉴(맥식)·바 팝업 8개. `open`이 IPC로 부름. 옮기는 중(런처·바는 다음) |
 | screenshot | `stow/screenshot/` (`~/.config/screenshot`) | 캡처: Super+Shift+S 선택 창(자유/창/모니터/전체), Super+PrtScr 모니터 저장+복사, PrtScr 모니터 복사 |
-| wallpaper | `stow/wallpaper/` (`~/.config/wallpaper`) | 배경화면 하나로 바탕화면(swaybg)·잠금 화면(gtklock `-b`)·로그인 화면. `wallpaper set <이미지>` (jxl 등 → PNG). 지금은 Fedora 45 기본(밤) 임시 |
+| wallpaper | `stow/wallpaper/` (`~/.config/wallpaper`) | 배경화면 하나로 바탕화면(swaybg)·잠금 화면(Quickshell)·로그인 화면. `wallpaper set <이미지>` (jxl 등 → PNG). 지금은 Fedora 45 기본(밤) 임시 |
 | wine-sni-bridge | `stow/wine-sni-bridge/` (`~/.config/wine-sni-bridge`) | Wine/Proton 옛 트레이 아이콘 → Waybar 트레이 (외부 단일 파이썬 파일, 커밋 고정) |
 | power | `stow/power/` (`~/.config/power`) | 잠금·로그아웃·절전·재부팅·종료. Waybar 전원 버튼 팝업 + fuzzel 항목(로그인 때 가능한 것만 생성) |
 | caffeine | `stow/caffeine/` (`~/.config/caffeine`) | 잠들지 않게(mugcup 리눅스판). 무기한/프리셋/직접 입력/시각까지, 화면도 켜두기. Waybar 컵 아이콘 + 팝업 + CLI |
@@ -125,7 +125,7 @@ desktop-baseline/
 | grim, slurp | fedora | 스크린샷 | slurp는 portal-wlr의 모니터 선택에도 쓰임 |
 | wtype | fedora | 붙여넣기 키 대신 누르기 | cliphist-paste 모듈용 |
 | swayidle | fedora | 자동 잠금 | swaylock은 원래 설치돼 있었음 |
-| gtklock | fedora | 잠금 화면 | swaylock은 원 하나뿐이라 시계·비밀번호 칸이 있는 gtklock으로. 기본 모양(CSS 없음). swaylock-effects는 Terra에만, hyprlock은 둘 다 없음 |
+| gtklock | fedora | 잠금 화면(12-07부터 비상용: Quickshell이 꺼져 있을 때) | swaylock은 원 하나뿐이라 시계·비밀번호 칸이 있는 gtklock으로. 기본 모양(CSS 없음). swaylock-effects는 Terra에만, hyprlock은 둘 다 없음 |
 | wlopm | fedora | 모니터 끄기/켜기 | wlroots output-power 프로토콜(Mango 지원). 컴포지터 무관 |
 
 이미 설치돼 있던 것 중 이번에 쓴 것: `waybar`, `fuzzel`(updates), `plocate`, `python3`, `glib2`(gio),
@@ -277,7 +277,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 | Super+V | 클립보드 기록 → fuzzel로 선택 → **바로 붙여넣기** | `~/.config/cliphist-paste/cliphist-paste`(→ `stow/`) (모듈 README 참고. 처음엔 클립보드에 넣기만 하는 한 줄 명령이었음) |
 | Print | 영역 선택 캡처 | `slurp` → `grim` → `~/Pictures/Screenshots/날짜_시간.png` + 클립보드 + 알림. Esc=취소 |
 | Shift+Print | 전체 화면(두 모니터) 캡처 | 위와 같음, 영역 선택 없이 |
-| Super+Esc | 지금 잠금 | `gtklock -d` |
+| Super+Esc | 지금 잠금 | `~/.config/quickshell/scripts/lock` |
 | 볼륨 올림/내림 | 5%씩, 최대 100% | `wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+` |
 | 음소거 / 마이크 음소거 | 토글 | `wpctl set-mute @DEFAULT_AUDIO_SINK@/SOURCE@ toggle` |
 | 재생/다음/이전 | 재생 중인 앱 제어 | `playerctl play-pause/next/previous` |
@@ -286,8 +286,8 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
   잡아 줌(확인함).
 - Mango는 `bind=` 값을 쉼표로 나누므로 셸 명령 안에 쉼표를 쓰지 않음.
 - **자동 잠금** `~/.config/swayidle/config` (저장소 `stow/swayidle/`, 링크): 10분 → 잠금, 15분 → 모니터
-  끔(`wlopm --off "*"`), 입력 시 켬, 절전 직전 잠금. 잠금은 `gtklock -d`(처음엔 `swaylock -f -c 000000`).
-  잠금이 안 풀리면: Ctrl+Alt+F3 → 로그인 → `pkill -x gtklock`.
+  끔(`wlopm --off "*"`), 입력 시 켬, 절전 직전 잠금. 잠금은 Quickshell 잠금 화면(`~/.config/quickshell/scripts/lock`, 12-07~. 그 전 gtklock, 처음엔 swaylock).
+  잠금이 안 풀리면: Ctrl+Alt+F3 → 로그인 → 아래 "잠금 화면 비상 해제"(quickshell README).
 - **cliphist**: 기본값(최대 750개, `~/.cache/cliphist/db`). 비밀번호 관리자 등이 "민감"으로 표시한 복사는
   기록 안 함(`CLIPBOARD_STATE=sensitive`, `wl-copy --sensitive`로 확인). 클립보드는 cliphist 하나로 정함 —
   fcitx5 클립보드는 모양이 마음에 안 들어 끔(4.4).
@@ -468,7 +468,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 전원 메뉴: 모양, Lock 실행 (Log out은 지금 GDM으로 돌아감)
 - [ ] 카페인: 패널, 우클릭 토글, `1m` 타이머 끝 알림, 켠 채 10분 넘겨도 안 잠기는지
 - [ ] GTK 테마: 라이트/다크 전환 시 GTK3·GTK4 앱 색과 직각, Firefox(재시작 후) 색
-- [ ] 잠금 화면(gtklock, Baseline-dark) 모양
+- [ ] 잠금 화면(Quickshell, 12-07): Super+Esc → 클릭/키 → 비밀번호 틀림 "Wrong password" → 맞으면 풀림, 두 모니터 다 덮임, 10분 자동 잠금·절전 전 잠금
 - [ ] 모니터 절전에서 깨어난 뒤 배치 유지(kanshi 프로필)
 - [ ] 로그인 직후 `power init` 실행됨(fuzzel에 전원 항목 5개)
 - [ ] Wine/Proton 트레이: 다리 프로그램 자기 창이 4번 태그에 깔리던 문제 → 특수 태그 0에 숨기는 규칙(12-06, 가짜 아이콘으로 확인).

@@ -15,6 +15,7 @@ import QtQuick
 import qs
 import qs.components
 import qs.popups
+import qs.lock
 
 ShellRoot {
     id: root
@@ -35,6 +36,9 @@ ShellRoot {
     Component { id: caffeine; Caffeine {} }
     Component { id: screenshot; Screenshot {} }
     Component { id: trayMenu; TrayMenu {} }
+
+    // the lock screen (replaces gtklock): qs ipc call lock lock / scripts/lock
+    Lock {}
 
     // the bar on every monitor
     Variants {
