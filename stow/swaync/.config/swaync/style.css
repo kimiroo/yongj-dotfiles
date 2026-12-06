@@ -1,50 +1,84 @@
-/* swaync — desktop-baseline. Loads the stock theme, then overrides its variables
-   with our palette (~/.config/theme/colors.css) and squares the corners. */
+/* swaync — desktop-baseline. Stock theme first, then explicit overrides (full selectors so they
+   win over the stock ones). Palette: ~/.config/theme/colors.css
+   Layers: panel = @bl_bg, notification card = @bl_elevated (raised, must stand out over anything). */
 @import url("/etc/xdg/swaync/style.css");
 @import url("../theme/colors.css");
 
 :root {
-  --cc-bg: alpha(@bl_bg, 0.96);
-  --noti-border-color: @bl_border;
-  --noti-bg: 28, 31, 37;          /* @bl_surface as r,g,b */
-  --noti-bg-alpha: 0.97;
-  --noti-bg-darker: @bl_bg;
-  --noti-bg-hover: @bl_surface2;
-  --noti-bg-focus: @bl_surface2;
-  --noti-close-bg: @bl_surface2;
-  --noti-close-bg-hover: @bl_border;
-  --text-color: @bl_fg;
-  --text-color-disabled: @bl_muted;
-  --bg-selected: @bl_accent2;
   --border-radius: 0;
   --notification-shadow: none;
+  --text-color: #dfe3ea;
+  --text-color-disabled: #8a919e;
+  --bg-selected: #5277c3;
   --font-size-body: 15px;
   --font-size-summary: 17px;
 }
 
 * { font-family: "Pretendard JP Variable", sans-serif; }
-.control-center .widget-title > button,
-.control-center .widget-dnd > switch:checked { background: @bl_accent2; }
 
-/* Flat, single layer: no hover/focus frame around the card; the card itself is surface2. */
+/* ---- Notification card (popup and in the panel): one flat raised layer ---- */
 .notification-row,
 .notification-row:focus,
-.notification-row:hover { background: none; }
+.notification-row:hover { background: none; outline: none; }
 .notification-row .notification-background { padding: 4px 8px; }
-.notification-row .notification-background .notification {
-  background: @bl_surface2;
-  border: none;
+.notification-row .notification-background .notification,
+.control-center .control-center-list .notification-row .notification-background .notification {
+  background: @bl_elevated;
+  border: 1px solid @bl_elevated_border;
+  border-radius: 0;
   box-shadow: none;
 }
+.notification-row .notification-background .notification.critical,
+.control-center .control-center-list .notification-row .notification-background .notification.critical {
+  box-shadow: inset 2px 0 @bl_urgent;
+}
+
+/* Groups (stacked notifications in the panel): no frame around the stack */
+.notification-group,
+.notification-group:focus { background: none; }
+.notification-group.collapsed .notification-row .notification { background-color: @bl_elevated; }
+.notification-group.collapsed:hover .notification-row:not(:only-child) .notification { background-color: shade(@bl_elevated, 1.12); }
 .notification-row .notification-background .notification .notification-default-action {
   padding: 12px 16px 14px 16px;
+  border-radius: 0;
 }
-.notification-row .notification-background .notification .notification-default-action:hover {
-  background: alpha(@bl_fg, 0.04);
+.notification-row .notification-background .notification .notification-default-action:hover,
+.control-center .control-center-list .notification .notification-default-action:hover,
+.control-center .control-center-list .notification .notification-action:hover {
+  background: alpha(@bl_fg, 0.05);
 }
-.notification-row .notification-background .notification.critical { box-shadow: inset 2px 0 @bl_urgent; }
 
-/* Sizes; extra bottom room so Hangul descenders are not clipped */
-.notification-content .text-box .summary { font-size: 17px; font-weight: 600; padding-bottom: 4px; }
-.notification-content .text-box .time    { font-size: 13px; font-weight: 400; color: @bl_muted; }
-.notification-content .text-box .body    { font-size: 15px; color: @bl_fg; padding-bottom: 4px; }
+/* Text; extra bottom room so Hangul descenders are not clipped */
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
+  font-size: 17px; font-weight: 600; color: @bl_fg; padding-bottom: 4px;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+  font-size: 13px; font-weight: 400; color: @bl_muted; margin-right: 30px;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
+  font-size: 15px; color: @bl_fg; padding-bottom: 4px;
+}
+
+/* Close (x) button and action buttons */
+.close-button { background: transparent; color: @bl_muted; border-radius: 0; box-shadow: none; }
+.close-button:hover { background: @bl_elevated_border; color: @bl_fg; }
+.notification-row .notification-background .notification .notification-action > button {
+  background: transparent; color: @bl_fg; border-radius: 0; box-shadow: none;
+}
+
+/* ---- Panel (control center): opaque base layer ---- */
+.control-center {
+  background: @bl_bg;
+  color: @bl_fg;
+  border: 1px solid @bl_border;
+  border-radius: 0;
+}
+.widget-title > label { font-size: 17px; font-weight: 600; color: @bl_fg; }
+.widget-title > button {
+  background: transparent; color: @bl_muted; border: 1px solid @bl_border; border-radius: 0; box-shadow: none;
+}
+.widget-title > button:hover { color: @bl_fg; border-color: @bl_accent; }
+.widget-dnd label { color: @bl_muted; font-size: 14px; }
+.widget-dnd switch { background: @bl_surface2; border-radius: 0; border: none; }
+.widget-dnd switch:checked { background: @bl_accent2; }
+.widget-dnd switch slider { background: @bl_fg; border-radius: 0; }
