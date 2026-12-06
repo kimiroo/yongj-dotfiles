@@ -476,6 +476,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] Wine/Proton 트레이: 다리 프로그램 자기 창이 4번 태그에 깔리던 문제 → 특수 태그 0에 숨기는 규칙(12-06, 가짜 아이콘으로 확인).
   Alt+Tab 목록에 `wine-sni-bridge`가 끼는지 확인. 주의: 게임 실행 중에 다리를 재시작하면 Wine이 다시 붙지 않고 옛 작은 창을 띄움 → 게임 재시작
 - [ ] Wine/Proton 트레이(`stow/wine-sni-bridge`): 카카오톡·넥슨 NGS 아이콘이 따로 큰 창 대신 Waybar 트레이에 뜨는지, 좌/우클릭 동작, 아이콘 색
+- [ ] 부팅 화면(12-07, `system/etc/default/README.md`): GRUB·디스크 암호 화면이 네이티브 해상도, initramfs 176→71MB 뒤 검은 화면 짧아짐(`systemd-analyze` loader 7.4초였음), GRUB 메뉴는 Shift/Esc로만
 
 ### 6.2 남은 할 일
 **정할 것**
