@@ -57,7 +57,7 @@ init() {
 }
 
 case "${1:-}" in
-    lock)      exec gtklock -d ;;
+    lock)      exec gtklock -d -b "$("$HOME/.config/wallpaper/wallpaper" path)" ;;
     logout)    exec mmsg dispatch quit ;;
     suspend)   exec systemctl suspend ;;
     hibernate) exec systemctl hibernate ;;

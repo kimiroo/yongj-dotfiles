@@ -97,6 +97,7 @@ desktop-baseline/
 | cliphist-paste | `stow/cliphist-paste/` (링크 `~/.config/cliphist-paste`) | 시제품. 윈도우 Win+V처럼 클립보드 기록에서 골라 바로 붙여넣기(cliphist + fuzzel + wtype) |
 | quickshell | `stow/quickshell/` (`~/.config/quickshell`) | 셸 UI(Quickshell/QML): 앱 메뉴(맥식)·바 팝업 8개. `open`이 IPC로 부름. 옮기는 중(런처·바는 다음) |
 | screenshot | `stow/screenshot/` (`~/.config/screenshot`) | 캡처: Super+Shift+S 선택 창(자유/창/모니터/전체), Super+PrtScr 모니터 저장+복사, PrtScr 모니터 복사 |
+| wallpaper | `stow/wallpaper/` (`~/.config/wallpaper`) | 배경화면 하나로 바탕화면(swaybg)·잠금 화면(gtklock `-b`)·로그인 화면. `wallpaper set <이미지>` (jxl 등 → PNG). 지금은 Fedora 45 기본(밤) 임시 |
 | wine-sni-bridge | `stow/wine-sni-bridge/` (`~/.config/wine-sni-bridge`) | Wine/Proton 옛 트레이 아이콘 → Waybar 트레이 (외부 단일 파이썬 파일, 커밋 고정) |
 | power | `stow/power/` (`~/.config/power`) | 잠금·로그아웃·절전·재부팅·종료. Waybar 전원 버튼 팝업 + fuzzel 항목(로그인 때 가능한 것만 생성) |
 | caffeine | `stow/caffeine/` (`~/.config/caffeine`) | 잠들지 않게(mugcup 리눅스판). 무기한/프리셋/직접 입력/시각까지, 화면도 켜두기. Waybar 컵 아이콘 + 팝업 + CLI |
@@ -503,11 +504,11 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
         `Invalid stride`로 실패해 미리보기가 보이는 부분만 → Mango 수정 후가 나음
 
 **sudo·설치가 필요한 것**
-- [ ] **로그인 화면 GDM → greetd + gtkgreet** (sudo, 재부팅). 패키지 `greetd greetd-selinux gtkgreet cage` 설치됨(12-06), 서비스 전환 전. 배경화면도 같이.
+- [ ] **로그인 화면 GDM → greetd + gtkgreet** (sudo, 재부팅): 파일 준비됨(12-07) → 설치·되돌리기 명령은 [system/etc/greetd/README.md](system/etc/greetd/README.md).
+  배경화면 모듈(`stow/wallpaper`)은 적용됨, 지금 이미지는 임시(Fedora 45 기본, 밤) → 마음에 드는 이미지 고르기
   설정은 모듈로, 실패 시 되돌리기(Ctrl+Alt+F3 → `systemctl disable greetd && systemctl enable gdm`)를 문서에.
   확인: Mango 세션 시작·한글 입력·키링 잠금 해제(PAM). 선택 근거·후보 비교는 아래 "결정 기록"
-- [ ] snixembed 빌드 재료 정리(헛걸음, 원하면): `sudo dnf remove vala gtk3-devel libdbusmenu-gtk3-devel`
-- [ ] NVIDIA 드라이버 업데이트
+- [ ] 업데이트(커널 7.3.7 등 17개): NVIDIA 드라이버는 이미 RPM Fusion 최신(620.73.04, 12-07 확인). 커널이 바뀌면 akmods가 새 커널용으로 다시 빌드 → 빌드 끝난 뒤 다시 시작
 - [ ] VS Code 설치 시 `"editor.selectionClipboard": false` (가운데 드래그 = 세로 블록 선택, 윈도우처럼). 시스템 쪽 가운데 클릭 붙여넣기는 Mango `disable_middle_paste=1`로 끔
 
 **그 밖에**
@@ -543,6 +544,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [x] 셸 팝업(`stow/shell-popups`, 상주 데몬): 앱 메뉴·CPU/GPU/메모리·볼륨·블루투스·네트워크·미디어·전원·카페인, 한 모양으로 통일
 - [x] 전원 메뉴(`stow/power`), 카페인(`stow/caffeine`), 모니터 배치(kanshi + `monitor-save`)
 - [x] `bind=SUPER,m,quit` 삭제, Vicinae/rofi/DMS 흔적 정리 (3장)
+- [x] snixembed 빌드 재료(`vala gtk3-devel libdbusmenu-gtk3-devel`) 지움 (12-07 확인)
 - [x] 태그 표시: 1~4 늘, 5 이상은 창이 있거나 보고 있을 때만 (Quickshell 바, 12-07)
 - [x] Waybar 모듈 정리 (4.2), 데스크톱 서비스: 알림·클립보드 기록·polkit·스크린샷·잠금/유휴·미디어 키·화면 공유 portal (4.5)
 - [x] 클립보드는 cliphist + cliphist-paste 모듈, fcitx5 클립보드 애드온 끔

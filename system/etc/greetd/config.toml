@@ -1,16 +1,10 @@
+# greetd (desktop-baseline): graphical login = gtkgreet inside cage (a kiosk Wayland compositor).
+# Repo copy: system/etc/greetd/ (original: git history). Install + rollback: README "로그인 화면 (greetd)".
 [terminal]
-# The VT to run the greeter on. Can be "next", "current" or a number
-# designating the VT.
+# The VT to run the greeter on (GDM used 1 as well; GDM is disabled when greetd is on)
 vt = 1
 
-# The default session, also known as the greeter.
 [default_session]
-
-# `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
-# with whatever you want started, such as `sway`.
-command = "agreety --cmd /bin/sh"
-
-# The user to run the command as. The privileges this user must have depends
-# on the greeter. A graphical greeter may for example require the user to be
-# in the `video` group.
+# -s: allow VT switching (Ctrl+Alt+F2... for a text login if something breaks)
+command = "cage -s -- gtkgreet -s /etc/greetd/gtkgreet.css"
 user = "greetd"

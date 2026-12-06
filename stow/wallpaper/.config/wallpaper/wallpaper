@@ -1,0 +1,38 @@
+#!/bin/sh
+# wallpaper: one background image for the desktop (swaybg), the lock screen (gtklock -b) and the login screen.
+#   wallpaper set <image>   use this image (any format ImageMagick reads, e.g. jxl): saved as PNG to
+#                           ~/.local/share/wallpaper/current.png, shown at once; prints the sudo command
+#                           that copies it to the login screen (greetd runs as another user)
+#   wallpaper start         show it (Mango exec_once); falls back to the theme background color
+#   wallpaper path          print the image path (gtklock -b "$(wallpaper path)")
+# Docs: README.md next to this file.
+set -eu
+DIR=${XDG_DATA_HOME:-$HOME/.local/share}/wallpaper
+IMG=$DIR/current.png
+BG='#14161a'   # theme bg (~/.config/theme/colors.css), shown until an image is set
+
+start() {
+    pkill -x -u "$(id -u)" swaybg 2>/dev/null || true
+    if [ -f "$IMG" ]; then
+        setsid -f swaybg -i "$IMG" -m fill >/dev/null 2>&1
+    else
+        setsid -f swaybg -c "$BG" >/dev/null 2>&1
+    fi
+}
+
+case "${1:-}" in
+    set)
+        [ -f "${2:-}" ] || { echo "wallpaper set <image file>" >&2; exit 2; }
+        mkdir -p "$DIR"
+        # PNG (swaybg / GTK cannot read every format, e.g. Fedora's .jxl); at most 3840 px on the long side
+        magick "$2" -resize '3840x3840>' "$DIR/new.png"
+        mv "$DIR/new.png" "$IMG"
+        start
+        echo "Desktop and lock screen: done ($IMG)"
+        echo "Login screen (greetd) - run:"
+        echo "  sudo install -m 644 \"$IMG\" /etc/greetd/background.png"
+        ;;
+    start) start ;;
+    path) echo "$IMG" ;;
+    *) sed -n '2,9p' "$0" >&2; exit 2 ;;
+esac

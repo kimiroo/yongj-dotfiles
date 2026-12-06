@@ -3,7 +3,10 @@
 
 * { font-family: "Pretendard JP Variable", sans-serif; }
 
-window { background: @bl_bg; background-image: none; }
+/* background image: gtklock -b (the wallpaper, ~/.config/wallpaper); the color shows when there is none */
+window { background-color: @bl_bg; }
+/* clock + password on a dark panel so they read on any image */
+#window-box { background: alpha(@bl_bg, 0.82); border: 1px solid @bl_border; padding: 28px 40px; }
 
 #clock-label { font-family: "CodexMono EA Nerd"; font-weight: 300; color: @bl_fg; }
 #date-label  { color: @bl_muted; }

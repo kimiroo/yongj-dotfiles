@@ -1,0 +1,8 @@
+#!/bin/sh
+# Start Mango from greetd (gtkgreet's session list: /etc/greetd/environments).
+# GDM set these for the session; greetd does not, and Mango passes them on to systemd/D-Bus
+# (portals, Quickshell and the other user services rely on them).
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=mango
+export XDG_SESSION_DESKTOP=mango
+exec mango
