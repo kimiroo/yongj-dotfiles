@@ -5,7 +5,7 @@ systemd-boot는 펌웨어의 FAT 드라이버로 EFI 파티션에서 바로 읽�
 
 | 파일 | 어디로 | 내용 |
 |---|---|---|
-| `loader.conf` | `/boot/efi/loader/loader.conf` | 메뉴 숨김(시작할 때 Space = 메뉴), `console-mode max`, 기본 = 최신 커널 |
+| `loader.conf` | `/boot/efi/loader/loader.conf` | 메뉴 1초(아무 키나 누르면 멈춤), `console-mode max`, 기본 = 최신 커널. 메뉴를 숨기면(`timeout 0`) 화면을 안 건드려서 `console-mode`가 적용 안 됨 → 낮은 해상도로 리눅스까지 감(확인함) |
 | `../../../etc/kernel/cmdline` | `/etc/kernel/cmdline` | 커널 명령줄(GRUB 때 그대로: LUKS, nouveau·nova_core 차단, rhgb quiet) + `plymouth.use-simpledrm`. 바꾸면 `kernel-install add`로 다시 |
 | `../../../etc/kernel/install.conf` | `/etc/kernel/install.conf` | `layout=bls`: 커널을 `/boot/efi/<machine-id>/<버전>/`에. 그러면 Fedora GRUB 플러그인은 알아서 빠짐 |
 
