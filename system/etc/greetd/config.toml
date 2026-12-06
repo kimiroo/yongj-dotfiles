@@ -1,4 +1,4 @@
-# greetd (desktop-baseline): graphical login = gtkgreet inside cage (a kiosk Wayland compositor).
+# greetd (desktop-baseline): graphical login = a Quickshell greeter (/etc/greetd/quickshell) inside cage (a kiosk Wayland compositor).
 # Repo copy: system/etc/greetd/ (original: git history). Install + rollback: README "로그인 화면 (greetd)".
 [terminal]
 # The VT to run the greeter on (GDM used 1 as well; GDM is disabled when greetd is on)
@@ -6,5 +6,7 @@ vt = 1
 
 [default_session]
 # -s: allow VT switching (Ctrl+Alt+F2... for a text login if something breaks)
-command = "cage -s -- gtkgreet -s /etc/greetd/gtkgreet.css"
+# QT_WAYLAND_DISABLE_WINDOWDECORATION: no Qt title bar on the greeter window
+# (old gtkgreet line, for rollback: cage -s -- gtkgreet -s /etc/greetd/gtkgreet.css)
+command = "env QT_WAYLAND_DISABLE_WINDOWDECORATION=1 cage -s -- qs -p /etc/greetd/quickshell"
 user = "greetd"

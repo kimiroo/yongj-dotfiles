@@ -1,6 +1,11 @@
-# 로그인 화면: GDM → greetd + gtkgreet (cage 안)
+# 로그인 화면: GDM → greetd + Quickshell 그리터 (cage 안)
 
-- `config.toml`: 로그인 화면 = `cage -s -- gtkgreet -s /etc/greetd/gtkgreet.css` (사용자 `greetd`). 원래 내용은 git 기록
+- `quickshell/shell.qml`: 로그인 화면(시계·날짜, 사용자 이름, 비밀번호 칸, 오른쪽 아래 다시 시작·끄기).
+  Quickshell의 `Quickshell.Services.Greetd`로 greetd와 직접 대화. 홈을 못 읽으니 색·글꼴은 `Theme.qml`에서 복사.
+  사용자가 여럿이면 이름을 눌러 바꿈. 미리보기: `cage` 헤드리스로 띄우고 `grim`으로 캡처(아래)
+- 처음엔 gtkgreet였는데 꾸밀 수 있는 범위가 좁아 바꿈(`gtkgreet.css`·`environments`는 되돌리기용으로 남김)
+
+- `config.toml`: 로그인 화면 = `cage -s -- qs -p /etc/greetd/quickshell` (사용자 `greetd`). 원래 내용은 git 기록
 - `environments`: gtkgreet 세션 목록 = `/usr/local/bin/mango-session`
 - `../../usr/local/bin/mango-session`: GDM이 넣어 주던 `XDG_SESSION_TYPE=wayland`·`XDG_CURRENT_DESKTOP=mango`·
   `XDG_SESSION_DESKTOP=mango`를 넣고 `mango` 실행(포털·Quickshell 등 사용자 서비스가 이 값을 씀)
@@ -12,11 +17,20 @@
 ```sh
 cd ~/.config/desktop-baseline
 sudo install -m 644 system/etc/greetd/config.toml system/etc/greetd/environments system/etc/greetd/gtkgreet.css /etc/greetd/
+sudo install -D -m 644 system/etc/greetd/quickshell/shell.qml /etc/greetd/quickshell/shell.qml
 sudo install -m 755 system/usr/local/bin/mango-session /usr/local/bin/
 sudo install -m 644 ~/.local/share/wallpaper/current.png /etc/greetd/background.png
 sudo systemctl disable gdm
 sudo systemctl enable greetd
 # 다시 시작하면 적용
+```
+
+## 미리보기 (greetd 없이, 화면에 창을 띄우지 않음)
+
+```sh
+R=$(mktemp -d); env -u WAYLAND_DISPLAY XDG_RUNTIME_DIR=$R WLR_BACKENDS=headless WLR_RENDERER=pixman \
+  WLR_LIBINPUT_NO_DEVICES=1 QT_WAYLAND_DISABLE_WINDOWDECORATION=1 timeout 10 cage -- qs -p system/etc/greetd/quickshell &
+sleep 6; WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=$R grim preview.png
 ```
 
 ## 되돌리기 (로그인 화면이 안 뜨면)
