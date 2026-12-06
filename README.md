@@ -429,6 +429,9 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
         (`greetd`, `gtkgreet` 0.8, 띄울 컴포지터는 `cage` 또는 Mango). Fedora 패키지에 예시 CSS
         `/etc/gtkgreet/gtkgreet.css` 있음. 바꿀 때 GDM 비활성화 → greetd 활성화, Mango 세션 시작·한글 입력·
         키링 잠금 해제(PAM) 확인. 후보였던 것: tuigreet(터미널 화면), sddm(Qt), ReGreet·nwg-hello(Fedora/Terra에 없음)
+        SDDM과 비교: 타일링 WM 쪽에서 가장 흔하고 완성 테마가 많음(설치해도 Qt6 기본은 이미 있어 패키지 ~10개).
+        하지만 테마가 QML이라 CSS로 꾸미는 나머지(Waybar, swaync, gtklock)와 따로 놂 → 통일성 우선으로 gtkgreet.
+        꾸며 보고 너무 단순하면 SDDM으로 바꿀 수 있음(둘 다 GDM 끄고 켜는 방식).
   - [ ] GTK 테마: GTK3/GTK4 앱 모양과 다크 모드. `adw-gtk3-theme`은 이미 설치돼 있음(앱 목록의 애매한 항목과 연결)
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
 - [x] Mango 백업 파일 정리 (최초 상태만 snapshots로)
