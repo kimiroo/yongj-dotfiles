@@ -85,7 +85,11 @@ ShellRoot {
             root.fail(text);
             if (Greetd.state !== GreetdState.Inactive) Greetd.cancelSession();
         }
-        function onReadyToLaunch() { Greetd.launch([root.sessionCmd]); }
+        // busy stays true from here: the spinner keeps turning until the greeter is gone
+        function onReadyToLaunch() { Greetd.launch([root.sessionCmd], [], true); }
+        // greetd starts the session only once the greeter has exited (it waits up to 5 s, then kills it):
+        // quit right away
+        function onLaunched() { Qt.quit(); }
     }
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
@@ -242,8 +246,32 @@ ShellRoot {
                         }
                     }
 
+                    // signing in: a turning arc in place of the arrow
+                    Canvas {
+                        id: spinner
+                        anchors { right: parent.right; rightMargin: 11; verticalCenter: parent.verticalCenter }
+                        width: 16; height: 16
+                        visible: root.busy
+                        onPaint: {
+                            const c = getContext("2d");
+                            c.reset();
+                            c.lineWidth = 2;
+                            c.lineCap = "round";
+                            c.strokeStyle = root.accent;
+                            c.beginPath();
+                            c.arc(8, 8, 6, 0, Math.PI * 1.5);
+                            c.stroke();
+                        }
+                        RotationAnimator on rotation {
+                            running: spinner.visible
+                            from: 0; to: 360; duration: 800
+                            loops: Animation.Infinite
+                        }
+                    }
+
                     Text {
                         id: go
+                        visible: !root.busy
                         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                         text: ""   // arrow-right
                         color: pw.text ? root.accent : root.muted

@@ -15,6 +15,9 @@
 
 - `config.toml`: 로그인 화면 = `cage -s -- /usr/local/bin/greeter` (사용자 `greetd`). 원래 내용은 git 기록
 - 로그는 화면 대신 저널로(`systemd-cat`): 로그인 화면 전·Mango 첫 화면 전에 콘솔 글자가 번쩍이던 것. 보기: `journalctl -b -t greeter`, `journalctl -b -t mango`
+- 로그인 중: 화살표 자리에 도는 스피너 + "Signing in…", 세션이 시작되면 그리터는 바로 종료(`Qt.quit()`).
+  greetd는 그리터가 끝나야 세션을 시작함(최대 5초 기다린 뒤 강제 종료). `greeter`가 `exec qs`였을 때는 뒤에 띄운
+  kanshi가 cage를 붙잡아 그리터가 안 끝나서 로그인마다 5초씩 멈춰 있었음 → qs가 끝나면 kanshi를 끄고 종료
 - 비밀번호가 틀리면 greetd가 세션을 스스로 끝냄 → 그리터가 다시 취소하지 않음(했더니 "Connection refused"가 "Wrong password"를 덮었음)
 - `environments`: gtkgreet 세션 목록 = `/usr/local/bin/mango-session`
 - `../../usr/local/bin/mango-session`: GDM이 넣어 주던 `XDG_SESSION_TYPE=wayland`·`XDG_CURRENT_DESKTOP=mango`·

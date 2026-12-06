@@ -8,8 +8,10 @@
 # 3. the Quickshell greeter (/etc/greetd/quickshell).
 # GREETER_ETC=<folder> instead of /etc/greetd: for a preview (README).
 ETC=${GREETER_ETC:-/etc/greetd}
+kanshi_pid=
 if [ -r "$ETC/kanshi.conf" ] && command -v kanshi >/dev/null; then
     kanshi -c "$ETC/kanshi.conf" &
+    kanshi_pid=$!
     sleep 0.4
 fi
 if [ -r "$ETC/primary" ]; then
@@ -22,4 +24,8 @@ for o in json.load(sys.stdin):
 ' "$ETC/primary" 2>/dev/null)
     export GREETER_PRIMARY
 fi
-exec qs -p "$ETC/quickshell"
+# not exec: once the greeter quits, stop kanshi too so cage (and so the greeter) ends at once -
+# greetd starts the session only after that
+qs -p "$ETC/quickshell"
+[ -n "$kanshi_pid" ] && kill "$kanshi_pid" 2>/dev/null
+exit 0
