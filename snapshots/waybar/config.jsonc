@@ -7,7 +7,7 @@
 
     "modules-left": ["mango/workspaces", "mango/layout"],
     "modules-center": ["mango/window"],
-    "modules-right": ["pulseaudio", "tray", "clock"],
+    "modules-right": ["pulseaudio", "tray", "clock", "custom/notification"],
 
     // Tags: only occupied tags and the one you are viewing are shown.
     "mango/workspaces": {
@@ -46,5 +46,23 @@
     "clock": {
         "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
         "format-alt": "{:%Y-%m-%d}"
+    },
+
+    // swaync: unread count + bell. Click = panel, right-click = do not disturb.
+    "custom/notification": {
+        "tooltip": false,
+        "format": "{text} {icon}",
+        "format-icons": {
+            "none": "\uf0f3", "notification": "\uf0f3",
+            "dnd-none": "\uf1f6", "dnd-notification": "\uf1f6",
+            "inhibited-none": "\uf0f3", "inhibited-notification": "\uf0f3",
+            "dnd-inhibited-none": "\uf1f6", "dnd-inhibited-notification": "\uf1f6"
+        },
+        "return-type": "json",
+        "exec-if": "which swaync-client",
+        "exec": "swaync-client -swb",
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "escape": true
     }
 }
