@@ -15,6 +15,7 @@ Item {
     property bool iconSlot: iconSource !== ""   // keep the 18px icon space even without an icon
     property string trail: ""          // muted text on the right
     property bool trailMono: false
+    property real trailMaxWidth: 400   // longer trails are cut on the left (paths: the end matters)
     property string after: ""          // small glyph right after the text (Wi-Fi lock)
     property bool muted: false
     property bool current: false       // stripe only (default device, connected network)
@@ -72,6 +73,8 @@ Item {
         Text {
             visible: row.trail !== ""
             text: row.trail
+            elide: Text.ElideLeft
+            Layout.maximumWidth: row.trailMaxWidth
             font.family: row.trailMono ? Theme.mono : Theme.font; font.pixelSize: Theme.size
             color: Theme.muted
         }

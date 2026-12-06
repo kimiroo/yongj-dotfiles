@@ -25,7 +25,8 @@ ShellRoot {
     // cursor (centered under the mouse) / top (top center of the screen)
     readonly property var popups: ({
         "app-menu": appMenu, "volume": volume, "bluetooth": bluetooth, "network": network, "media": media,
-        "sysinfo": sysinfo, "power": power, "caffeine": caffeine, "screenshot": screenshot, "tray-menu": trayMenu
+        "sysinfo": sysinfo, "power": power, "caffeine": caffeine, "screenshot": screenshot, "tray-menu": trayMenu,
+        "launcher": launcher
     })
     Component { id: appMenu; AppMenu {} }
     Component { id: volume; Volume {} }
@@ -37,6 +38,7 @@ ShellRoot {
     Component { id: caffeine; Caffeine {} }
     Component { id: screenshot; Screenshot {} }
     Component { id: trayMenu; TrayMenu {} }
+    Component { id: launcher; Launcher {} }
 
     // the lock screen (replaces gtklock): qs ipc call lock lock / scripts/lock
     Lock {}

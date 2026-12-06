@@ -53,9 +53,10 @@ Rectangle {
     height: content.implicitHeight + 2
     x: corner === "left" ? 0
        : corner === "right" ? winWidth - width
-       : corner === "top" ? (winWidth - width) / 2
+       : corner === "top" || corner === "spot" ? (winWidth - width) / 2
        : Math.round(Math.max(6, Math.min(cursorX - width / 2, winWidth - width - 6)))
-    y: corner === "top" ? 8 : 0
+    // spot: the launcher, centered a bit above the middle (Spotlight / PowerToys Run)
+    y: corner === "top" ? 8 : corner === "spot" ? Math.round(winHeight * 0.18) : 0
     color: own ? "transparent" : Theme.bg
     border.width: own ? 0 : 1
     border.color: Theme.border

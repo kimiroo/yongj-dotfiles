@@ -18,6 +18,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 | power | `popups/Power.qml` | 잠금·로그아웃·절전·최대 절전·재시작·끄기(가능한 것만, `~/.config/power`). 마우스 전용 |
 | caffeine | `popups/Caffeine.qml` | Disabled(끄기, 달 아이콘)·무기한·프리셋·직접 입력·화면 켜 두기(체크) (`~/.config/caffeine`) |
 | screenshot | `popups/Screenshot.qml` | Region/Window/Monitor/All, R W M A (`~/.config/screenshot`) |
+| launcher | `popups/Launcher.qml` | Super+Space(fuzzel 대체). 화면 가운데 위쪽 상자, 입력 = 앱 찾기(이름 정확 → 시작 → 단어 시작 → 포함 → 설명·키워드 → 글자 순서 "ffx"), 자주 실행한 앱이 위(`~/.local/state/quickshell/launcher.json`). `f ` 또는 `'`로 시작 = 파일(fuzzel-spotlight 색인, `spotlight --search-typed`, 열 때 홈 색인 갱신), Enter 열기·Ctrl+Enter 폴더 열기. ↑↓·Ctrl+J/K·Tab·PgUp/PgDn. Quickshell이 없으면 Super+Space는 예전 fuzzel |
 
 구조
 - `shell.qml`: IPC + 팝업 창(마우스가 있는 모니터, `mmsg get cursorpos`). 위치: left / right(위 모서리), cursor(마우스 아래 가운데), top(화면 위 가운데)

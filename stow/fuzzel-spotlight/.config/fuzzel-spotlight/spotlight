@@ -4,6 +4,8 @@
 Usage:
   spotlight                     open the launcher (apps; type "f <query>" for files)
   spotlight --search QUERY...   print file search results (no GUI)
+  spotlight --search-typed QUERY...   same, each line "d<TAB>path" (folder) or "f<TAB>path"
+                                (the Quickshell launcher, ~/.config/quickshell/popups/Launcher.qml)
   spotlight --update home       refresh the home index
   spotlight --update external   refresh the external-drive indexes
   spotlight --update all        both
@@ -320,6 +322,10 @@ def main():
         signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # quiet when piped to head
         for p in search(" ".join(args[1:]), cfg):
             print(p)
+    elif args[:1] == ["--search-typed"]:
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+        for p in search(" ".join(args[1:]), cfg):
+            print(("d" if os.path.isdir(p) else "f") + "\t" + p)
     elif args[:1] == ["--status"]:
         status(cfg)
     elif not args:
