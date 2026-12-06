@@ -6,7 +6,7 @@ systemd-boot는 펌웨어의 FAT 드라이버로 EFI 파티션에서 바로 읽�
 | 파일 | 어디로 | 내용 |
 |---|---|---|
 | `loader.conf` | `/boot/efi/loader/loader.conf` | 메뉴 숨김(시작할 때 Space = 메뉴), `console-mode max`, 기본 = 최신 커널 |
-| `../../../etc/kernel/cmdline` | `/etc/kernel/cmdline` | 커널 명령줄(GRUB 때 그대로: LUKS, nouveau·nova_core 차단, rhgb quiet). 바꾸면 `kernel-install add`로 다시 |
+| `../../../etc/kernel/cmdline` | `/etc/kernel/cmdline` | 커널 명령줄(GRUB 때 그대로: LUKS, nouveau·nova_core 차단, rhgb quiet) + `plymouth.use-simpledrm`. 바꾸면 `kernel-install add`로 다시 |
 | `../../../etc/kernel/install.conf` | `/etc/kernel/install.conf` | `layout=bls`: 커널을 `/boot/efi/<machine-id>/<버전>/`에. 그러면 Fedora GRUB 플러그인은 알아서 빠짐 |
 
 - 커널·NVIDIA 업데이트는 그대로 자동(kernel-install → dracut → 항목). akmods 훅도 그대로
@@ -16,3 +16,11 @@ systemd-boot는 펌웨어의 FAT 드라이버로 EFI 파티션에서 바로 읽�
 - 한 번만: BIOS 부팅 메뉴에서 "Fedora"
 - 계속: `sudo efibootmgr -o <Fedora 번호>,...` (번호는 `efibootmgr`), `/etc/kernel/install.conf` 지우고
   `sudo kernel-install add <버전> /lib/modules/<버전>/vmlinuz`로 GRUB 쪽 항목을 다시 만듦
+
+## 부팅 시간 (12-07 측정, 스톱워치 + `systemd-analyze`)
+
+| 구간 | 전 | 원인 / 조치 |
+|---|---|---|
+| 부트로더 | GRUB 5.4~7.4초 | systemd-boot 0.78초 |
+| 로고 꺼짐 → 디스크 암호 화면 | 13초 | plymouth가 LUKS면 진짜 그래픽 드라이버를 최대 8초 기다림(Fedora 기본 `DeviceTimeout=8`, `UseSimpledrmNoLuks=1`). NVIDIA는 initramfs에 없어 안 옴 → 꽉 8초 검은 화면. `plymouth.use-simpledrm`으로 바로 펌웨어 화면에 그림. 남는 것: 로고 뒤 펌웨어 ~4.6초(BIOS 설정) |
+| 암호 → 로그인 화면(스피너) | 11초 | `NetworkManager-wait-online` 5.1초(NFS 쪽 서비스가 network-online을 걸어 둠, 쓰는 NFS 마운트 없음) → 끔. 나머지: 암호 풀기 2.4초, NVIDIA 로드 |

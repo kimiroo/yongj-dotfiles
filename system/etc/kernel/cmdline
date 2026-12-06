@@ -1,1 +1,1 @@
-root=UUID=ec656593-dca5-46e1-aaf0-cd36f535a36d ro rootflags=subvol=root rd.luks.uuid=luks-8162c73d-db3d-4f5f-9157-cb5765d2bc7e rhgb quiet rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core
+root=UUID=ec656593-dca5-46e1-aaf0-cd36f535a36d ro rootflags=subvol=root rd.luks.uuid=luks-8162c73d-db3d-4f5f-9157-cb5765d2bc7e rhgb quiet plymouth.use-simpledrm rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core
