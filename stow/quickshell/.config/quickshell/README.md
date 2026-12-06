@@ -19,6 +19,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 | caffeine | `popups/Caffeine.qml` | Disabled(끄기, 달 아이콘)·무기한·프리셋·직접 입력·화면 켜 두기(체크) (`~/.config/caffeine`) |
 | screenshot | `popups/Screenshot.qml` | Region/Window/Monitor/All, R W M A (`~/.config/screenshot`) |
 | launcher | `popups/Launcher.qml` | Super+Space(fuzzel 대체). 화면 가운데 위쪽 상자, 입력 = 앱 찾기(이름 정확 → 시작 → 단어 시작 → 포함 → 설명·키워드 → 글자 순서 "ffx"), 자주 실행한 앱이 위(`~/.local/state/quickshell/launcher.json`). `f ` 또는 `'`로 시작 = 파일(fuzzel-spotlight 색인, `spotlight --search-typed`, 열 때 홈 색인 갱신), Enter 열기·Ctrl+Enter 폴더 열기. ↑↓·Ctrl+J/K·Tab·PgUp/PgDn. Quickshell이 없으면 Super+Space는 예전 fuzzel |
+| display | `popups/Display.qml` + `scripts/display` | 바의 모니터 아이콘(트윙클 트레이처럼). 모니터마다 밝기 슬라이더(DDC/CI, ddcutil; 드래그 중 0.12초마다 전송)와 끄기/켜기(wlopm), "Turn off displays" = 전부 끄고 마우스·키보드 입력 시 다시 켜짐(swayidle). 바 아이콘 위 스크롤 = 전체 밝기 ±5. DDC/CI가 없는 모니터는 슬라이더 대신 안내. 모니터→I2C 버스 대응은 `$XDG_RUNTIME_DIR/display-ddc.json`에 캐시. GPU 아이콘은 모니터와 안 겹치게 게임패드로 바뀜 |
 
 구조
 - `shell.qml`: IPC + 팝업 창(마우스가 있는 모니터, `mmsg get cursorpos`). 위치: left / right(위 모서리), cursor(마우스 아래 가운데), top(화면 위 가운데)

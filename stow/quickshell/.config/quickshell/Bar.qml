@@ -238,6 +238,12 @@ PanelWindow {
             glyph: BarData.dark ? "" : ""; glyphSize: 13
             onClicked: Quickshell.execDetached([BarData.home + "/.config/gtk-mode/gtk-mode", "toggle"])
         }
+        // displays (like Twinkle Tray): brightness per monitor, turn off. Scroll = all monitors +-5
+        Seg {
+            glyph: ""; glyphSize: 13
+            onClicked: bar.openPopup("display", "")
+            onWheel: d => Quickshell.execDetached([BarData.home + "/.config/quickshell/scripts/display", "step", d > 0 ? "+5" : "-5"])
+        }
         Seg {
             readonly property var adapter: Bluetooth.defaultAdapter
             readonly property var conn: adapter ? adapter.devices.values.filter(x => x.connected) : []
@@ -256,7 +262,9 @@ PanelWindow {
         Sep {}
         Seg {
             visible: bar.st?.gpu !== null
-            glyph: ""; label: bar.st ? bar.pad(bar.st.gpu ?? "", 3) + "%" : ""; mono: true; padL: 6; padR: 6
+            // gamepad = GPU (the monitor icon is the displays button's; the Nerd Font graphics-card glyph is tiny)
+            glyph: "\uf11b"; glyphSize: 13
+            label: bar.st ? bar.pad(bar.st.gpu ?? "", 3) + "%" : ""; mono: true; padL: 6; padR: 6
             onClicked: bar.openPopup("sysinfo", "gpu")
         }
         Sep { visible: bar.st?.gpu !== null }

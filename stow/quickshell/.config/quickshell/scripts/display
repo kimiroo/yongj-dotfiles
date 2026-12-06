@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""display: monitor brightness (DDC/CI) and power for the Quickshell display popup (like Twinkle Tray).
+
+  display list                 JSON list, one per monitor:
+                               {"name": "DP-1", "label": "LG ULTRAGEAR", "on": true,
+                                "bus": 5 | null, "brightness": 0..max | null, "max": 100}
+                               bus/brightness are null when the monitor has no DDC/CI (or ddcutil is missing)
+  display set <bus> <value>    brightness through DDC/CI (VCP 0x10). Waits for the previous set on that bus.
+  display step <+N|-N>         every DDC/CI monitor's brightness up/down by N (bar button scroll)
+  display power <name> on|off  one monitor on/off (wlopm; the picture goes, the monitor stays in the layout)
+  display off                  every monitor off until the mouse or keyboard is used (swayidle resume)
+
+Needs: wlr-randr, wlopm; for brightness ddcutil (fedora) - its udev rule gives the logged-in user the
+I2C buses (uaccess). The bus of each monitor is found once (`ddcutil detect`, slow) and cached in
+$XDG_RUNTIME_DIR/display-ddc.json until the set of monitors changes.
+"""
+import fcntl
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
+CACHE = os.path.join(RUN, "display-ddc.json")
+
+
+def run(*cmd, timeout=10):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def outputs():
+    try:
+        return [o for o in json.loads(run("wlr-randr", "--json")) if o.get("enabled", True)]
+    except ValueError:
+        return []
+
+
+def power_states():
+    st = {}
+    for line in run("wlopm").splitlines():   # "DP-1 on"
+        parts = line.split()
+        if len(parts) == 2:
+            st[parts[0]] = parts[1] == "on"
+    return st
+
+
+def buses(names):
+    """connector name -> i2c bus number, from `ddcutil detect` (cached per set of monitors)."""
+    key = ",".join(sorted(names))
+    try:
+        with open(CACHE) as f:
+            c = json.load(f)
+        if c.get("key") == key:
+            return c["buses"]
+    except (OSError, ValueError, KeyError):
+        pass
+    found, bus = {}, None
+    for line in run("ddcutil", "detect", timeout=30).splitlines():
+        m = re.search(r"I2C bus:\s*/dev/i2c-(\d+)", line)
+        if m:
+            bus = int(m.group(1))
+            continue
+        m = re.search(r"DRM[_ ]connector:\s*card\d+-(\S+)", line)
+        if m and bus is not None:
+            found[m.group(1)] = bus
+        if line.startswith("Invalid display"):
+            bus = None
+    with open(CACHE, "w") as f:
+        json.dump({"key": key, "buses": found}, f)
+    return found
+
+
+def brightness(bus):
+    out = run("ddcutil", "--bus", str(bus), "getvcp", "10", "--brief")   # "VCP 10 C 50 100"
+    m = re.search(r"VCP 10 C (\d+) (\d+)", out)
+    return (int(m.group(1)), int(m.group(2))) if m else (None, 100)
+
+
+def cmd_list():
+    outs = outputs()
+    on = power_states()
+    have_ddc = shutil.which("ddcutil") is not None
+    bmap = buses([o["name"] for o in outs]) if have_ddc else {}
+    with ThreadPoolExecutor() as pool:
+        levels = dict(zip(bmap.values(), pool.map(brightness, bmap.values())))
+    res = []
+    for o in sorted(outs, key=lambda o: (o.get("position", {}).get("x", 0), o.get("position", {}).get("y", 0))):
+        bus = bmap.get(o["name"])
+        cur, mx = levels.get(bus, (None, 100)) if bus is not None else (None, 100)
+        label = " ".join(x for x in [o.get("make"), o.get("model")] if x and x != "Unknown") or o["name"]
+        res.append({"name": o["name"], "label": o.get("model") or label, "on": on.get(o["name"], True),
+                    "bus": bus if cur is not None else None, "brightness": cur, "max": mx})
+    print(json.dumps(res))
+
+
+def cmd_set(bus, value):
+    # one writer per bus at a time (dragging a slider sends many); later values win
+    with open(os.path.join(RUN, f"display-ddc-{bus}.lock"), "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        run("ddcutil", "--bus", str(bus), "--noverify", "setvcp", "10", str(int(value)))
+
+
+def cmd_step(delta):
+    if not shutil.which("ddcutil"):
+        return
+    bmap = buses([o["name"] for o in outputs()])
+
+    def one(bus):
+        cur, mx = brightness(bus)
+        if cur is not None:
+            cmd_set(bus, max(0, min(mx, cur + delta)))
+    with ThreadPoolExecutor() as pool:
+        list(pool.map(one, bmap.values()))
+
+
+def main():
+    a = sys.argv[1:]
+    if a[:1] == ["list"]:
+        cmd_list()
+    elif a[:1] == ["set"] and len(a) == 3:
+        cmd_set(a[1], a[2])
+    elif a[:1] == ["step"] and len(a) == 2:
+        cmd_step(int(a[1]))
+    elif a[:1] == ["power"] and len(a) == 3:
+        subprocess.run(["wlopm", "--on" if a[2] == "on" else "--off", a[1]])
+    elif a[:1] == ["off"]:
+        # after the click that asked for it, turn everything off; the next input turns it back on and
+        # this swayidle ends ($PPID inside the resume command = this swayidle)
+        os.execvp("swayidle", ["swayidle", "timeout", "1", 'wlopm --off "*"',
+                               "resume", 'wlopm --on "*"; kill $PPID'])
+    else:
+        print(__doc__.strip())
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

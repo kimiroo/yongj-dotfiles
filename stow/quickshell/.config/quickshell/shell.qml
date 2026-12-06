@@ -26,7 +26,7 @@ ShellRoot {
     readonly property var popups: ({
         "app-menu": appMenu, "volume": volume, "bluetooth": bluetooth, "network": network, "media": media,
         "sysinfo": sysinfo, "power": power, "caffeine": caffeine, "screenshot": screenshot, "tray-menu": trayMenu,
-        "launcher": launcher
+        "launcher": launcher, "display": display
     })
     Component { id: appMenu; AppMenu {} }
     Component { id: volume; Volume {} }
@@ -39,6 +39,7 @@ ShellRoot {
     Component { id: screenshot; Screenshot {} }
     Component { id: trayMenu; TrayMenu {} }
     Component { id: launcher; Launcher {} }
+    Component { id: display; Display {} }
 
     // the lock screen (replaces gtklock): qs ipc call lock lock / scripts/lock
     Lock {}
