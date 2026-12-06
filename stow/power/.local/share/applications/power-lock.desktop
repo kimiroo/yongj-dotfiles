@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Lock
-Comment=desktop-baseline power menu (~/.config/power)
-Icon=system-lock-screen
-Exec=sh -c "~/.config/power/power lock"
-Keywords=lock;screen;power;
-Categories=System;

@@ -2,7 +2,8 @@
 """power: lock / log out / suspend / hibernate / reboot / power off (under the bar button).
 
 Opening this panel is the "are you sure" step: one click on a row runs it.
-Actions go through ~/.config/power/power. Rows logind says are impossible are shown dimmed.
+Actions go through ~/.config/power/power. Actions this machine can't do (logind, checked once at
+login by `power init`) are left out, e.g. Hibernate without disk swap.
 """
 import os
 import subprocess
@@ -20,7 +21,6 @@ POWER = os.path.expanduser("~/.config/power/power")
 CSS = """
 .prow { background: transparent; border: none; padding: 6px 10px; }
 .prow:hover { background: @bl_surface2; }
-.prow:disabled label { color: @bl_muted; }
 .prow .icon { font-family: "Font Awesome 7 Free"; font-weight: 900; min-width: 22px; }
 .prow.danger:hover .icon { color: @bl_urgent; }
 separator { background: @bl_border; min-height: 1px; margin: 4px 0; }
@@ -53,11 +53,15 @@ def run(action):
 def create(_arg=None):
     box = popup.pad(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0), 8, 6)
     box.set_size_request(180, -1)
-    for r in ROWS:
+    rows = [r for r in ROWS if r is None or r[3] is None or can(r[3])]
+    # drop separators that would end up doubled or at the edges
+    rows = [r for i, r in enumerate(rows)
+            if r is not None or (0 < i < len(rows) - 1 and rows[i + 1] is not None)]
+    for r in rows:
         if r is None:
             box.pack_start(Gtk.Separator(), False, False, 0)
             continue
-        action, text, icon, cap, danger = r
+        action, text, icon, _cap, danger = r
         b = Gtk.Button()
         # No keyboard focus: the popup grabs the keyboard when it opens, so a stray Enter/Space
         # typed at that moment must not lock or power off. Mouse only (Esc still closes).
@@ -70,9 +74,6 @@ def create(_arg=None):
         inner.pack_start(label(icon, "icon", xalign=0.5), False, False, 0)
         inner.pack_start(label(text), True, True, 0)
         b.add(inner)
-        if cap and not can(cap):
-            b.set_sensitive(False)
-            b.set_tooltip_text("Not available on this system")
         b.connect("clicked", lambda _b, a=action: run(a))
         box.pack_start(b, False, False, 0)
     return box, "cursor", CSS

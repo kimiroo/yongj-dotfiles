@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Suspend
-Comment=desktop-baseline power menu (~/.config/power)
-Icon=system-suspend
-Exec=sh -c "~/.config/power/power suspend"
-Keywords=sleep;suspend;power;
-Categories=System;

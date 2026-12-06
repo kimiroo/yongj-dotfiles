@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Hibernate
-Comment=desktop-baseline power menu (~/.config/power)
-Icon=system-hibernate
-Exec=sh -c "~/.config/power/power hibernate"
-Keywords=hibernate;power;
-Categories=System;

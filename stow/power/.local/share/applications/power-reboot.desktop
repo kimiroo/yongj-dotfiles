@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Reboot
-Comment=desktop-baseline power menu (~/.config/power)
-Icon=system-reboot
-Exec=sh -c "~/.config/power/power reboot"
-Keywords=restart;reboot;power;
-Categories=System;

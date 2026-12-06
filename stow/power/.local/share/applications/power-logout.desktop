@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Log Out
-Comment=desktop-baseline power menu (~/.config/power)
-Icon=system-log-out
-Exec=sh -c "~/.config/power/power logout"
-Keywords=logout;exit;quit;session;power;
-Categories=System;
