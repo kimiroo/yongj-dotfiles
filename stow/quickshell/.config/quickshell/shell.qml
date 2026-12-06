@@ -2,7 +2,9 @@
 //   qs ipc call popups toggle <name> <arg>     (~/.config/shell-popups/open routes here)
 //   qs ipc call popups close
 // One popup at a time; the same request again closes it; another request replaces it.
-// A popup is a transparent full-screen layer (below the bar) with one bordered panel; click outside or Esc closes.
+// While a popup is open every screen has a transparent full-screen layer (below the bar): clicking any of
+// them or Esc closes it. The windows stay while you switch popups; each holds two panel slots and a new popup
+// is built hidden in the spare one, then swapped in once complete (components/PopupSlot.qml).
 // Popup files: popups/<Name>.qml (listed in `popups` below) with `property string arg`, `property string corner`,
 // `signal done()` and optionally `property int panelWidth` (minimum width).
 import Quickshell
@@ -10,6 +12,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import qs
+import qs.components
 import qs.popups
 
 ShellRoot {
@@ -36,6 +39,7 @@ ShellRoot {
     property var screen: null
     property real cursorX: 0        // pointer x on that screen
     property string pending: ""
+    property int serial: 0          // +1 per open request: the window on `screen` loads it
     // the app list fills in asynchronously on first use: start it at shell startup
     readonly property int appCount: DesktopEntries.applications.values.length
 
@@ -62,8 +66,8 @@ ShellRoot {
                 const parts = root.pending.split(" ");
                 root.name = parts[0];
                 root.arg = parts.slice(1).join(" ");
-                root.current = "";       // recreate the window (other screen / other popup)
                 root.current = root.pending;
+                root.serial++;
             }
         }
     }
@@ -74,75 +78,43 @@ ShellRoot {
         function close(): void { root.current = ""; }
     }
 
-    // clicks on the other monitors close the popup too (the popup window covers only its own monitor)
     Variants {
-        model: root.current !== "" ? Quickshell.screens.filter(s => s !== root.screen) : []
-        PanelWindow {
-            required property var modelData
-            screen: modelData
-            anchors { top: true; bottom: true; left: true; right: true }
-            color: "transparent"
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "shell-popup"
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            MouseArea { anchors.fill: parent; onPressed: root.current = "" }
-        }
-    }
-
-    LazyLoader {
-        active: root.current !== ""
+        model: Quickshell.screens
         PanelWindow {
             id: win
-            screen: root.screen
+            required property var modelData
+            screen: modelData
+            readonly property bool mine: root.current !== "" && root.screen === modelData
+            visible: root.current !== ""
             anchors { top: true; bottom: true; left: true; right: true }
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "shell-popup"
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: mine ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-            // click outside the panel = close
+            // click outside the panel (on any screen) = close
             MouseArea { anchors.fill: parent; onPressed: root.current = "" }
+            Shortcut { sequence: "Escape"; onActivated: root.current = "" }
 
-            Rectangle {
-                id: frame
-                readonly property string corner: content.item ? content.item.corner : "cursor"
-                // ownFrame: the popup draws its own boxes (app menu + submenu); no border, clicks between them close
-                readonly property bool own: content.item?.ownFrame ?? false
-                // shown only when complete: the popup's data is in (`loaded`, if it has one; at most 1.5 s)
-                // and one layout pass is done -> no small box growing into the full panel
-                property bool ready: false
-                readonly property bool loaded: content.item ? (content.item.loaded ?? true) : false
-                property bool timedOut: false
-                visible: ready && (loaded || timedOut)
-                onLoadedChanged: if (loaded) { ready = false; Qt.callLater(() => frame.ready = true); }
-                Timer { interval: 1500; running: true; onTriggered: frame.timedOut = true }
-                width: Math.max(content.item ? content.item.implicitWidth : 0, content.item?.panelWidth ?? 0) + 2
-                height: content.implicitHeight + 2
-                x: corner === "left" ? 0
-                   : corner === "right" ? win.width - width
-                   : corner === "top" ? (win.width - width) / 2
-                   : Math.round(Math.max(6, Math.min(root.cursorX - width / 2, win.width - width - 6)))
-                y: corner === "top" ? 8 : 0
-                color: own ? "transparent" : Theme.bg
-                border.width: own ? 0 : 1
-                border.color: Theme.border
-                MouseArea { anchors.fill: parent; enabled: !frame.own }   // clicks inside never close
-                Loader {
-                    id: content
-                    x: 1; y: 1
-                    width: frame.width - 2
-                    focus: true
-                    sourceComponent: root.popups[root.name]
-                    onLoaded: {
-                        if ("maxHeight" in item) item.maxHeight = Qt.binding(() => win.height);
-                        item.arg = root.arg;
-                        item.done.connect(() => root.current = "");
-                        item.forceActiveFocus();
-                        Qt.callLater(() => frame.ready = true);   // after the first layout pass
-                    }
+            property int front: 0    // which slot is on screen
+            readonly property var slots: [s0, s1]
+            PopupSlot { id: s0; popups: root.popups; winWidth: win.width; winHeight: win.height; onCloseRequested: root.current = "" }
+            PopupSlot { id: s1; popups: root.popups; winWidth: win.width; winHeight: win.height; onCloseRequested: root.current = "" }
+
+            function clearAll() { s0.clear(); s1.clear(); }
+            onMineChanged: if (!mine) clearAll()
+            Connections {
+                target: root
+                function onSerialChanged() {
+                    if (!win.mine) { win.clearAll(); return; }
+                    const back = win.front === 0 ? 1 : 0;
+                    // build in the spare slot; when complete show it and drop the old one in the same step
+                    win.slots[back].load(root.name, root.arg, root.cursorX, () => {
+                        win.slots[win.front].clear();
+                        win.front = back;
+                    });
                 }
             }
-            Shortcut { sequence: "Escape"; onActivated: root.current = "" }
         }
     }
 }

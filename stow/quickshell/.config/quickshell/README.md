@@ -25,9 +25,12 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 - `components/`: MenuRow(줄: 호버 = 배경 + 왼쪽 파란 띠, current = 띠만), Heading(제목/소제목 + 오른쪽 버튼), Btn, Slider, Level,
   Field(입력칸, 포커스 중에도 안내 글자 보임), Note, Sep, Run(명령 실행, 암호는 stdin)
 - 새 팝업: `popups/X.qml` (`arg`, `corner`, `signal done()`, 선택 `panelWidth`, `ownFrame`(상자를 직접 그림, 앱 메뉴), `maxHeight`) + `shell.qml`의 `popups`에 등록
-- 팝업은 다 불러온 뒤에 보임: 데이터를 받아 오는 팝업(network·sysinfo·caffeine·power)은 `property bool loaded`를 두고
-  첫 데이터가 오면 true → 그다음 레이아웃이 끝나면 표시(최대 1.5초 기다림). 작은 상자가 커지는 모습이 안 보이게
-- 팝업이 열려 있는 동안 다른 모니터에도 투명한 층을 깔아, 거기를 눌러도 닫힘(바 영역은 제외)
+- 구조(12-07 개편): 팝업이 열려 있는 동안 모니터마다 투명 창 하나(바 아래). 어느 모니터든 빈 곳 클릭 = 닫기.
+  팝업을 바꿔도 창은 그대로. 창마다 팝업 칸 2개(`components/PopupSlot.qml`, 이중 버퍼): 새 팝업은 숨은 칸에서
+  만들어지고, 다 되면(데이터 `loaded` + 한 프레임 뒤 레이아웃, 최대 1.5초) 옛 팝업과 한 번에 바뀜.
+  → 작은 상자, 떴다 사라졌다 다시 뜨는 깜빡임이 구조적으로 안 생김
+- 데이터를 받아 오는 팝업(network·sysinfo·caffeine·power)은 `property bool loaded`를 둠(첫 데이터가 오면 true)
+- 속성 이름을 `onXxx`로 짓지 말 것: QML이 시그널 처리기로 읽음
 
 주의(겪은 것)
 - `popups/` 파일을 Loader `source`로 읽으면 `qs.*` import를 못 찾음 → `shell.qml`에 Component로 선언
