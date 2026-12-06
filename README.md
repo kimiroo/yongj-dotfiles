@@ -128,6 +128,15 @@ desktop-baseline/
   rofi/Vicinae 설정 복사본은 `snapshots/`에 남김.
 - DMS는 앞으로 **사용하지 않음**. 참고용으로만 봄.
 
+### niri, quickshell 삭제 (2026-12-06)
+
+- **먼저 `dnf mark user`**: `waybar fuzzel swaylock playerctl fontawesome-7-free-fonts wl-clipboard jq`. 이것들은 niri의
+  (약한) 의존성으로 들어와 있어서, 그냥 `dnf remove niri`를 하면 바·런처·아이콘 글꼴까지 함께 지워질 뻔함.
+- `dnf remove niri` → niri, alacritty, xwayland-satellite 삭제. `~/.config/niri`는 git 기록에 남기고 삭제.
+- `dnf remove quickshell` → quickshell, cpptrace, jemalloc, libdwarf 삭제(DMS COPR에서 온 마지막 흔적).
+  `~/.cache/quickshell`(빈 폴더) 삭제. 이로써 DMS 관련 패키지는 모두 정리됨.
+- `fontawesome-7-brands-fonts`는 예상과 달리 남음(다른 패키지가 씀). 그대로 둠.
+
 ### ghostty 출처 이전, Terra 제한 정리 (2026-12-06)
 
 - Terra에도 ghostty가 있지만 1.3.1(설치본 1.4.0보다 낮음, `ghostty-tip`도 10월 빌드에서 멈춤) → Terra 대신
@@ -272,7 +281,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 - **화면 공유**: portal-wlr은 설치만. 공유 시작 시 slurp로 공유할 모니터를 클릭해 고름.
   확인: `busctl --user get-property org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.ScreenCast AvailableSourceTypes` → `u 3`.
 
-### 4.6 시스템 스냅샷 (snapper) — 진행 중
+### 4.6 시스템 스냅샷 (snapper) — 완료 (2026-12-06)
 
 디스크: LUKS 위 btrfs, 서브볼륨 `root`(/), `home`(/home), `log`(/var/log), `cache`(/var/cache).
 `/boot`는 **별도 ext4**, `/boot/efi`는 vfat (스냅샷 대상 아님).
@@ -306,7 +315,37 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 - **커널 주의**: `/boot`가 따로라서 스냅샷 이후 설치된 새 커널은 `/boot`에 남지만 되돌린 root에는 그 커널의
   모듈이 없음 → 되돌린 뒤 GRUB에서 **이전 커널**로 부팅(Fedora는 3개 보관). NVIDIA akmod도 그 커널용이 있어야 함.
 
-진행 상황: 설계 확정, 패키지 설치와 설정은 sudo 실행 대기.
+**적용한 명령** (새 설치 때 그대로. `/etc` 파일의 전후 내용은 `system/`과 git 기록)
+```sh
+sudo dnf install snapper libdnf5-plugin-actions
+sudo snapper -c root create-config /
+sudo btrfs subvolume delete /.snapshots && sudo mkdir /.snapshots
+sudo mount -o subvolid=5 UUID=<btrfs UUID> /mnt && sudo btrfs subvolume create /mnt/snapshots && sudo umount /mnt
+echo 'UUID=<btrfs UUID> /.snapshots btrfs subvol=snapshots,compress=zstd:1,x-systemd.device-timeout=0 0 0' | sudo tee -a /etc/fstab
+sudo systemctl daemon-reload && sudo mount /.snapshots && sudo chmod 750 /.snapshots && sudo restorecon -RFv /.snapshots
+sudo snapper -c root set-config TIMELINE_CREATE=no NUMBER_LIMIT=20 NUMBER_LIMIT_IMPORTANT=10
+sudo snapper -c home create-config /home
+sudo snapper -c home set-config TIMELINE_CREATE=yes TIMELINE_LIMIT_HOURLY=24 TIMELINE_LIMIT_DAILY=7 \
+  TIMELINE_LIMIT_WEEKLY=0 TIMELINE_LIMIT_MONTHLY=0 TIMELINE_LIMIT_QUARTERLY=0 TIMELINE_LIMIT_YEARLY=0 \
+  ALLOW_USERS="$USER" SYNC_ACL=yes
+sudo systemctl enable --now snapper-timeline.timer snapper-cleanup.timer
+echo 'PRUNENAMES = ".snapshots"' | sudo tee -a /etc/updatedb.conf   # plocate 색인에서 스냅샷 제외
+sudo install -m 644 system/etc/dnf/libdnf5-plugins/actions.d/snapper.actions /etc/dnf/libdnf5-plugins/actions.d/
+```
+- `/etc/snapper/configs/{root,home}`는 root만 읽을 수 있어 사본 대신 위 `set-config` 명령으로 기록.
+- `PRUNENAMES`: Fedora 기본 `updatedb.conf`는 `.snapshots`를 제외하지 않아, 그대로 두면 스냅샷마다 root 전체
+  파일 목록이 시스템 색인에 중복으로 들어감.
+
+**확인 (2026-12-06)**: `sudo dnf reinstall -y wtype` → `sudo snapper -c root list`에 pre #1 / post #2 한 쌍,
+설명 `dnf reinstall -y wtype`, 정리 방식 `number`.
+
+**자주 쓰는 명령**
+```sh
+sudo snapper -c root list                 # dnf 전후 스냅샷
+snapper -c home list                      # home (sudo 불필요)
+sudo snapper -c root status 1..2          # 두 스냅샷 사이 바뀐 파일
+sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단위)
+```
 
 ## 5. 런처 실험 기록
 
@@ -373,11 +412,11 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
 - [x] Mango 백업 파일 정리 (최초 상태만 snapshots로)
 - [x] ghostty 출처를 COPR `scottames/ghostty`로 이전, Terra `includepkgs`를 `/etc/dnf/repos.override.d/`로 이동, DMS COPR 제거 (3장)
-- [ ] 새 설치 때 quickshell 출처 결정 (DMS COPR 제거 후 업데이트 끊김. Fedora 공식은 0.2.1 스냅숏)
+- [x] ~~새 설치 때 quickshell 출처 결정~~ → 안 써서 삭제 (3장)
 - [x] 데스크톱 서비스: 알림(swaync), 클립보드 기록(cliphist), polkit, 스크린샷, 잠금/유휴, 미디어 키, 화면 공유 portal (4.5)
 - [x] 클립보드는 cliphist + cliphist-paste 모듈로 정리, fcitx5 클립보드 애드온 끔
 - [x] 백업을 git으로: 저장소 만들기, 옛 `.bak` 12개를 날짜 맞춘 커밋으로 옮기고 삭제, 모듈을 `modules/`로 (0장)
-- [ ] snapper 설정 마무리 (4.6) — sudo 실행 대기
+- [x] snapper: root는 dnf 전후 자동 스냅샷, home은 시간별 (4.6)
 - [ ] `snapm`/`boom`에 btrfs 지원이 들어오면 snapper 대신 검토 (Fedora 공식 방향)
 - [~] 새 설치용 앱 목록: 셸/WM 관련 초안 완료([docs/apps.md](docs/apps.md)). 애매한 항목 결정, 나머지 앱은 나중에
 - [ ] 둥근 모서리 다시 켜기: scenefx PR #208(NVIDIA 셰이더 정밀도 수정)이 병합 → scenefx 새 버전 → Fedora `scenefx` + Terra `mangowm` 갱신 후 `border_radius=6` 시험. 관련: https://github.com/wlrfx/scenefx/pull/208 , https://github.com/mangowm/mango/issues/1196 (2026-12-06 기준 PR은 리뷰 없음·충돌 상태)
