@@ -1,0 +1,7 @@
+# desktop-baseline: "build failed - don't restart" notification (OnFailure of akmods@<kernel>.service)
+[Unit]
+Description=Notify that the akmods build for kernel %i failed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/akmods-notify fail %i

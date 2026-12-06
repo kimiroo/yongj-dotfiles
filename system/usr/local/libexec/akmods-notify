@@ -1,0 +1,32 @@
+#!/bin/sh
+# akmods-notify start|done|fail <kernel>: desktop notification about the NVIDIA (akmods) module build for a
+# new kernel, sent to every logged-in user with a session bus. Called by systemd (root):
+#   /etc/systemd/system/akmods@.service.d/notify.conf (start, done) and akmods-notify-fail@.service (fail).
+# "done" / "fail" replace the "building" notification. Never fails the build (exit 0 always).
+what=${1:-}
+kver=${2:-}
+case $what in
+    start) urg=critical; icon=dialog-warning
+           title="Building the NVIDIA driver - don't restart!"
+           body="Making the module for the new kernel $kver. You will get a message when it is done." ;;
+    done)  urg=normal; icon=emblem-ok
+           title="NVIDIA driver ready - you can restart now!"
+           body="The module for kernel $kver is built." ;;
+    fail)  urg=critical; icon=dialog-error
+           title="NVIDIA driver build failed - don't restart"
+           body="The new kernel $kver may start without graphics. Check: journalctl -u akmods@$kver" ;;
+    *) echo "usage: akmods-notify start|done|fail <kernel>" >&2; exit 0 ;;
+esac
+for bus in /run/user/*/bus; do
+    [ -S "$bus" ] || continue
+    uid=$(basename "$(dirname "$bus")")
+    [ "$uid" -ge 1000 ] 2>/dev/null || continue
+    user=$(id -nu "$uid" 2>/dev/null) || continue
+    idfile=/run/akmods-notify-$uid-$kver
+    replace=""
+    [ -f "$idfile" ] && replace="--replace-id=$(cat "$idfile")"
+    id=$(runuser -u "$user" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" XDG_RUNTIME_DIR="/run/user/$uid" \
+         notify-send --print-id --app-name=akmods --urgency="$urg" --icon="$icon" $replace "$title" "$body" 2>/dev/null)
+    if [ "$what" = start ] && [ -n "$id" ]; then echo "$id" > "$idfile"; else rm -f "$idfile"; fi
+done
+exit 0

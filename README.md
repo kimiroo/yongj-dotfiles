@@ -512,6 +512,11 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   NVIDIA 모듈 빌드는 자동: 커널 설치 후크(`/usr/lib/kernel/install.d/95-akmodsposttrans.install`)가 백그라운드 빌드 시작,
   못 끝내면 부팅 때 `akmods.service`(로그인 화면 전). 추가로 `sudo systemctl enable --now akmods-shutdown.service`
   = 종료·재부팅 때 덜 끝난 빌드를 마치고 꺼짐(다음 부팅이 느려지지 않게). 그 뒤 `sudo dnf upgrade --refresh` → 재부팅
+  빌드 알림(12-07 준비): 빌드 시작 = "Building the NVIDIA driver - don't restart!", 끝 = 같은 알림이
+  "NVIDIA driver ready - you can restart now!"로 바뀜, 실패 = 실패 알림. 파일: `system/usr/local/libexec/akmods-notify`,
+  `system/etc/systemd/system/akmods@.service.d/notify.conf`, `system/etc/systemd/system/akmods-notify-fail@.service`. 설치:
+  `sudo install -m 755 system/usr/local/libexec/akmods-notify /usr/local/libexec/ && sudo install -Dm 644 system/etc/systemd/system/akmods@.service.d/notify.conf /etc/systemd/system/akmods@.service.d/notify.conf && sudo install -m 644 system/etc/systemd/system/akmods-notify-fail@.service /etc/systemd/system/ && sudo systemctl daemon-reload`
+  시험: `sudo /usr/local/libexec/akmods-notify start test` → `sudo /usr/local/libexec/akmods-notify done test`
 - [ ] VS Code 설치 시 `"editor.selectionClipboard": false` (가운데 드래그 = 세로 블록 선택, 윈도우처럼). 시스템 쪽 가운데 클릭 붙여넣기는 Mango `disable_middle_paste=1`로 끔
 
 **그 밖에**
