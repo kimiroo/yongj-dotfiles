@@ -1,7 +1,11 @@
 // Volume (under the bar item): output volume + mute, output device, per-app volume. Pipewire service.
+// Output list: scripts/audio - also the outputs that need a card profile switch (the other monitor on GPU
+// HDMI/DP audio), by monitor name. Click = use it (playing apps move too). Right-click = hide ("disable");
+// hidden ones are listed again under "Hidden (n)".
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 import qs
 import qs.components
@@ -20,11 +24,29 @@ ColumnLayout {
     readonly property var streams: Pipewire.nodes.values.filter(n => n.audio && n.isStream && !n.isSink)
     PwObjectTracker { objects: p.sinks.concat(p.streams) }
 
-    function pct(v) { return String(Math.round(v * 100)).padStart(3, " ") + "%"; }
-    // default device + move every playing stream to it (like before)
-    function setDefault(name) {
-        Quickshell.execDetached(["sh", "-c", 'pactl set-default-sink "$1"; for i in $(pactl list short sink-inputs | cut -f1); do pactl move-sink-input "$i" "$1"; done', "sh", name]);
+    readonly property string audio: Quickshell.env("HOME") + "/.config/quickshell/scripts/audio"
+    property var outs: []
+    property bool loaded: false
+    property bool showHidden: false
+    property string busyKey: ""
+    readonly property var shown: outs.filter(o => !o.hidden)
+    readonly property var hiddenOuts: outs.filter(o => o.hidden)
+    function refresh() { list.running = true; }
+    onSinksChanged: refresh()
+    Process {
+        id: list
+        running: true
+        command: [p.audio, "outputs"]
+        stdout: StdioCollector { onStreamFinished: { try { p.outs = JSON.parse(text); } catch (e) {} p.loaded = true; } }
     }
+    Component { id: runC; Run {} }
+    function run(args, key) {
+        busyKey = key || "";
+        const r = runC.createObject(p, { command: [p.audio].concat(args), done: () => { p.busyKey = ""; p.refresh(); } });
+        r.running = true;
+    }
+
+    function pct(v) { return String(Math.round(v * 100)).padStart(3, " ") + "%"; }
 
     Heading {
         title: true
@@ -46,17 +68,30 @@ ColumnLayout {
     }
 
     Heading { text: "Output device" }
-    Repeater {
-        model: p.sinks
-        MenuRow {
-            required property var modelData
-            readonly property bool isDefault: modelData === p.sink
-            text: modelData.description || modelData.name
-            maxTextWidth: 300
-            muted: !isDefault
-            current: isDefault
-            onClicked: p.setDefault(modelData.name)
-        }
+    component OutRow: MenuRow {
+        required property var modelData
+        text: modelData.label
+        maxTextWidth: 190
+        trail: p.busyKey === modelData.key ? "Switching…" : modelData.hidden ? "Hidden" : modelData.detail
+        muted: !modelData.default
+        current: modelData.default
+        onClicked: if (!modelData.default) p.run(modelData.action, modelData.key)
+        onRightClicked: p.run([modelData.hidden ? "unhide" : "hide", modelData.key])
+    }
+    Repeater { model: p.shown; OutRow {} }
+    Note { visible: p.loaded && p.shown.length === 0; text: "No output devices" }
+    MenuRow {
+        visible: p.hiddenOuts.length > 0
+        text: (p.showHidden ? "Hide hidden" : "Hidden") + " (" + p.hiddenOuts.length + ")"
+        muted: true
+        trail: p.showHidden ? "\u2303" : "\u2304"
+        onClicked: p.showHidden = !p.showHidden
+    }
+    Repeater { model: p.showHidden ? p.hiddenOuts : []; OutRow {} }
+    Text {
+        Layout.leftMargin: Theme.padL; Layout.topMargin: 2
+        text: "Right-click: hide / show"
+        font.family: Theme.font; font.pixelSize: Theme.small; color: Theme.muted
     }
 
     Heading { text: "Apps" }

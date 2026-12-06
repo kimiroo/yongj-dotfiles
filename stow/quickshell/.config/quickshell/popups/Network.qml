@@ -2,7 +2,9 @@
 // Wired: name + IP/subnet; right-click switches to the live transfer rate (never disconnects).
 // VPN / WireGuard: click = connect / disconnect (shown only if one exists).
 // Wi-Fi: On/Off, Rescan; connected + saved networks first, the rest under "Other networks".
-// Click: disconnect / connect saved / join open / ask for the password inline.
+// Click: disconnect / connect saved / join open / ask for the password inline (with "Auto-connect").
+// Right-click a network: its actions inline - Connect / Disconnect, Forget (saved), Auto-connect on/off (saved).
+// Disconnect keeps the network saved; NetworkManager does not reconnect the device until you connect again.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -23,6 +25,8 @@ ColumnLayout {
     property var busy: ({})       // key -> "Connecting…" etc.
     property var errors: ({})     // key -> message
     property string ask: ""       // ssid whose password field is open
+    property string opts: ""      // ssid whose right-click actions are open
+    property bool joinAuto: true  // "Auto-connect" for a network you join now
     property var rateMode: ({})   // dev -> true = show live rate
     property var rates: ({})      // dev -> [rx/s, tx/s]
     property var prevBytes: ({})
@@ -89,8 +93,8 @@ ColumnLayout {
         if (n.inUse) act(n.ssid, "Disconnecting…", ["disconnect", dev]);
         else if (n.saved) act(n.ssid, "Connecting…", ["up", n.ssid], "Connection failed");
         else if (n.sec.includes("802.1X")) setError(n.ssid, "802.1X is not supported here (use nmcli)");
-        else if (n.sec === "") act(n.ssid, "Connecting…", ["wifi-open", dev, n.ssid], "Connection failed");
-        else ask = ask === n.ssid ? "" : n.ssid;
+        else if (n.sec === "") act(n.ssid, "Connecting…", ["wifi-open", dev, n.ssid, joinAuto ? "yes" : "no"], "Connection failed");
+        else { opts = ""; ask = ask === n.ssid ? "" : n.ssid; }
     }
 
     Heading { title: true; text: "Network" }
@@ -165,11 +169,37 @@ ColumnLayout {
                 text: modelData.ssid
                 maxTextWidth: 190
                 after: modelData.sec !== "" ? "" : ""
-                trail: p.busy[modelData.ssid] || ((modelData.inUse ? "Connected  " : "") + String(modelData.signal).padStart(3, " ") + "%")
+                trail: p.busy[modelData.ssid] || ((modelData.inUse ? "Connected  " : modelData.saved && !modelData.auto ? "Manual  " : "")
+                                                  + String(modelData.signal).padStart(3, " ") + "%")
                 trailMono: !p.busy[modelData.ssid]
                 muted: !modelData.inUse && !modelData.saved
                 current: modelData.inUse
-                onClicked: p.wifiClick(modelData)
+                open: p.opts === modelData.ssid
+                onClicked: { p.opts = ""; p.wifiClick(modelData); }
+                onRightClicked: { p.ask = ""; p.opts = p.opts === modelData.ssid ? "" : modelData.ssid; }
+            }
+            // right-click actions
+            RowLayout {
+                visible: p.opts === modelData.ssid
+                Layout.leftMargin: Theme.padL; Layout.rightMargin: Theme.padR; Layout.topMargin: 2; Layout.bottomMargin: 6
+                spacing: 8
+                Btn {
+                    text: modelData.inUse ? "Disconnect" : "Connect"
+                    onClicked: { p.opts = ""; p.wifiClick(modelData); }
+                }
+                Btn {
+                    visible: modelData.saved
+                    text: "Forget"
+                    onClicked: { p.opts = ""; p.act(modelData.ssid, "Forgetting…", ["forget", modelData.ssid], "Could not forget it"); }
+                }
+                Item { Layout.fillWidth: true }
+                Btn {
+                    visible: modelData.saved
+                    text: "Auto-connect"
+                    checkable: true
+                    checked: modelData.auto
+                    onClicked: p.act(modelData.ssid, "Saving…", ["autoconnect", modelData.ssid, modelData.auto ? "no" : "yes"], "Could not change it")
+                }
             }
             RowLayout {
                 visible: p.ask === modelData.ssid
@@ -183,9 +213,15 @@ ColumnLayout {
                     onAccepted: t => go.clicked()
                 }
                 Btn {
+                    text: "Auto"
+                    checkable: true
+                    checked: p.joinAuto
+                    onClicked: p.joinAuto = !p.joinAuto
+                }
+                Btn {
                     id: go
                     text: "Connect"
-                    onClicked: if (pw.text !== "") { p.ask = ""; p.act(modelData.ssid, "Connecting…", ["wifi-psk", p.st.wifi.dev, modelData.ssid, modelData.sec], "Connection failed (check the password)", pw.text); pw.text = ""; }
+                    onClicked: if (pw.text !== "") { p.ask = ""; p.act(modelData.ssid, "Connecting…", ["wifi-psk", p.st.wifi.dev, modelData.ssid, modelData.sec, p.joinAuto ? "yes" : "no"], "Connection failed (check the password)", pw.text); pw.text = ""; }
                 }
             }
             Note { visible: !!p.errors[modelData.ssid]; error: true; text: p.errors[modelData.ssid] || "" }

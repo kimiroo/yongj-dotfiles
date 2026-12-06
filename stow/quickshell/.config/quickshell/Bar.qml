@@ -190,7 +190,8 @@ PanelWindow {
             Layout.leftMargin: 7; Layout.rightMargin: 13
             spacing: 8
             Repeater {
-                model: SystemTray.items.values
+                // Fcitx's own tray item is left out (its icon is not in Qt's icon theme, and Waybar did not show it either)
+                model: SystemTray.items.values.filter(i => i.id !== "Fcitx")
                 IconImage {
                     id: ti
                     required property var modelData

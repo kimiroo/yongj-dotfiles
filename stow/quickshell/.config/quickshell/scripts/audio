@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""audio: output devices for the Quickshell volume popup (pactl).
+
+  audio outputs              JSON list of outputs: the sinks that exist now, plus outputs that need a card
+                             profile switch first (e.g. the other monitor on a GPU's HDMI/DP audio, where
+                             only one output is on at a time)
+  audio use-sink <sink>      make it the default, move playing apps to it
+  audio use-profile <card> <profile>   switch the card to that output, then the same as use-sink
+  audio hide <key> | unhide <key>      hide an output from the list ("disable", like Windows);
+                                       kept in $XDG_STATE_HOME/quickshell/audio-hidden.json
+Each output: {"key", "label", "detail", "default", "hidden", "action": [...args for this script]}.
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")),
+                     "quickshell", "audio-hidden.json")
+
+
+def pactl_json(*what):
+    r = subprocess.run(["pactl", "-f", "json", "list", *what], capture_output=True, text=True)
+    try:
+        return json.loads(r.stdout)
+    except ValueError:
+        return []
+
+
+def pactl(*args):
+    return subprocess.run(["pactl", *args], capture_output=True, text=True)
+
+
+def hidden():
+    try:
+        with open(STATE) as f:
+            return set(json.load(f))
+    except (OSError, ValueError):
+        return set()
+
+
+def save_hidden(h):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE, "w") as f:
+        json.dump(sorted(h), f)
+
+
+def outputs():
+    cards = {c["name"]: c for c in pactl_json("cards")}
+    sinks = pactl_json("sinks")
+    default = pactl("get-default-sink").stdout.strip()
+    hid = hidden()
+    out = []
+    for s in sinks:
+        card = cards.get(s["properties"].get("device.name", ""))
+        port = card["ports"].get(s.get("active_port") or "", {}) if card else {}
+        product = port.get("properties", {}).get("device.product.name", "")
+        # key: card + port when there is one, so it is the same whether or not that output is active
+        key = s["properties"]["device.name"] + ":" + s["active_port"] if card and s.get("active_port") else s["name"]
+        out.append({"key": key, "label": product or s["description"],
+                    "detail": port.get("description", "") if product else "",
+                    "default": s["name"] == default, "action": ["use-sink", s["name"]]})
+    # outputs of a card that are plugged in but not part of its active profile
+    for name, c in cards.items():
+        active = c.get("active_profile", "")
+        for pname, port in c["ports"].items():
+            if port.get("availability") == "not available" or not pname.startswith(("hdmi-output", "analog-output", "iec958")):
+                continue
+            profs = [p for p in port.get("profiles", []) if c["profiles"].get(p, {}).get("available")]
+            if not profs or active in profs:
+                continue
+            prof = next((p for p in profs if "stereo" in p), profs[0])
+            product = port.get("properties", {}).get("device.product.name", "")
+            out.append({"key": name + ":" + pname, "label": product or port.get("description", pname),
+                        "detail": port.get("description", "") if product else "",
+                        "default": False, "action": ["use-profile", name, prof]})
+    for o in out:
+        o["hidden"] = o["key"] in hid
+    return out
+
+
+def use_sink(name):
+    pactl("set-default-sink", name)
+    for line in pactl("list", "short", "sink-inputs").stdout.splitlines():
+        pactl("move-sink-input", line.split("\t")[0], name)
+    return 0
+
+
+def use_profile(card, profile):
+    if pactl("set-card-profile", card, profile).returncode != 0:
+        return 1
+    for _ in range(30):   # the new sink shows up shortly after
+        for s in pactl_json("sinks"):
+            if s["properties"].get("device.name") == card:
+                return use_sink(s["name"])
+        time.sleep(0.1)
+    return 1
+
+
+def main(a):
+    cmd = a[0] if a else ""
+    if cmd == "outputs":
+        print(json.dumps(outputs()))
+        return 0
+    if cmd == "use-sink" and len(a) == 2:
+        return use_sink(a[1])
+    if cmd == "use-profile" and len(a) == 3:
+        return use_profile(a[1], a[2])
+    if cmd in ("hide", "unhide") and len(a) == 2:
+        h = hidden()
+        (h.add if cmd == "hide" else h.discard)(a[1])
+        save_hidden(h)
+        return 0
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -6,9 +6,12 @@
   net up <name> | down <name>          connection up/down (VPN, saved Wi-Fi)
   net disconnect <dev>                 disconnect a device
   net radio on|off | rescan            Wi-Fi radio / rescan
-  net wifi-open <dev> <ssid>           join an open network
-  net wifi-psk <dev> <ssid> <security> join with a password read from stdin (never on argv);
+  net wifi-open <dev> <ssid> [yes|no]  join an open network (yes|no = connect automatically later, default yes)
+  net wifi-psk <dev> <ssid> <security> [yes|no]
+                                       join with a password read from stdin (never on argv);
                                        the new profile is removed again if it fails
+  net forget <name>                    delete a saved connection
+  net autoconnect <name> yes|no        connect automatically or not
 Exit status 0 = success.
 """
 import json
@@ -54,8 +57,11 @@ def status():
     wdev = next((d[0] for d in devs if d[1] == "wifi"), None)
     if wdev:
         on = nm("radio", "wifi")[1].strip() == "enabled"
-        saved = {fields(l)[0] for l in nm("-t", "-f", "NAME,TYPE", "connection", "show")[1].splitlines()
-                 if l.endswith(":802-11-wireless")}
+        saved = {}   # name -> autoconnect
+        for l in nm("-t", "-f", "NAME,TYPE,AUTOCONNECT", "connection", "show")[1].splitlines():
+            f = fields(l) + ["", "", ""]
+            if f[1] == "802-11-wireless":
+                saved[f[0]] = f[2] == "yes"
         nets, seen = [], set()
         if on:
             for l in nm("-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "no")[1].splitlines():
@@ -64,19 +70,19 @@ def status():
                     continue
                 seen.add(ssid)
                 nets.append({"ssid": ssid, "signal": int(sig or 0), "sec": "" if sec == "--" else sec,
-                             "inUse": in_use == "*", "saved": ssid in saved})
+                             "inUse": in_use == "*", "saved": ssid in saved, "auto": saved.get(ssid, False)})
             nets.sort(key=lambda n: (not n["inUse"], -n["signal"]))
         wifi = {"dev": wdev, "on": on, "nets": nets[:12]}
     return {"eth": eth, "vpn": vpn, "wifi": wifi}
 
 
-def wifi_psk(dev, ssid, sec):
+def wifi_psk(dev, ssid, sec, auto="yes"):
     pw = sys.stdin.readline().rstrip("\n")
     if not pw:
         return 1
     mgmt = "sae" if ("WPA3" in sec and "WPA2" not in sec and "WPA1" not in sec) else "wpa-psk"
     rc, _ = nm("connection", "add", "type", "wifi", "ifname", dev, "con-name", ssid, "ssid", ssid,
-               "wifi-sec.key-mgmt", mgmt)
+               "wifi-sec.key-mgmt", mgmt, "connection.autoconnect", auto)
     if rc != 0:
         return 1
     # set the key through nmcli's editor on stdin, not on the command line
@@ -117,9 +123,16 @@ def main(a):
         subprocess.run(["sleep", "2"])
         return rc
     if cmd == "wifi-open":
-        return nm("device", "wifi", "connect", a[2], "ifname", a[1], timeout=40)[0]
+        rc = nm("device", "wifi", "connect", a[2], "ifname", a[1], timeout=40)[0]
+        if rc == 0 and len(a) > 3 and a[3] == "no":
+            nm("connection", "modify", "id", a[2], "connection.autoconnect", "no")
+        return rc
     if cmd == "wifi-psk":
-        return wifi_psk(a[1], a[2], a[3])
+        return wifi_psk(a[1], a[2], a[3], a[4] if len(a) > 4 and a[4] in ("yes", "no") else "yes")
+    if cmd == "forget":
+        return nm("connection", "delete", "id", a[1])[0]
+    if cmd == "autoconnect" and a[2] in ("yes", "no"):
+        return nm("connection", "modify", "id", a[1], "connection.autoconnect", a[2])[0]
     print(__doc__, file=sys.stderr)
     return 2
 
