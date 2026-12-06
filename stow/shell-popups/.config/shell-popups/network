@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""network: Ethernet status/connect and Wi-Fi on/off, scan, connect (top-right). Uses nmcli.
+"""network: Ethernet status (click = IP/link speed <-> live rate; never disconnects) and Wi-Fi on/off, scan, connect (top-right). Uses nmcli.
 
 Wi-Fi password: saved into NetworkManager through nmcli's stdin (`nmcli connection edit`),
 never put on a command line. 802.1X (enterprise) networks are not handled here: use nmcli.
@@ -53,6 +53,14 @@ def sh_quote(s):
     return "'" + s.replace("'", "'\\''") + "'"
 
 
+def human(bps):
+    """bytes/s -> short human string."""
+    for unit in ("B/s", "KB/s", "MB/s", "GB/s"):
+        if bps < 1000 or unit == "GB/s":
+            return f"{bps:5.0f} {unit}" if unit == "B/s" else f"{bps:5.1f} {unit}"
+        bps /= 1000
+
+
 def bars(signal):
     n = 4 if signal >= 75 else 3 if signal >= 50 else 2 if signal >= 25 else 1
     return "▂▄▆█"[:n] + " " * (4 - n)
@@ -63,6 +71,10 @@ class Panel:
         self.busy = {}          # key -> status text
         self.errors = {}        # ssid -> message
         self.ask = None         # ssid whose password entry is open
+        self.eth_mode = {}      # dev -> "ip" | "rate"
+        self.eth_labels = {}    # dev -> (label, up, state)
+        self.rates = {}         # dev -> (rx, tx) bytes/s
+        self.prev_bytes = {}
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         popup.pad(self.box)
         self.box.set_size_request(360, -1)
@@ -72,6 +84,8 @@ class Panel:
         self._sync = True
         self.refresh()
         run_async("nmcli device wifi rescan", lambda _ok: self.refresh())
+        self.sample_rates()
+        GLib.timeout_add(1000, self.sample_rates)
 
     # ---------- helpers ----------
     def row_button(self, left, right, connected, on_click, muted=False):
@@ -101,27 +115,66 @@ class Panel:
         self.refresh()
 
     # ---------- ethernet ----------
+    # Clicking a wired row only switches what it shows (never disconnects):
+    #   "ip"   -> IP address + link speed
+    #   "rate" -> live download/upload rate (updated every second)
+    def eth_text(self, dev, up, state):
+        if not up:
+            return "케이블 없음" if state == "unavailable" else "연결 안 됨"
+        if self.eth_mode.get(dev, "ip") == "rate":
+            rx, tx = self.rates.get(dev, (0.0, 0.0))
+            return f"\u2193 {human(rx)}  \u2191 {human(tx)}"
+        ip = nm("-g", "IP4.ADDRESS", "device", "show", dev).split("\n")[0].split("/")[0]
+        try:
+            speed = int(open(f"/sys/class/net/{dev}/speed").read())
+            link = f"{speed / 1000:g} Gb/s" if speed >= 1000 else f"{speed} Mb/s"
+        except (OSError, ValueError):
+            link = ""
+        return f"{ip}  {link}".strip()
+
+    def eth_toggle(self, dev):
+        self.eth_mode[dev] = "ip" if self.eth_mode.get(dev, "ip") == "rate" else "rate"
+        self.update_eth()
+
+    def update_eth(self):
+        for dev, (lab, up, state) in self.eth_labels.items():
+            lab.set_text(self.eth_text(dev, up, state))
+
+    def sample_rates(self):
+        for dev in list(self.eth_labels):
+            try:
+                rx = int(open(f"/sys/class/net/{dev}/statistics/rx_bytes").read())
+                tx = int(open(f"/sys/class/net/{dev}/statistics/tx_bytes").read())
+            except (OSError, ValueError):
+                continue
+            prx, ptx = self.prev_bytes.get(dev, (rx, tx))
+            self.rates[dev] = (rx - prx, tx - ptx)  # per second (timer is 1 s)
+            self.prev_bytes[dev] = (rx, tx)
+        if any(m == "rate" for m in self.eth_mode.values()):
+            self.update_eth()
+        return True
+
     def ethernet(self, devs):
+        self.eth_labels = {}
         eths = [d for d in devs if d[1] == "ethernet"]
         if not eths:
             return
         self.body.pack_start(label("유선", "heading"), False, False, 4)
         for dev, _t, state, conn in eths:
             up = state == "connected"
-            info = ""
+            b = Gtk.Button()
+            b.get_style_context().add_class("net")
             if up:
-                ip = nm("-g", "IP4.ADDRESS", "device", "show", dev).split("\n")[0].split("/")[0]
-                try:
-                    speed = int(open(f"/sys/class/net/{dev}/speed").read())
-                    info = f"{ip}  {speed / 1000:g} Gb/s" if speed >= 1000 else f"{ip}  {speed} Mb/s"
-                except (OSError, ValueError):
-                    info = ip
-            status = self.busy.get(dev) or (info if up else ("케이블 없음" if state == "unavailable" else "끊김"))
-            cmd = f"nmcli device {'disconnect' if up else 'connect'} {dev}"
-            self.body.pack_start(self.row_button(
-                conn or dev, status, up,
-                lambda d=dev, c=cmd, u=up: self.act(d, "끊는 중…" if u else "연결 중…", c),
-                muted=not up), False, False, 0)
+                b.get_style_context().add_class("connected")
+            r = Gtk.Box(spacing=12)
+            r.pack_start(label(conn or dev, "" if up else "muted"), True, True, 0)
+            info = label(self.eth_text(dev, up, state), "mono", xalign=1.0)
+            r.pack_end(info, False, False, 0)
+            b.add(r)
+            b.set_tooltip_text("누르면 IP·링크 속도 ↔ 실시간 전송 속도")
+            b.connect("clicked", lambda *_, d=dev: self.eth_toggle(d))
+            self.eth_labels[dev] = (info, up, state)
+            self.body.pack_start(b, False, False, 0)
 
     # ---------- wifi ----------
     def on_radio(self, b):
