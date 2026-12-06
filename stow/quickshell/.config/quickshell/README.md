@@ -51,7 +51,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 
 | 파일 | 하는 일 |
 |---|---|
-| `lock/Lock.qml` | ext-session-lock(모든 모니터를 덮음) + PAM(`/etc/pam.d/login`, 글자 로그인과 같은 비밀번호 확인). 로그인 화면과 같은 모양: 처음엔 배경화면 + 시계, 클릭/키 = 어두워지며 비밀번호 칸(첫 글자도 들어감), Esc·30초 = 처음으로 |
+| `lock/Lock.qml` | ext-session-lock(모든 모니터를 덮음) + PAM(`/etc/pam.d/login`, 글자 로그인과 같은 비밀번호 확인). 로그인 화면과 같은 모양: 처음엔 배경화면 + 시계(모든 모니터), 클릭/키 = 어두워지며 비밀번호 칸(첫 글자도 들어감), Esc·30초 = 처음으로. 비밀번호 칸은 마우스 포인터가 있는 모니터에만(잠글 때는 `mmsg get cursorpos`의 모니터), 옮겨도 입력한 글자는 그대로(`typed` 하나를 같이 씀). 키보드 포커스가 다른 모니터에 있어도 입력·Backspace·Enter·Esc 됨 |
 | `scripts/lock` | `qs ipc call lock lock` 후 화면이 다 덮일 때까지(`isLocked`, 최대 3초) 기다림. Quickshell이 없으면 gtklock |
 
 - 부르는 곳: Super+Esc, swayidle(10분, 절전 직전), `power lock`
