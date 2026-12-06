@@ -24,13 +24,14 @@
 .notification-row .notification-background .notification,
 .control-center .control-center-list .notification-row .notification-background .notification {
   background: @bl_elevated;
-  border: 1px solid @bl_elevated_border;
+  border: 1px solid @bl_accent;   /* accent edge: a new notification must catch the eye */
   border-radius: 0;
   box-shadow: none;
 }
 .notification-row .notification-background .notification.critical,
 .control-center .control-center-list .notification-row .notification-background .notification.critical {
-  box-shadow: inset 2px 0 @bl_urgent;
+  border-color: @bl_urgent;
+  box-shadow: inset 5px 0 @bl_urgent;
 }
 
 /* Groups (stacked notifications in the panel): no frame around the stack */

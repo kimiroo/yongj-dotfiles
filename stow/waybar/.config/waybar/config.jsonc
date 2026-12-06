@@ -2,7 +2,7 @@
 // Waybar for Mango — minimal: tags + layout | focused window | volume, tray, clock.
 // Styling uses the system default (/etc/xdg/waybar/style.css); no custom CSS yet.
 {
-    "height": 30,
+    "height": 36,
     "spacing": 4,
 
     "modules-left": ["mango/workspaces", "mango/layout"],
@@ -40,6 +40,7 @@
     },
 
     "tray": {
+        "icon-size": 18,
         "spacing": 10
     },
 
