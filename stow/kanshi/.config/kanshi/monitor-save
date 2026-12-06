@@ -31,7 +31,7 @@ def criteria(o):
 def directive(o):
     crit = criteria(o)
     if not o.get("enabled"):
-        return f'    output "{crit}" disable'
+        return f'    # {o["name"]}\n    output "{crit}" disable'
     mode = next((m for m in o.get("modes", []) if m.get("current")), None)
     d = [f'    output "{crit}" enable']
     if mode:
@@ -40,7 +40,8 @@ def directive(o):
     d.append(f'position {pos.get("x", 0)},{pos.get("y", 0)}')
     d.append(f'scale {o.get("scale", 1):g}')
     d.append(f'transform {o.get("transform", "normal")}')
-    return " ".join(d) + f"  # {o['name']}"
+    # kanshi allows comments only on their own line
+    return f"    # {o['name']}\n" + " ".join(d)
 
 
 def parse_profiles(text):
