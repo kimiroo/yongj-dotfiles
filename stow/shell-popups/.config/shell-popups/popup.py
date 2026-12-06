@@ -22,6 +22,7 @@ PIDFILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "shell-popup.p
 BASE_CSS = """
 @import url("file://COLORS");
 * { font-family: "Pretendard JP Variable", sans-serif; font-size: 14px; border-radius: 0; box-shadow: none; }
+* { outline: none; }  /* no dotted keyboard-focus ring */
 window.shell-popup { background: transparent; }
 .panel { background: @bl_bg; border: 1px solid @bl_border; color: @bl_fg; }
 .mono { font-family: "CodexMono EA Nerd", monospace; }

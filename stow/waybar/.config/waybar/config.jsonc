@@ -53,17 +53,19 @@
         "on-click": "mmsg dispatch switch_layout"
     },
 
-    // Now playing (any MPRIS player: browser, Spotify, mpv ...). Click = play/pause,
-    // right-click = next, middle-click = previous. Hidden when nothing is playing/paused.
+    // Now playing (any MPRIS player: browser, Spotify, mpv ...). Click = media panel
+    // (art, controls, seek bar), right-click = play/pause, middle-click = next.
+    // Note: on-click* values here are shell commands (they replace the built-in actions).
     "mpris": {
-        "format": "<span font_family='Font Awesome 7 Free'>{status_icon}</span> {dynamic}",
+        // letter_spacing on the icon = a small gap (in 1/1024 pt) instead of a space character
+        "format": "<span font_family='Font Awesome 7 Free' letter_spacing='6144'>{status_icon}</span>{dynamic}",
         "dynamic-order": ["title", "artist"],
         "dynamic-len": 50,
         "status-icons": { "playing": "\uf04b", "paused": "\uf04c", "stopped": "\uf04d" },
         "tooltip-format": "{player}: {title} — {artist}",
-        "on-click": "play-pause",
-        "on-click-right": "next",
-        "on-click-middle": "previous"
+        "on-click": "$HOME/.config/shell-popups/media",
+        "on-click-right": "playerctl play-pause",
+        "on-click-middle": "playerctl next"
     },
 
     // Title of the focused window.
