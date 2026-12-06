@@ -41,12 +41,14 @@ tooltip label { color: @bl_fg; }
 
 #window { color: @bl_muted; }
 
-#pulseaudio, #tray, #clock, #custom-gtk-mode, #custom-notification { padding: 0 10px; }
+#pulseaudio, #tray, #clock, #custom-gtk-mode, #custom-notification { padding: 0 7px; }
 #clock { font-family: "CodexMono EA Nerd"; color: @bl_fg; }
 #pulseaudio.muted, #pulseaudio.sink-muted { color: @bl_urgent; }
 /* Icons in full text color (muted gray was hard to see) and slightly larger than text */
 #custom-gtk-mode, #custom-notification, #pulseaudio { color: @bl_fg; }
-#custom-gtk-mode, #custom-notification { font-size: 16px; }
+/* Glyph sizes tuned so every icon is ~13-14px tall on screen (FA sun is drawn larger than the bell) */
+#custom-gtk-mode { font-size: 13px; }
+#custom-notification { font-size: 14px; }
 #custom-gtk-mode:hover, #custom-notification:hover, #pulseaudio:hover, #clock:hover { background: @bl_surface2; color: @bl_fg; }
 #custom-notification.notification, #custom-notification.dnd-notification { color: @bl_accent; }
 

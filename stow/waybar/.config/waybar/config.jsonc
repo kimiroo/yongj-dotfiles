@@ -3,7 +3,7 @@
 // Styling uses the system default (/etc/xdg/waybar/style.css); no custom CSS yet.
 {
     "height": 30,
-    "spacing": 4,
+    "spacing": 0,
 
     "modules-left": ["mango/workspaces", "mango/layout"],
     "modules-center": ["mango/window"],
@@ -41,7 +41,8 @@
     },
 
     "tray": {
-        "spacing": 10
+        "icon-size": 20,
+        "spacing": 8
     },
 
     "clock": {
