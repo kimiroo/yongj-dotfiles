@@ -43,6 +43,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 - Pipewire: 앱 재생 스트림은 `isStream && isSink`(싱크로 들어가는 쪽). `media.class`는 추적 전엔 `properties`에 없음
 - 호버 순서: 다음 줄 "들어감"이 이전 줄 "나감"보다 먼저 올 수 있음 → 나갈 때는 자기 줄 것만 취소
 - Item 기본 속성과 같은 이름 금지: `right`, `enabled`, `data` 등(덮어쓰면 오류나 내용이 통째로 사라짐)
+- 앱 아이콘: 셸 시작 때 모든 앱 아이콘을 백그라운드로 한 번 불러 두고 계속 참조(`shell.qml`, 숨은 Repeater) → Qt 이미지 캐시에 늘 있음. 처음 여는 분류가 아이콘 읽느라 가끔 굼뜨던 것. MenuRow 아이콘도 비동기. 캐시는 URL+크기로 맞추므로 MenuRow와 같은 `iconPath(이름, true)`·18px
 - 앱 목록(`DesktopEntries`)은 처음 쓸 때부터 비동기로 채워짐 → 셸 시작 때 미리 읽음. `categories`는 문자열이 아니라 목록
 - 한글 입력: Qt가 Wayland text-input으로 fcitx5에 붙음(`QT_IM_MODULE` 안 씀). 12-07 앱 메뉴 검색칸에서 확인됨
 - 아이콘: Qt 아이콘 테마에 없는 이름(전원 항목의 `system-*`는 Adwaita에 `-symbolic`만)은 깨진 격자로 그려짐 → `iconPath(이름, true)`로 확인하고 없으면 빈칸

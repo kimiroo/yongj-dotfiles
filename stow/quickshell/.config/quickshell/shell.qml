@@ -11,6 +11,7 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Widgets
 import QtQuick
 import qs
 import qs.components
@@ -72,6 +73,21 @@ ShellRoot {
 
     // the app list fills in asynchronously on first use: start it at shell startup
     readonly property int appCount: DesktopEntries.applications.values.length
+    // app icons: load every app's icon once at startup (in the background) and keep them referenced, so Qt's
+    // image cache always has them - a category opened for the first time used to stall while its icons loaded.
+    // Same URL + size as components/MenuRow.qml (iconPath, 18 px), or the cache would not match.
+    Item {
+        visible: false
+        Repeater {
+            model: DesktopEntries.applications
+            IconImage {
+                required property var modelData
+                source: Quickshell.iconPath(modelData.icon, true)
+                implicitSize: 18
+                asynchronous: true
+            }
+        }
+    }
     // CPU/GPU/memory popups open with the last numbers: get a first set now
     Component.onCompleted: SysCache.warm()
 

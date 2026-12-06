@@ -52,6 +52,7 @@ Item {
             visible: row.iconSlot
             source: row.iconSource
             implicitSize: 18
+            asynchronous: true      // never stall the menu on a slow icon (most are already cached: shell.qml)
         }
         Text {
             text: row.text
