@@ -118,18 +118,13 @@ def build(on_launch):
     return outer
 
 
-def main():
-    if not popup.claim("app-menu"):
-        return
-    p = None
-
+def create(_arg=None):
     def launch(app):
         app.launch([], None)
-        GLib.timeout_add(100, p.quit)
+        GLib.timeout_add(100, popup.close_current)
 
-    p = popup.Popup("app-menu", build(launch), corner="left", css=CSS)
-    p.run()
+    return build(launch), "left", CSS
 
 
 if __name__ == "__main__":
-    main()
+    popup.standalone("app-menu", create)

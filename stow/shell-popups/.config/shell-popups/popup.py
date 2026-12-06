@@ -1,4 +1,8 @@
-"""Shared bits for the shell popups (app-menu, sysinfo, volume): GTK3 + gtk-layer-shell.
+"""Shared bits for the shell popups (app-menu, sysinfo, volume, ...): GTK3 + gtk-layer-shell.
+
+Two ways to run a popup module (each module exposes create(arg) -> (panel, corner, css)):
+- resident: popupd keeps GTK loaded and opens popups on request (fast; see ./open)
+- standalone: `./<module> [arg]` (fallback when popupd is not running)
 
 A popup is a full-screen transparent overlay (below the bar) holding one panel in a corner:
 - click on the transparent area, Esc, or running the same popup again -> close
@@ -67,7 +71,15 @@ def release():
         pass
 
 
+_loaded_css = set()
+STANDALONE = True   # popupd sets False: closing a popup must not end the process
+CURRENT = None      # the open Popup (one at a time)
+
+
 def load_css(extra=""):
+    if extra in _loaded_css:
+        return
+    _loaded_css.add(extra)
     colors = os.path.expanduser("~/.config/theme/colors.css")
     prov = Gtk.CssProvider()
     prov.load_from_data((BASE_CSS.replace("COLORS", colors) + extra).encode())
@@ -104,7 +116,10 @@ class Popup:
     horizontally centered under the mouse (i.e. under the bar item that was clicked)."""
 
     def __init__(self, name, panel, corner="right", css=""):
+        global CURRENT
         self.name = name
+        self.closed = False
+        CURRENT = self
         load_css(css)
         win = self.win = Gtk.Window()
         win.get_style_context().add_class("shell-popup")
@@ -122,7 +137,7 @@ class Popup:
 
         backdrop = Gtk.EventBox()
         backdrop.set_visible_window(False)
-        backdrop.connect("button-press-event", lambda *_: self.quit())
+        backdrop.connect("button-press-event", lambda *_: self.close())
         holder = Gtk.EventBox()  # swallows clicks inside the panel so they don't close it
         holder.connect("button-press-event", lambda *_: True)
         frame = Gtk.Box()  # the bordered box; the panel's own margins become inner padding
@@ -157,18 +172,50 @@ class Popup:
         backdrop.add(holder)
         win.add(backdrop)
 
-        win.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and self.quit())
-        win.connect("destroy", lambda *_: self.quit())
-        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, self.quit)
+        win.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and self.close())
+        win.connect("destroy", lambda *_: self.close())
 
-    def quit(self, *_):
-        release()
-        Gtk.main_quit()
+    def close(self, *_):
+        global CURRENT
+        if self.closed:
+            return False
+        self.closed = True
+        if CURRENT is self:
+            CURRENT = None
+        self.win.destroy()
+        if STANDALONE:
+            release()
+            Gtk.main_quit()
         return False
 
-    def run(self):
+    quit = close
+
+    def show(self):
         self.win.show_all()
-        Gtk.main()
+
+
+def close_current(*_):
+    if CURRENT is not None:
+        CURRENT.close()
+    return False
+
+
+def every(ms, fn, owner):
+    """Like GLib.timeout_add(ms, fn) but stops once `owner` (a widget of the popup) is destroyed."""
+    alive = [True]
+    owner.connect("destroy", lambda *_: alive.__setitem__(0, False))
+    GLib.timeout_add(ms, lambda: alive[0] and bool(fn()))
+
+
+def standalone(name, create, arg=None):
+    """Run one popup as its own process (toggle via pidfile)."""
+    if not claim(name):
+        return
+    panel, corner, css = create(arg)
+    p = Popup(name, panel, corner=corner, css=css)
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, p.close)
+    p.show()
+    Gtk.main()
 
 
 def pad(widget, top=12, side=14):

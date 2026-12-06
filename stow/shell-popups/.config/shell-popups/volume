@@ -117,7 +117,7 @@ def build():
     return box
 
 
-holder = Gtk.Box()
+holder = None
 
 
 def rebuild():
@@ -127,13 +127,12 @@ def rebuild():
     holder.show_all()
 
 
-def main():
-    if not popup.claim("volume"):
-        return
-    p = popup.Popup("volume", holder, corner="cursor", css=CSS)
+def create(_arg=None):
+    global holder
+    holder = Gtk.Box()
     rebuild()
-    p.run()
+    return holder, "cursor", CSS
 
 
 if __name__ == "__main__":
-    main()
+    popup.standalone("volume", create)

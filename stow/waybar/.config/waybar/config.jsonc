@@ -22,7 +22,7 @@
         "exec": "printf '/%s' \"$USER\"",
         "interval": "once",
         "tooltip": false,
-        "on-click": "$HOME/.config/shell-popups/app-menu"
+        "on-click": "$HOME/.config/shell-popups/open app-menu"
     },
 
     // Tags: only occupied tags and the one you are viewing are shown.
@@ -60,10 +60,10 @@
         // letter_spacing on the icon = a small gap (in 1/1024 pt) instead of a space character
         "format": "<span font_family='Font Awesome 7 Free' letter_spacing='11264'>{status_icon}</span>{dynamic}",
         "dynamic-order": ["title", "artist"],
-        "dynamic-len": 50,
+        "dynamic-len": 30,
         "status-icons": { "playing": "\uf04b", "paused": "\uf04c", "stopped": "\uf04d" },
         "tooltip-format": "{player}: {title} — {artist}",
-        "on-click": "$HOME/.config/shell-popups/media",
+        "on-click": "$HOME/.config/shell-popups/open media",
         "on-click-right": "playerctl play-pause",
         "on-click-middle": "playerctl next"
     },
@@ -83,7 +83,7 @@
         "interval": 3,
         "format": "<span font_family='Font Awesome 7 Free'></span>{usage:>3}%",
         "tooltip": false,
-        "on-click": "$HOME/.config/shell-popups/sysinfo cpu"
+        "on-click": "$HOME/.config/shell-popups/open sysinfo cpu"
     },
 
     // NVIDIA usage % (scripts/gpu, nvidia-smi). Click = detail panel. CPU/memory likewise.
@@ -93,14 +93,14 @@
         "interval": 3,
         "format": "<span font_family='Font Awesome 7 Free'></span>{:>3}%",
         "tooltip": false,
-        "on-click": "$HOME/.config/shell-popups/sysinfo gpu"
+        "on-click": "$HOME/.config/shell-popups/open sysinfo gpu"
     },
 
     "memory": {
         "interval": 5,
         "format": "<span font_family='Font Awesome 7 Free'></span>{percentage:>3}%",
         "tooltip": false,
-        "on-click": "$HOME/.config/shell-popups/sysinfo mem"
+        "on-click": "$HOME/.config/shell-popups/open sysinfo mem"
     },
 
     // GTK light/dark toggle (~/.config/gtk-mode). Super+Shift+D does the same.
@@ -123,7 +123,7 @@
         "tooltip-format-ethernet": "{ifname}  {ipaddr}",
         "tooltip-format-wifi": "{essid} ({signalStrength}%)  {ipaddr}",
         "tooltip-format-disconnected": "연결 안 됨",
-        "on-click": "$HOME/.config/shell-popups/network"
+        "on-click": "$HOME/.config/shell-popups/open network"
     },
 
     // Separators around and inside the number group
@@ -144,7 +144,7 @@
         "tooltip-format": "{controller_alias}: {status}",
         "tooltip-format-connected": "{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias}",
-        "on-click": "$HOME/.config/shell-popups/bluetooth",
+        "on-click": "$HOME/.config/shell-popups/open bluetooth",
         "on-click-right": "sh -c 'bluetoothctl show | grep -q \"Powered: yes\" && bluetoothctl power off || bluetoothctl power on'"
     },
 
@@ -157,7 +157,7 @@
             "default": ["", "", ""]
         },
         "tooltip": false,
-        "on-click": "$HOME/.config/shell-popups/volume",
+        "on-click": "$HOME/.config/shell-popups/open volume",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     },
 

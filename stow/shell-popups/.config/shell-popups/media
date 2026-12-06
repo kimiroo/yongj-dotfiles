@@ -127,7 +127,7 @@ class Panel:
         self.box.pack_start(col, True, True, 0)
 
         self.refresh()
-        GLib.timeout_add(1000, self.refresh)
+        popup.every(1000, self.refresh, self.box)
 
     def on_seek_release(self, *_):
         pc("position", f"{self.seek.get_value():.1f}")
@@ -179,13 +179,9 @@ class Panel:
         return True
 
 
-def main():
-    if not popup.claim("media"):
-        return
-    panel = Panel()
-    p = popup.Popup("media", panel.box, corner="cursor", css=CSS)
-    p.run()
+def create(_arg=None):
+    return Panel().box, "cursor", CSS
 
 
 if __name__ == "__main__":
-    main()
+    popup.standalone("media", create)

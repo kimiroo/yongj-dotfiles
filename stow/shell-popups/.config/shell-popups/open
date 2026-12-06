@@ -1,0 +1,13 @@
+#!/bin/sh
+# open <popup> [arg]: open/toggle a bar popup. Fast path: ask the resident popupd.
+# If popupd is not running: start it for next time, and run this popup directly now.
+dir=$(dirname "$(readlink -f "$0")")
+run="${XDG_RUNTIME_DIR:-/tmp}"
+fifo="$run/shell-popups.fifo"
+pid=$(cat "$run/shell-popupd.pid" 2>/dev/null)
+if [ -p "$fifo" ] && [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+    printf '%s\n' "$*" > "$fifo"
+    exit 0
+fi
+setsid -f "$dir/popupd" >/dev/null 2>&1
+exec "$dir/$1" ${2:+"$2"}

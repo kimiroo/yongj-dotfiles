@@ -200,24 +200,25 @@ KINDS = {"cpu": (cpu_model, cpu_sections), "gpu": (lambda: "GPU", gpu_sections),
          "mem": (lambda: "메모리", mem_sections)}
 
 
-def main():
-    kind = sys.argv[1] if len(sys.argv) > 1 else "cpu"
-    if kind not in KINDS or not popup.claim(f"sysinfo-{kind}"):
-        return
+def create(kind=None):
+    kind = kind if kind in KINDS else "cpu"
     title, sections = KINDS[kind]
     if kind == "cpu":
         cpu_usage()  # prime the delta
     panel = Panel(title())
-    p = popup.Popup(f"sysinfo-{kind}", panel.box, corner="cursor")
 
     def tick():
         panel.set(sections())
         return True
 
-    GLib.timeout_add(300 if kind == "cpu" else 0, lambda: tick() and False)
-    GLib.timeout_add(REFRESH_MS, tick)
-    p.run()
+    if kind == "cpu":
+        GLib.timeout_add(250, lambda: panel.box.get_mapped() and tick() and False)
+    else:
+        tick()
+    popup.every(REFRESH_MS, tick, panel.box)
+    return panel.box, "cursor", ""
 
 
 if __name__ == "__main__":
-    main()
+    k = sys.argv[1] if len(sys.argv) > 1 else "cpu"
+    popup.standalone(f"sysinfo {k}", create, k)

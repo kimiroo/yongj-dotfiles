@@ -86,7 +86,7 @@ class Panel:
         self.refresh()
         run_async("nmcli device wifi rescan", lambda _ok: self.refresh())
         self.sample_rates()
-        GLib.timeout_add(1000, self.sample_rates)
+        popup.every(1000, self.sample_rates, self.box)
 
     # ---------- helpers ----------
     def row_button(self, left, right, connected, on_click, muted=False, lock=False):
@@ -290,13 +290,9 @@ class Panel:
         return False
 
 
-def main():
-    if not popup.claim("network"):
-        return
-    panel = Panel()
-    p = popup.Popup("network", panel.box, corner="cursor", css=CSS)
-    p.run()
+def create(_arg=None):
+    return Panel().box, "cursor", CSS
 
 
 if __name__ == "__main__":
-    main()
+    popup.standalone("network", create)

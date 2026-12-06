@@ -95,7 +95,7 @@ class Panel:
     def scan(self, _b):
         self.scanning = True
         run_async(f"bluetoothctl --timeout {SCAN_SECONDS} scan on", self.scan_done)
-        GLib.timeout_add(1500, self.scan_tick)
+        popup.every(1500, self.scan_tick, self.box)
         self.refresh()
 
     def scan_tick(self):
@@ -167,13 +167,9 @@ class Panel:
         return False
 
 
-def main():
-    if not popup.claim("bluetooth"):
-        return
-    panel = Panel()
-    p = popup.Popup("bluetooth", panel.box, corner="cursor", css=CSS)
-    p.run()
+def create(_arg=None):
+    return Panel().box, "cursor", CSS
 
 
 if __name__ == "__main__":
-    main()
+    popup.standalone("bluetooth", create)
