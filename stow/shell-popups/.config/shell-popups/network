@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""network: Ethernet status/connect and Wi-Fi on/off, scan, connect (top-right). Uses nmcli.
+
+Wi-Fi password: saved into NetworkManager through nmcli's stdin (`nmcli connection edit`),
+never put on a command line. 802.1X (enterprise) networks are not handled here: use nmcli.
+"""
+import os
+import re
+import subprocess
+import sys
+import warnings
+
+sys.dont_write_bytecode = True  # keep the repo free of __pycache__
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+warnings.filterwarnings("ignore", category=DeprecationWarning)
+import popup  # noqa: E402
+from popup import GLib, Gtk, label  # noqa: E402
+
+CSS = """
+.net { background: transparent; border: none; padding: 6px 8px; }
+.net:hover { background: @bl_surface2; }
+.net.connected { box-shadow: inset 2px 0 @bl_accent; }
+entry { background: @bl_surface; color: @bl_fg; border: 1px solid @bl_border; padding: 4px 8px; }
+entry:focus { border-color: @bl_accent; }
+.error { color: @bl_urgent; }
+"""
+MAX_NETWORKS = 12
+
+
+def nm(*args, timeout=10):
+    try:
+        return subprocess.run(["nmcli", *args], capture_output=True, text=True, timeout=timeout).stdout
+    except subprocess.TimeoutExpired:
+        return ""
+
+
+def fields(line):
+    """Split nmcli -t output (':' separated, '\\:' escaped)."""
+    return [f.replace("\\:", ":") for f in re.split(r"(?<!\\):", line)]
+
+
+def run_async(cmd, done, env=None, stdin_text=None):
+    proc = subprocess.Popen(["sh", "-c", cmd], stdin=subprocess.PIPE if stdin_text else None,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            env={**os.environ, **(env or {})})
+    if stdin_text:
+        proc.stdin.write(stdin_text.encode())
+        proc.stdin.close()
+    GLib.child_watch_add(GLib.PRIORITY_DEFAULT, proc.pid, lambda _pid, status: done(status == 0))
+
+
+def sh_quote(s):
+    return "'" + s.replace("'", "'\\''") + "'"
+
+
+def bars(signal):
+    n = 4 if signal >= 75 else 3 if signal >= 50 else 2 if signal >= 25 else 1
+    return "▂▄▆█"[:n] + " " * (4 - n)
+
+
+class Panel:
+    def __init__(self):
+        self.busy = {}          # key -> status text
+        self.errors = {}        # ssid -> message
+        self.ask = None         # ssid whose password entry is open
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        popup.pad(self.box)
+        self.box.set_size_request(360, -1)
+        self.box.pack_start(label("네트워크", "big"), False, False, 0)
+        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.box.pack_start(self.body, False, False, 0)
+        self._sync = True
+        self.refresh()
+        run_async("nmcli device wifi rescan", lambda _ok: self.refresh())
+
+    # ---------- helpers ----------
+    def row_button(self, left, right, connected, on_click, muted=False):
+        b = Gtk.Button()
+        b.get_style_context().add_class("net")
+        if connected:
+            b.get_style_context().add_class("connected")
+        r = Gtk.Box(spacing=12)
+        lab = label(left, "muted" if muted else "")
+        lab.set_ellipsize(3)
+        lab.set_max_width_chars(28)
+        r.pack_start(lab, True, True, 0)
+        r.pack_end(label(right, "mono", xalign=1.0), False, False, 0)
+        b.add(r)
+        b.connect("clicked", lambda *_: on_click())
+        return b
+
+    def act(self, key, text, cmd, **kw):
+        self.busy[key] = text
+
+        def done(ok):
+            self.busy.pop(key, None)
+            if kw.get("on_done"):
+                kw["on_done"](ok)
+            self.refresh()
+        run_async(cmd, done, env=kw.get("env"), stdin_text=kw.get("stdin_text"))
+        self.refresh()
+
+    # ---------- ethernet ----------
+    def ethernet(self, devs):
+        eths = [d for d in devs if d[1] == "ethernet"]
+        if not eths:
+            return
+        self.body.pack_start(label("유선", "heading"), False, False, 4)
+        for dev, _t, state, conn in eths:
+            up = state == "connected"
+            info = ""
+            if up:
+                ip = nm("-g", "IP4.ADDRESS", "device", "show", dev).split("\n")[0].split("/")[0]
+                try:
+                    speed = int(open(f"/sys/class/net/{dev}/speed").read())
+                    info = f"{ip}  {speed / 1000:g} Gb/s" if speed >= 1000 else f"{ip}  {speed} Mb/s"
+                except (OSError, ValueError):
+                    info = ip
+            status = self.busy.get(dev) or (info if up else ("케이블 없음" if state == "unavailable" else "끊김"))
+            cmd = f"nmcli device {'disconnect' if up else 'connect'} {dev}"
+            self.body.pack_start(self.row_button(
+                conn or dev, status, up,
+                lambda d=dev, c=cmd, u=up: self.act(d, "끊는 중…" if u else "연결 중…", c),
+                muted=not up), False, False, 0)
+
+    # ---------- wifi ----------
+    def on_radio(self, b):
+        if not self._sync:
+            run_async(f"nmcli radio wifi {'on' if b.get_active() else 'off'}", lambda _ok: self.refresh())
+
+    def wifi_click(self, ssid, sec, in_use, saved, dev):
+        self.errors.pop(ssid, None)
+        if in_use:
+            self.act(ssid, "끊는 중…", f"nmcli device disconnect {dev}")
+        elif ssid in saved:
+            self.act(ssid, "연결 중…", f"nmcli connection up id {sh_quote(ssid)}",
+                     on_done=lambda ok: ok or self.errors.__setitem__(ssid, "연결 실패"))
+        elif "802.1X" in sec:
+            self.errors[ssid] = "802.1X는 여기서 지원 안 함 (nmcli 사용)"
+            self.refresh()
+        elif sec in ("", "--"):
+            self.act(ssid, "연결 중…", f"nmcli device wifi connect {sh_quote(ssid)} ifname {dev}",
+                     on_done=lambda ok: ok or self.errors.__setitem__(ssid, "연결 실패"))
+        else:
+            self.ask = None if self.ask == ssid else ssid
+            self.refresh()
+
+    def connect_with_password(self, ssid, sec, dev, pw):
+        self.ask = None
+        mgmt = "sae" if ("WPA3" in sec and "WPA2" not in sec and "WPA1" not in sec) else "wpa-psk"
+        q = sh_quote(ssid)
+        # Create profile, set the key via stdin (not argv), bring it up; remove profile on failure.
+        cmd = (f"nmcli connection add type wifi ifname {dev} con-name {q} ssid {q} "
+               f"wifi-sec.key-mgmt {mgmt} >/dev/null && "
+               f"nmcli connection edit id {q} >/dev/null && "
+               f"nmcli connection up id {q} || {{ nmcli connection delete id {q} >/dev/null 2>&1; exit 1; }}")
+        stdin_text = f"set wifi-sec.psk {pw}\nsave yes\nquit\n"
+        self.act(ssid, "연결 중…", cmd, stdin_text=stdin_text,
+                 on_done=lambda ok: ok or self.errors.__setitem__(ssid, "연결 실패 (암호 확인)"))
+
+    def password_row(self, ssid, sec, dev):
+        r = Gtk.Box(spacing=8)
+        e = Gtk.Entry()
+        e.set_visibility(False)
+        e.set_placeholder_text("암호")
+        e.set_input_purpose(Gtk.InputPurpose.PASSWORD)
+        go = Gtk.Button(label="연결")
+        submit = lambda *_: e.get_text() and self.connect_with_password(ssid, sec, dev, e.get_text())  # noqa: E731
+        e.connect("activate", submit)
+        go.connect("clicked", submit)
+        r.pack_start(e, True, True, 0)
+        r.pack_start(go, False, False, 0)
+        GLib.idle_add(e.grab_focus)
+        return r
+
+    def wifi(self, devs):
+        wdevs = [d for d in devs if d[1] == "wifi"]
+        if not wdevs:
+            return
+        dev = wdevs[0][0]
+        on = nm("radio", "wifi").strip() == "enabled"
+        head = Gtk.Box(spacing=10)
+        head.pack_start(label("Wi-Fi", "heading"), True, True, 0)
+        rescan = Gtk.Button(label="다시 찾기")
+        rescan.set_sensitive(on)
+        rescan.connect("clicked", lambda *_: self.act("_scan", "", "nmcli device wifi rescan; sleep 2"))
+        radio = Gtk.ToggleButton(label="켜짐" if on else "꺼짐")
+        self._sync = True
+        radio.set_active(on)
+        self._sync = False
+        radio.connect("toggled", self.on_radio)
+        head.pack_end(radio, False, False, 0)
+        head.pack_end(rescan, False, False, 0)
+        self.body.pack_start(head, False, False, 6)
+        if not on:
+            return
+        saved = {fields(l)[0] for l in nm("-t", "-f", "NAME,TYPE", "connection", "show").splitlines()
+                 if l.endswith(":802-11-wireless")}
+        seen, nets = set(), []
+        for line in nm("-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "no").splitlines():
+            in_use, ssid, sig, sec = (fields(line) + ["", "", "0", ""])[:4]
+            if not ssid or ssid in seen:
+                continue
+            seen.add(ssid)
+            nets.append((in_use == "*", ssid, int(sig or 0), sec))
+        nets.sort(key=lambda n: (not n[0], -n[2]))
+        if not nets:
+            self.body.pack_start(label("찾은 네트워크 없음", "muted"), False, False, 0)
+        for in_use, ssid, sig, sec in nets[:MAX_NETWORKS]:
+            right = self.busy.get(ssid) or f"{'연결됨  ' if in_use else ''}{bars(sig)}"
+            name = ("• " if ssid in saved and not in_use else "") + ssid + ("" if sec in ("", "--") else "  ")
+            b = self.row_button(name, right, in_use,
+                                lambda s=ssid, c=sec, u=in_use: self.wifi_click(s, c, u, saved, dev),
+                                muted=not in_use)
+            if sec not in ("", "--"):
+                b.set_tooltip_text(sec)
+            self.body.pack_start(b, False, False, 0)
+            if self.ask == ssid:
+                self.body.pack_start(self.password_row(ssid, sec, dev), False, False, 0)
+            if ssid in self.errors:
+                self.body.pack_start(label(self.errors[ssid], "error"), False, False, 0)
+        self.body.pack_start(label("• 저장된 네트워크", "muted"), False, False, 4)
+
+    def refresh(self):
+        for c in self.body.get_children():
+            self.body.remove(c)
+        devs = [fields(l)[:4] for l in nm("-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device").splitlines()]
+        devs = [d + [""] * (4 - len(d)) for d in devs]
+        self.ethernet(devs)
+        self.wifi(devs)
+        self.body.show_all()
+        return False
+
+
+def main():
+    if not popup.claim("network"):
+        return
+    panel = Panel()
+    p = popup.Popup("network", panel.box, corner="right", css=CSS)
+    p.run()
+
+
+if __name__ == "__main__":
+    main()

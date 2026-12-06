@@ -2,7 +2,7 @@
 // Waybar for Mango.
 //   left:   user-name launcher (dropdown app menu) | tags | layout
 //   center: focused window title
-//   right:  tray | gtk light/dark, bluetooth | numbers (cpu, gpu, memory, volume; monospace) | clock | notifications
+//   right:  tray | gtk light/dark, network, bluetooth | numbers (cpu, gpu, memory, volume; monospace) | clock | notifications
 // Style: style.css (palette: ~/.config/theme/colors.css).
 // Icons: wrapped in <span font_family='Font Awesome 7 Free'> because Pretendard has its own
 // glyphs on some of the same code points (e.g. U+F026-F028) and would otherwise draw those.
@@ -12,7 +12,7 @@
 
     "modules-left": ["custom/launcher", "mango/workspaces", "mango/layout"],
     "modules-center": ["mango/window"],
-    "modules-right": ["tray", "custom/gtk-mode", "bluetooth", "cpu", "custom/gpu", "memory", "pulseaudio", "clock", "custom/notification"],
+    "modules-right": ["tray", "custom/gtk-mode", "network", "bluetooth", "cpu", "custom/gpu", "memory", "pulseaudio", "clock", "custom/notification"],
 
     // "/<user>": click opens the dropdown app menu (~/.config/shell-popups/app-menu).
     "custom/launcher": {
@@ -92,6 +92,19 @@
         "interval": "once",
         "signal": 8,
         "on-click": "$HOME/.config/gtk-mode/gtk-mode toggle"
+    },
+
+    // Network: wired / Wi-Fi (+ SSID) / disconnected icon. Click = network panel (ethernet + Wi-Fi).
+    "network": {
+        "format-ethernet": "<span font_family='Font Awesome 7 Free'></span>",
+        "format-wifi": "<span font_family='Font Awesome 7 Free'></span>  {essid}",
+        "format-linked": "<span font_family='Font Awesome 7 Free'></span>",
+        "format-disconnected": "<span font_family='Font Awesome 7 Free'></span>",
+        "format-disabled": "<span font_family='Font Awesome 7 Free'></span>",
+        "tooltip-format-ethernet": "{ifname}  {ipaddr}",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)  {ipaddr}",
+        "tooltip-format-disconnected": "연결 안 됨",
+        "on-click": "$HOME/.config/shell-popups/network"
     },
 
     // Bluetooth: icon (+ device name when connected). Click = panel, right-click = power on/off.
