@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True  # keep the repo free of __pycache__
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 import popup  # noqa: E402
-from popup import Gio, GLib, Gtk  # noqa: E402
+from popup import Gdk, Gio, GLib, Gtk  # noqa: E402
 
 # freedesktop main category -> menu label; order = menu order
 CATEGORIES = [
@@ -27,7 +27,7 @@ CSS = """
 .pane + .pane { border-left: 1px solid @bl_border; }
 .row { color: @bl_fg; background: transparent; }
 .row .arrow { color: @bl_muted; font-size: 9px; }
-.row:hover, .row.active { background: @bl_surface2; }
+.row.hover, .row.active { background: @bl_surface2; }
 .row.active { box-shadow: inset 2px 0 @bl_accent; }
 .row.active .arrow { color: @bl_accent; }
 """
@@ -71,6 +71,10 @@ def row(text, arrow=False, icon=None):
         a.get_style_context().add_class("arrow")
         box.pack_end(a, False, False, 0)
     ev.add(box)
+    # GtkEventBox never gets the CSS :hover state: track the pointer ourselves
+    ctx = ev.get_style_context()
+    ev.connect("enter-notify-event", lambda *_: ctx.add_class("hover"))
+    ev.connect("leave-notify-event", lambda _w, e: e.detail != Gdk.NotifyType.INFERIOR and ctx.remove_class("hover"))
     return ev
 
 
