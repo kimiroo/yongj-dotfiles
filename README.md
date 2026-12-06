@@ -430,7 +430,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   - [x] 공통 팔레트 `stow/theme/.config/theme/colors.css` — CSS 앱은 @import, fuzzel/Mango는 값 복사(주석 표시)
   - [x] GTK 라이트/다크 토글 `stow/gtk-mode` (Waybar 해/달 버튼 + Super+Shift+D, 처음 한 번 `gtk-mode init`), GTK 강조색 `stow/gtk`
   - [x] Waybar, fuzzel, swaync, Mango 테두리(2px)·간격(8px)
-  - [x] gtklock (`stow/gtklock`, 테마는 항상 adw-gtk3-dark)
+  - [x] gtklock (`stow/gtklock`, 테마는 항상 Baseline-dark)
   - [x] ghostty (`stow/ghostty`): 테마 `plain`(색 덮어쓰기 없음, 기본) / `baseline`(팔레트)
   - [ ] 로그인 화면: greetd + gtkgreet (sudo 필요, 별도 단계)
 - [ ] VPN/WireGuard: 네트워크 팝업에 섹션은 만들어 둠(NetworkManager 연결 켜기/끄기, 가짜 목록으로 화면만 확인).
@@ -455,7 +455,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
         SDDM과 비교: 타일링 WM 쪽에서 가장 흔하고 완성 테마가 많음(설치해도 Qt6 기본은 이미 있어 패키지 ~10개).
         하지만 테마가 QML이라 CSS로 꾸미는 나머지(Waybar, swaync, gtklock)와 따로 놂 → 통일성 우선으로 gtkgreet.
         꾸며 보고 너무 단순하면 SDDM으로 바꿀 수 있음(둘 다 GDM 끄고 켜는 방식).
-  - [ ] GTK 테마: GTK3/GTK4 앱 모양과 다크 모드. `adw-gtk3-theme`은 이미 설치돼 있음(앱 목록의 애매한 항목과 연결)
+  - [x] GTK 테마: Baseline / Baseline-dark(adw-gtk3 + 팔레트), GTK4는 사용자 CSS, 전부 직각 (`stow/gtk/README.md`)
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
 - [x] Mango 백업 파일 정리 (최초 상태만 snapshots로)
 - [x] ghostty 출처를 COPR `scottames/ghostty`로 이전, Terra `includepkgs`를 `/etc/dnf/repos.override.d/`로 이동, DMS COPR 제거 (3장)

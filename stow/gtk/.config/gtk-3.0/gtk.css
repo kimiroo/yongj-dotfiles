@@ -1,4 +1,6 @@
-/* Accent = NixOS logo dark blue (desktop-baseline palette). Used in both light and dark GTK mode. */
-@define-color accent_bg_color #5277c3;
-@define-color accent_fg_color #ffffff;
-@define-color accent_color #5277c3;
+/* desktop-baseline, GTK3 (user priority = beats any theme or app CSS).
+   Colors live in the themes Baseline / Baseline-dark (~/.local/share/themes, switched by gtk-mode).
+   Here only what must win everywhere: square corners. Radio buttons stay round so they still
+   look different from check boxes. */
+* { border-radius: 0; -gtk-outline-radius: 0; }
+radio { border-radius: 100px; }

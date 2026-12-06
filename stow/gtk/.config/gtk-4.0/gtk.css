@@ -1,4 +1,66 @@
-/* Accent = NixOS logo dark blue (desktop-baseline palette). Used in both light and dark GTK mode. */
-@define-color accent_bg_color #5277c3;
-@define-color accent_fg_color #ffffff;
-@define-color accent_color #5277c3;
+/* desktop-baseline, GTK4 / libadwaita: palette + square corners.
+   Light = default values, dark = the @media block (gtk-mode flips color-scheme; apps follow live).
+   Palette: ~/.config/theme/colors.css (dark); the light set is its bright counterpart. */
+:root {
+    --accent-bg-color: #5277c3;
+    --accent-fg-color: #ffffff;
+    --accent-color: #3d63b0;
+    --window-bg-color: #f3f4f6;
+    --window-fg-color: #1c1f25;
+    --view-bg-color: #ffffff;
+    --view-fg-color: #1c1f25;
+    --headerbar-bg-color: #e8eaee;
+    --headerbar-fg-color: #1c1f25;
+    --headerbar-border-color: #d6dae1;
+    --headerbar-backdrop-color: #f3f4f6;
+    --sidebar-bg-color: #eceef1;
+    --sidebar-fg-color: #1c1f25;
+    --sidebar-backdrop-color: #f3f4f6;
+    --sidebar-border-color: #d6dae1;
+    --secondary-sidebar-bg-color: #f3f4f6;
+    --secondary-sidebar-fg-color: #1c1f25;
+    --secondary-sidebar-backdrop-color: #f3f4f6;
+    --secondary-sidebar-border-color: #d6dae1;
+    --card-bg-color: #ffffff;
+    --card-fg-color: #1c1f25;
+    --dialog-bg-color: #f3f4f6;
+    --dialog-fg-color: #1c1f25;
+    --popover-bg-color: #ffffff;
+    --popover-fg-color: #1c1f25;
+    --thumbnail-bg-color: #ffffff;
+    --thumbnail-fg-color: #1c1f25;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --accent-color: #7ebae4;
+        --window-bg-color: #1c1f25;
+        --window-fg-color: #dfe3ea;
+        --view-bg-color: #14161a;
+        --view-fg-color: #dfe3ea;
+        --headerbar-bg-color: #252a33;
+        --headerbar-fg-color: #dfe3ea;
+        --headerbar-border-color: #2e333d;
+        --headerbar-backdrop-color: #1c1f25;
+        --sidebar-bg-color: #181b20;
+        --sidebar-fg-color: #dfe3ea;
+        --sidebar-backdrop-color: #1c1f25;
+        --sidebar-border-color: #2e333d;
+        --secondary-sidebar-bg-color: #1c1f25;
+        --secondary-sidebar-fg-color: #dfe3ea;
+        --secondary-sidebar-backdrop-color: #1c1f25;
+        --secondary-sidebar-border-color: #2e333d;
+        --card-bg-color: #252a33;
+        --card-fg-color: #dfe3ea;
+        --dialog-bg-color: #1c1f25;
+        --dialog-fg-color: #dfe3ea;
+        --popover-bg-color: #252a33;
+        --popover-fg-color: #dfe3ea;
+        --thumbnail-bg-color: #252a33;
+        --thumbnail-fg-color: #dfe3ea;
+    }
+}
+
+/* square corners everywhere (user priority beats libadwaita); radios stay round */
+* { border-radius: 0; }
+radio { border-radius: 100px; }

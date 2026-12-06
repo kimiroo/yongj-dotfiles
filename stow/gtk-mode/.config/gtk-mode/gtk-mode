@@ -14,10 +14,10 @@ current() { [ "$(gsettings get $S color-scheme)" = "'prefer-dark'" ] && echo dar
 set_mode() {
     if [ "$1" = dark ]; then
         gsettings set $S color-scheme prefer-dark
-        gsettings set $S gtk-theme adw-gtk3-dark
+        gsettings set $S gtk-theme Baseline-dark
     else
         gsettings set $S color-scheme default
-        gsettings set $S gtk-theme adw-gtk3
+        gsettings set $S gtk-theme Baseline
     fi
     pkill -RTMIN+$SIGNAL -x waybar 2>/dev/null || true
 }

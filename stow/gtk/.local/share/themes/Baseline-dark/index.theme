@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Baseline-dark
+Comment=desktop-baseline (adw-gtk3 + palette)
+
+[X-GNOME-Metatheme]
+GtkTheme=Baseline-dark

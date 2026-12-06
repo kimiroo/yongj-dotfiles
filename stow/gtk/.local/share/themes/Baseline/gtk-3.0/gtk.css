@@ -1,0 +1,42 @@
+/* desktop-baseline GTK3 theme "Baseline" = adw-gtk3 + our palette (~/.config/theme/colors.css).
+   Only colors here; square corners are in ~/.config/gtk-3.0/gtk.css (needs user priority).
+   Switched by gtk-mode (light: Baseline, dark: Baseline-dark). Docs: stow/gtk/README.md */
+@import url("file:///usr/share/themes/adw-gtk3/gtk-3.0/gtk.css");
+
+@define-color accent_bg_color #5277c3;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #3d63b0;
+@define-color window_bg_color #f3f4f6;
+@define-color window_fg_color #1c1f25;
+@define-color view_bg_color #ffffff;
+@define-color view_fg_color #1c1f25;
+@define-color headerbar_bg_color #e8eaee;
+@define-color headerbar_fg_color #1c1f25;
+@define-color headerbar_border_color #d6dae1;
+@define-color headerbar_backdrop_color #f3f4f6;
+@define-color sidebar_bg_color #eceef1;
+@define-color sidebar_fg_color #1c1f25;
+@define-color sidebar_backdrop_color #f3f4f6;
+@define-color sidebar_border_color #d6dae1;
+@define-color card_bg_color #ffffff;
+@define-color card_fg_color #1c1f25;
+@define-color dialog_bg_color #f3f4f6;
+@define-color dialog_fg_color #1c1f25;
+@define-color popover_bg_color #ffffff;
+@define-color popover_fg_color #1c1f25;
+@define-color thumbnail_bg_color #ffffff;
+@define-color thumbnail_fg_color #1c1f25;
+@define-color borders #d6dae1;
+@define-color unfocused_borders #d6dae1;
+@define-color theme_bg_color #f3f4f6;
+@define-color theme_fg_color #1c1f25;
+@define-color theme_base_color #ffffff;
+@define-color theme_text_color #1c1f25;
+@define-color theme_selected_bg_color #5277c3;
+@define-color theme_selected_fg_color #ffffff;
+@define-color theme_unfocused_bg_color #f3f4f6;
+@define-color theme_unfocused_base_color #ffffff;
+@define-color theme_unfocused_selected_bg_color #5277c3;
+@define-color theme_unfocused_selected_fg_color #ffffff;
+@define-color text_view_bg #ffffff;
+@define-color content_view_bg #ffffff;
