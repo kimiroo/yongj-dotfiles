@@ -130,6 +130,11 @@ def describe(s):
 
 
 def notify_bar():
+    """Tell the bar to re-read the status: the Quickshell bar (IPC) and Waybar (signal), whichever runs."""
+    try:
+        subprocess.run(["qs", "ipc", "call", "bar", "refresh"], capture_output=True, timeout=2)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
     subprocess.run(["pkill", f"-RTMIN+{WAYBAR_SIGNAL}", "-x", "waybar"], capture_output=True)
 
 

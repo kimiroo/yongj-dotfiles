@@ -1,4 +1,5 @@
-// desktop-baseline shell (Quickshell). For now: the bar popups, opened over IPC:
+// desktop-baseline shell (Quickshell): the top bar (Bar.qml, one per monitor) and its popups.
+// Popups open from the bar or over IPC:
 //   qs ipc call popups toggle <name> <arg>     (~/.config/shell-popups/open routes here)
 //   qs ipc call popups close
 // One popup at a time; the same request again closes it; another request replaces it.
@@ -22,7 +23,7 @@ ShellRoot {
     // cursor (centered under the mouse) / top (top center of the screen)
     readonly property var popups: ({
         "app-menu": appMenu, "volume": volume, "bluetooth": bluetooth, "network": network, "media": media,
-        "sysinfo": sysinfo, "power": power, "caffeine": caffeine, "screenshot": screenshot
+        "sysinfo": sysinfo, "power": power, "caffeine": caffeine, "screenshot": screenshot, "tray-menu": trayMenu
     })
     Component { id: appMenu; AppMenu {} }
     Component { id: volume; Volume {} }
@@ -33,6 +34,22 @@ ShellRoot {
     Component { id: power; Power {} }
     Component { id: caffeine; Caffeine {} }
     Component { id: screenshot; Screenshot {} }
+    Component { id: trayMenu; TrayMenu {} }
+
+    // the bar on every monitor
+    Variants {
+        model: Quickshell.screens
+        Bar {
+            required property var modelData
+            screen: modelData
+            onOpenPopup: (name, arg) => root.toggle(name, arg)
+        }
+    }
+    // `qs ipc call bar refresh`: re-read caffeine now (called by the caffeine script after a change)
+    IpcHandler {
+        target: "bar"
+        function refresh(): void { BarData.refresh(); }
+    }
     property string current: ""     // "name arg" of the open popup
     property string name: ""
     property string arg: ""

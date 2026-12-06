@@ -80,7 +80,7 @@ desktop-baseline/
 | 컴포지터 | Mango 0.19.10 (`mangowm`, Terra 저장소) |
 | 터미널 | ghostty 1.4.0 (COPR `scottames/ghostty`) |
 | 입력기 | fcitx5 5.1.23 + fcitx5-hangul (오른쪽 Alt = 한/영. 왼쪽 Shift 임시 전환(기본값 AltTriggerKeys)은 끔, 12-06) |
-| 바 | Waybar 0.16.0 |
+| 바 | Quickshell 0.2.1 (12-07부터. Waybar 0.16.0은 꺼 둠, 되돌리기용으로 `stow/waybar` 유지) |
 | 런처 | fuzzel 1.15.0 + [fuzzel-spotlight 모듈](stow/fuzzel-spotlight/.config/fuzzel-spotlight/README.md) |
 | 알림 | SwayNotificationCenter (swaync) 0.12.6 — 기록 패널 |
 | 클립보드 | cliphist 0.7.0 + [cliphist-paste 모듈](stow/cliphist-paste/.config/cliphist-paste/README.md) (Super+V → 고르면 바로 붙여넣기) |
@@ -196,7 +196,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 | 줄 | 이유 |
 |---|---|
 | `exec_once=fcitx5 -d --replace` | **버그 수정.** 원래 `exec_once=exec_once=fcitx5 ...`로 키워드가 두 번 들어가 fcitx5가 자동 실행되지 않았음 |
-| `exec_once=waybar` | 로그인 시 바 실행 |
+| ~~`exec_once=waybar`~~ | 12-07 뺌: 바는 Quickshell(`exec_once=qs -d -n`) |
 | `bind=SUPER,space,spawn_shell,$HOME/.config/fuzzel-spotlight/spotlight` | 메인 런처 |
 | `exec_once=swaync`, `exec_once=/usr/libexec/polkit-mate-authentication-agent-1`, `exec_once=wl-paste --watch cliphist store`, `exec_once=swayidle -w` | 데스크톱 서비스 자동 실행 (4.5) |
 | Super+Shift+N, Super+V, Print, Shift+Print, Super+Esc, 미디어 키 | 단축키 (4.5 표) |
@@ -213,7 +213,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 백업: 작업 전 최초 상태는 `archive/mango/config.conf.original`. 중간 백업 7개
 (`config.conf.bak-20261206-*`)는 2026-12-06에 삭제. 그 뒤의 단계별 상태는 git 기록에 있음(`git log --follow -- stow/mango/.config/mango/config.conf`).
 
-### 4.2 Waybar — `~/.config/waybar/config.jsonc` (새로 만듦)
+### 4.2 Waybar — `~/.config/waybar/config.jsonc` (12-07부터 꺼 둠: Quickshell 바로 대체, 아래는 기록)
 
 저장소: `stow/waybar/.config/waybar/config.jsonc`(링크).
 
@@ -441,7 +441,10 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 앱 메뉴: 분류 호버 → 옆 하위 메뉴(대각선으로 옮겨도 안 바뀌는지), ↑↓ → ← Enter, 앱 실행. 한글 검색은 12-07 확인됨
 - [ ] 볼륨 슬라이더·음소거·출력 장치·앱별 볼륨 / 블루투스 연결·Scan·Pair / 미디어 재생·탐색
 - [ ] 네트워크: 유선 우클릭 속도, Wi-Fi On/Off·Rescan·암호 입력 연결 / 카페인 Disabled·입력칸·프리셋 / 전원 각 항목
-- [ ] Waybar 다시 시작 후(레이어 top) 스팀 트레이 메뉴가 창 위에 뜨는지, 전체 화면 게임에서 바가 안 보이는지
+- [ ] **Quickshell 바**(12-07, Waybar 대체): 두 모니터 모두 뜸, 태그 클릭/우클릭, 레이아웃 클릭, 음악, 볼륨 휠/우클릭(음소거),
+  네트워크 우클릭(IP), 블루투스 우클릭(켜기/끄기), 카페인 아이콘 갱신, 다크 모드, 알림 종, 시계 클릭(날짜), 전원
+- [ ] 트레이: 스팀·카톡·NGS 아이콘, 좌클릭 = 앱 동작, 우클릭 = 우리 스타일 메뉴(하위 메뉴는 옆에), 메뉴가 창 위에 뜨는지
+- [ ] 전체 화면 게임에서 바가 가려지는지
 - [ ] 팝업을 바깥(예: ghostty) 클릭으로 닫으면 마우스를 안 움직여도 그 창에 바로 타이핑되는지
 - [ ] 팝업 열린 채 다른 모니터 클릭 → 닫힘, 열릴 때 작은 상자 안 보임, 팝업끼리 빠르게 바꿔도 깜빡임 없음(12-07 이중 버퍼 구조)
 - [ ] 다시 로그인 후 `qs`가 자동으로 뜨는지(Mango `exec_once=qs -d -n`)
@@ -467,13 +470,14 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   써 보고 Super 쪽으로 옮길 것 / 남길 것 결정(초안: docs/keybindings.md)
 - [ ] **Super+Shift+Escape 전용 전원 메뉴**: 지금은 바 버튼과 같은 패널(마우스용). 키보드로 고르는 전용 화면으로 —
   화면 가운데, ↑↓/HJKL·Enter·Esc, 항목별 글자 키(L 잠금, E 로그아웃, S 절전, R 재시작, P 끄기 등). 바 버튼 패널은 그대로
-- [ ] **태그 표시**: 1~4는 늘 보이고, 5 이상은 창이 있을 때만. Mango `tag_rule=id:N,no_hide:1`(빈 태그도 표시) + Waybar 태그 모듈 확인
 - [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)
 
 **Quickshell로 옮기기** (`stow/quickshell`, 12-07 시작)
 - [x] 1 앱 메뉴(MATE식 옆 하위 메뉴, 검색) · [x] 2 바 팝업 8개 — 예전 GTK 팝업(`stow/shell-popups`)은 Quickshell이 안 떠 있을 때만 씀
 - [ ] 3 런처: spotlight(앱 + `'` 파일 검색) + 클립보드 기록. 한글 입력 확인 후. fuzzel은 완성될 때까지 유지
-- [ ] 4 바 교체: Waybar → Quickshell 바(트레이 SNI 포함), swaync(알림) 대체, 다 되면 Waybar·popupd·shell-popups·fuzzel 정리
+- [x] 4a 바 교체: Waybar → Quickshell 바(트레이 + 우리 스타일 트레이 메뉴), 12-07. 툴팁은 아직 없음
+- [ ] 4b swaync(알림) 대체, 다 되면 Waybar·popupd·shell-popups·fuzzel 정리
+- [ ] 바 툴팁(네트워크 SSID/IP, 블루투스 기기, 카페인 남은 시간 등 Waybar에 있던 것)
 - [ ] Mango 전용 Quickshell 연동은 없음(태그·창 정보는 `mmsg`로). Mango 쪽 IPC가 굳으면 생길 수 있음 — 지켜보기
 
 **시도해 볼 것** (자세한 건 [docs/keybindings.md](docs/keybindings.md) "Good to know")
@@ -528,6 +532,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [x] 셸 팝업(`stow/shell-popups`, 상주 데몬): 앱 메뉴·CPU/GPU/메모리·볼륨·블루투스·네트워크·미디어·전원·카페인, 한 모양으로 통일
 - [x] 전원 메뉴(`stow/power`), 카페인(`stow/caffeine`), 모니터 배치(kanshi + `monitor-save`)
 - [x] `bind=SUPER,m,quit` 삭제, Vicinae/rofi/DMS 흔적 정리 (3장)
+- [x] 태그 표시: 1~4 늘, 5 이상은 창이 있거나 보고 있을 때만 (Quickshell 바, 12-07)
 - [x] Waybar 모듈 정리 (4.2), 데스크톱 서비스: 알림·클립보드 기록·polkit·스크린샷·잠금/유휴·미디어 키·화면 공유 portal (4.5)
 - [x] 클립보드는 cliphist + cliphist-paste 모듈, fcitx5 클립보드 애드온 끔
 - [x] 백업을 git으로, 설정 복원을 GNU stow 링크 방식으로 (0장), Mango 백업 파일 정리

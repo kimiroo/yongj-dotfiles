@@ -55,7 +55,7 @@ ColumnLayout {
         font.family: Theme.font; font.pixelSize: Theme.size; color: Theme.muted
     }
     MenuRow {
-        text: "Disabled"; glyph: "\u{f04b2}"; glyphFont: Theme.mono   // Nerd Font md-sleep (zzz)
+        text: "Disabled"; glyph: "\uf186"   // moon (sleep). zzz (Nerd md-sleep) was too small next to the others
         current: !p.st.state
         onClicked: p.st.state ? p.act(["stop"]) : p.done()
     }

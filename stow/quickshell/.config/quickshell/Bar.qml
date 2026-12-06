@@ -1,0 +1,303 @@
+// The top bar, one per monitor (replaces Waybar; same layout and look):
+//   left:   /<user> (app menu) | tags | layout | now playing
+//   center: focused window title (of this monitor)
+//   right:  tray | caffeine, GTK light/dark, bluetooth | cpu | gpu | memory | network | volume | clock | notifications | power
+// Clicks open the popups (signal openPopup -> shell.qml). Data: Mango.qml, BarData.qml, Quickshell services.
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Widgets
+import Quickshell.Services.Mpris
+import Quickshell.Services.Pipewire
+import Quickshell.Services.SystemTray
+import Quickshell.Bluetooth
+import qs
+
+PanelWindow {
+    id: bar
+    signal openPopup(string name, string arg)
+    readonly property var mon: Mango.mon(screen?.name ?? "")
+    readonly property var st: BarData.stats
+
+    anchors { top: true; left: true; right: true }
+    implicitHeight: 30
+    color: "transparent"
+    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.namespace: "bar"
+
+    Rectangle { anchors.fill: parent; color: Theme.bg; opacity: 0.94 }
+    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border }
+
+    // one clickable bar segment: [glyph][label], padded, optional hover background
+    component Seg: Item {
+        id: seg
+        property string glyph: ""
+        property string glyphFamily: Theme.icons
+        property int glyphSize: 14
+        property string label: ""
+        property bool mono: false
+        property color tint: Theme.fg
+        property int padL: 7
+        property int padR: 7
+        property int gap: 0
+        property bool hoverBg: false
+        signal clicked()
+        signal rightClicked()
+        signal middleClicked()
+        signal wheel(int delta)
+        implicitWidth: row.implicitWidth + padL + padR
+        Layout.fillHeight: true
+        Rectangle { anchors.fill: parent; anchors.bottomMargin: 1; color: Theme.surface2; visible: seg.hoverBg && ma.containsMouse }
+        Row {
+            id: row
+            x: seg.padL
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: seg.gap
+            Text {
+                visible: seg.glyph !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                text: seg.glyph
+                font.family: seg.glyphFamily; font.weight: 900; font.pixelSize: seg.glyphSize
+                color: seg.tint
+            }
+            Text {
+                visible: seg.label !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                text: seg.label
+                font.family: seg.mono ? Theme.mono : Theme.font; font.pixelSize: 14; font.weight: 600
+                color: seg.tint
+            }
+        }
+        MouseArea {
+            id: ma
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+            onClicked: e => e.button === Qt.RightButton ? seg.rightClicked()
+                          : e.button === Qt.MiddleButton ? seg.middleClicked() : seg.clicked()
+            onWheel: e => seg.wheel(e.angleDelta.y)
+        }
+    }
+    component Sep: Text {
+        text: "|"
+        font.family: Theme.mono; font.pixelSize: 14
+        color: Theme.border
+        Layout.alignment: Qt.AlignVCenter
+    }
+
+    function pad(n, w) { return String(n).padStart(w, " "); }
+    // bytes/s, compact like Waybar: 512B 6kB 1.2MB
+    function rate(b) {
+        const u = ["B", "kB", "MB", "GB"];
+        let i = 0;
+        while (b >= 1000 && i < u.length - 1) { b /= 1000; i++; }
+        return (i >= 2 && b < 10 ? b.toFixed(1) : Math.round(b)) + u[i];
+    }
+    function cut(s, n) { return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+
+    // ---------- left ----------
+    RowLayout {
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; bottomMargin: 1 }
+        spacing: 0
+
+        Seg {
+            label: "/" + Quickshell.env("USER"); mono: true; tint: Theme.accent
+            padL: 12; padR: 12; hoverBg: true
+            onClicked: bar.openPopup("app-menu", "")
+        }
+
+        // tags 1-4 always; 5+ only when they have windows or are being viewed
+        Item { implicitWidth: 4 }
+        Repeater {
+            model: (bar.mon?.tags ?? []).filter(t => t.index <= 4 || t.client_count > 0 || t.is_active)
+            Item {
+                id: tag
+                required property var modelData
+                Layout.fillHeight: true
+                implicitWidth: tl.implicitWidth + 18
+                Rectangle { anchors.fill: parent; color: Theme.surface2; visible: tma.containsMouse }
+                Text {
+                    id: tl
+                    anchors.centerIn: parent
+                    text: tag.modelData.index
+                    font.family: Theme.font; font.pixelSize: 14; font.weight: 600
+                    color: tag.modelData.is_urgent ? Theme.urgent
+                         : tag.modelData.is_active || tma.containsMouse ? Theme.fg : Theme.muted
+                }
+                Rectangle {
+                    anchors.bottom: parent.bottom; width: parent.width; height: 2
+                    color: tag.modelData.is_urgent ? Theme.urgent : Theme.accent
+                    visible: tag.modelData.is_active || tag.modelData.is_urgent
+                }
+                MouseArea {
+                    id: tma
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: e => Mango.onMonitor(bar.screen.name,
+                        e.button === Qt.RightButton ? "toggleview," + tag.modelData.index : "view," + tag.modelData.index + ",0")
+                }
+            }
+        }
+
+        Seg {
+            readonly property var names: ({ T: "tile", S: "scroller", G: "grid", M: "monocle", K: "deck",
+                CT: "center tile", RT: "right tile", VS: "v-scroller", VT: "v-tile", VG: "v-grid", VK: "v-deck",
+                DW: "dwindle", F: "fair", VF: "v-fair" })
+            visible: bar.mon !== null
+            label: names[bar.mon?.layout_symbol] ?? (bar.mon?.layout_symbol ?? "")
+            padL: 10; padR: 10; hoverBg: true
+            onClicked: Mango.onMonitor(bar.screen.name, "switch_layout")
+        }
+
+        // now playing: any MPRIS player except the playerctld proxy; the playing one first
+        Seg {
+            readonly property var players: Mpris.players.values.filter(x => !x.dbusName.includes("playerctld"))
+            readonly property var player: players.find(x => x.isPlaying) || players[0] || null
+            visible: player !== null
+            glyph: !player ? "" : player.isPlaying ? "" : player.playbackState === MprisPlaybackState.Paused ? "" : ""
+            glyphSize: 12
+            gap: 11
+            label: player ? bar.cut([player.trackTitle, player.trackArtist].filter(s => s).join(" - "), 30) : ""
+            padL: 10; padR: 10
+            onClicked: bar.openPopup("media", "")
+            onRightClicked: if (player?.canTogglePlaying) player.togglePlaying()
+            onMiddleClicked: if (player?.canGoNext) player.next()
+        }
+    }
+
+    // ---------- center: focused window of this monitor ----------
+    Text {
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: -0.5
+        width: Math.min(implicitWidth, parent.width * 0.4)
+        elide: Text.ElideRight
+        text: bar.cut(bar.mon?.active_client?.title ?? "", 60)
+        font.family: Theme.font; font.pixelSize: 14; font.weight: 600
+        color: Theme.fg
+    }
+
+    // ---------- right ----------
+    RowLayout {
+        anchors { right: parent.right; top: parent.top; bottom: parent.bottom; bottomMargin: 1 }
+        spacing: 0
+
+        // tray (StatusNotifierItem). Left = activate (menu if the app only has a menu), right = menu,
+        // middle = secondary action, wheel = scroll
+        Row {
+            Layout.alignment: Qt.AlignVCenter
+            Layout.leftMargin: 7; Layout.rightMargin: 13
+            spacing: 8
+            Repeater {
+                model: SystemTray.items.values
+                IconImage {
+                    id: ti
+                    required property var modelData
+                    implicitSize: 20
+                    source: modelData.icon
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        onClicked: e => {
+                            const it = ti.modelData;
+                            if (e.button === Qt.MiddleButton) it.secondaryActivate();
+                            else if (e.button === Qt.RightButton || it.onlyMenu) { if (it.hasMenu) bar.openPopup("tray-menu", it.id); }
+                            else it.activate();
+                        }
+                        onWheel: e => ti.modelData.scroll(e.angleDelta.y, false)
+                    }
+                }
+            }
+        }
+
+        Seg {
+            readonly property var c: BarData.caffeine
+            readonly property bool on: ["timer", "until", "indefinite"].includes(c?.class ?? "")
+            glyph: ""; label: c?.text ?? ""
+            tint: on ? Theme.accent : Theme.fg
+            onClicked: bar.openPopup("caffeine", "")
+            onRightClicked: Quickshell.execDetached([BarData.home + "/.config/caffeine/caffeine", "right-click"])
+        }
+        Seg {
+            glyph: BarData.dark ? "" : ""; glyphSize: 13
+            onClicked: Quickshell.execDetached([BarData.home + "/.config/gtk-mode/gtk-mode", "toggle"])
+        }
+        Seg {
+            readonly property var adapter: Bluetooth.defaultAdapter
+            readonly property var conn: adapter ? adapter.devices.values.filter(x => x.connected) : []
+            visible: adapter !== null
+            glyph: ""; glyphFamily: "Font Awesome 7 Brands"; glyphSize: 14; gap: 8
+            label: conn.length ? conn[0].name : ""
+            tint: !adapter?.enabled ? Theme.muted : conn.length ? Theme.accent : Theme.fg
+            onClicked: bar.openPopup("bluetooth", "")
+            onRightClicked: adapter.enabled = !adapter.enabled
+        }
+        Sep {}
+        Seg {
+            glyph: ""; label: bar.st ? bar.pad(bar.st.cpu, 3) + "%" : ""; mono: true; padL: 10; padR: 6
+            onClicked: bar.openPopup("sysinfo", "cpu")
+        }
+        Sep {}
+        Seg {
+            visible: bar.st?.gpu !== null
+            glyph: ""; label: bar.st ? bar.pad(bar.st.gpu ?? "", 3) + "%" : ""; mono: true; padL: 6; padR: 6
+            onClicked: bar.openPopup("sysinfo", "gpu")
+        }
+        Sep { visible: bar.st?.gpu !== null }
+        Seg {
+            glyph: ""; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
+            onClicked: bar.openPopup("sysinfo", "mem")
+        }
+        Sep {}
+        // network: icon + live rate; right-click = IP/prefix instead
+        Seg {
+            id: netSeg
+            property bool showIp: false
+            readonly property var n: bar.st?.net ?? null
+            readonly property bool up: n && (n.kind === "ethernet" || n.kind === "wifi")
+            glyph: showIp && up ? "" : !n ? "" : n.kind === "wifi" ? "" : up ? "" : ""
+            gap: 7
+            label: !up ? "" : showIp ? n.ip : "↓" + bar.pad(bar.rate(n.rx), 5) + " ↑" + bar.pad(bar.rate(n.tx), 5)
+            mono: true; padL: 6; padR: 6
+            tint: up ? Theme.fg : Theme.muted
+            onClicked: bar.openPopup("network", "")
+            onRightClicked: showIp = !showIp
+        }
+        Sep {}
+        // volume: click = panel, right-click = mute, wheel = +-1%
+        Seg {
+            readonly property var sink: Pipewire.defaultAudioSink
+            readonly property real vol: sink?.audio?.volume ?? 0
+            readonly property bool muted: sink?.audio?.muted ?? false
+            PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
+            glyph: muted ? "" : vol < 0.34 ? "" : vol < 0.67 ? "" : ""
+            label: muted ? " mute" : bar.pad(Math.round(vol * 100), 3) + "%"
+            mono: true; padL: 6; padR: 10
+            tint: muted ? Theme.urgent : Theme.fg
+            onClicked: bar.openPopup("volume", "")
+            onRightClicked: if (sink?.audio) sink.audio.muted = !sink.audio.muted
+            onWheel: d => { if (sink?.audio) sink.audio.volume = Math.max(0, Math.min(1, Math.round(vol * 100 + (d > 0 ? 1 : -1)) / 100)); }
+        }
+        Sep {}
+        Seg {
+            property bool date: false
+            SystemClock { id: clock; precision: SystemClock.Minutes }
+            label: Qt.formatDateTime(clock.date, date ? "yyyy-MM-dd" : "HH:mm"); mono: true
+            onClicked: date = !date
+        }
+        Seg {
+            readonly property var nn: BarData.notif
+            readonly property string cls: nn?.class ?? "none"
+            glyph: cls.startsWith("dnd") ? "" : ""; gap: 5
+            label: nn && nn.text !== "" && nn.text !== "0" ? nn.text : ""
+            tint: cls === "notification" || cls === "dnd-notification" ? Theme.accent : Theme.fg
+            onClicked: Quickshell.execDetached(["swaync-client", "-t", "-sw"])
+            onRightClicked: Quickshell.execDetached(["swaync-client", "-d", "-sw"])
+        }
+        Seg {
+            glyph: ""; tint: Theme.accent; padL: 12; padR: 12; hoverBg: true
+            onClicked: bar.openPopup("power", "")
+        }
+    }
+}

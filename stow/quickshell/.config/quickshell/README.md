@@ -16,7 +16,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 | media | `popups/Media.qml` | 앨범 아트, 제목·가수·앨범, 탐색 막대, 이전/재생/다음 — MPRIS |
 | sysinfo | `popups/SysInfo.qml` | 인자 cpu / gpu / mem — `scripts/sysinfo`, 2초마다 |
 | power | `popups/Power.qml` | 잠금·로그아웃·절전·최대 절전·재시작·끄기(가능한 것만, `~/.config/power`). 마우스 전용 |
-| caffeine | `popups/Caffeine.qml` | Disabled(끄기, zzz 아이콘: Nerd Font md-sleep)·무기한·프리셋·직접 입력·화면 켜 두기(체크) (`~/.config/caffeine`) |
+| caffeine | `popups/Caffeine.qml` | Disabled(끄기, 달 아이콘)·무기한·프리셋·직접 입력·화면 켜 두기(체크) (`~/.config/caffeine`) |
 | screenshot | `popups/Screenshot.qml` | Region/Window/Monitor/All, R W M A (`~/.config/screenshot`) |
 
 구조
@@ -44,3 +44,20 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 - 앱 목록(`DesktopEntries`)은 처음 쓸 때부터 비동기로 채워짐 → 셸 시작 때 미리 읽음. `categories`는 문자열이 아니라 목록
 - 한글 입력: Qt가 Wayland text-input으로 fcitx5에 붙음(`QT_IM_MODULE` 안 씀). 12-07 앱 메뉴 검색칸에서 확인됨
 - 아이콘: Qt 아이콘 테마에 없는 이름(전원 항목의 `system-*`는 Adwaita에 `-symbolic`만)은 깨진 격자로 그려짐 → `iconPath(이름, true)`로 확인하고 없으면 빈칸
+
+## 바 (12-07, Waybar 대체)
+
+| 파일 | 하는 일 |
+|---|---|
+| `Bar.qml` | 모니터마다 하나(위쪽, top 레이어, 높이 30). 배치·모양은 Waybar 그대로. 클릭 → 팝업(`openPopup` → `shell.qml`의 toggle) |
+| `Mango.qml` | 싱글턴. `mmsg watch all-monitors` 한 줄씩 → 모니터별 태그·레이아웃·포커스 창. `onMonitor(이름, dispatch...)` = 그 모니터로 `focusmon` 후 실행 |
+| `BarData.qml` | 싱글턴. `scripts/barstat`(CPU·메모리·GPU·네트워크, 2초마다 JSON 한 줄), 카페인(30초 + `qs ipc call bar refresh`), GTK 다크(`gsettings monitor`), 알림(`swaync-client -swb`) |
+| `popups/TrayMenu.qml` | 트레이 아이콘 우클릭 메뉴(DBusMenu)를 우리 메뉴 모양으로. 하위 메뉴는 옆 상자. arg = 트레이 항목 id |
+
+- 태그: 1~4는 늘, 5 이상은 창이 있거나 지금 보고 있을 때만. 클릭 = 보기, 우클릭 = 함께 보기
+- 트레이: 좌클릭 = 앱 동작(메뉴만 있는 앱은 메뉴), 우클릭 = 메뉴, 가운데 = 보조 동작, 휠 = 스크롤.
+  Waybar를 끄면 트레이 감시자(StatusNotifierWatcher)를 Quickshell이 맡음: 바꾼 뒤 `qs`를 다시 시작해야 함.
+  wine-sni-bridge는 감시자가 바뀌면 아이콘을 다시 등록함
+- 카페인 스크립트는 바뀔 때 `qs ipc call bar refresh`와 Waybar 신호를 둘 다 보냄(어느 바든)
+- 되돌리기: Mango 설정에 `exec_once=waybar`를 다시 넣고 `shell.qml`의 `Bar` Variants를 지움
+- 아직 없음: 툴팁, 알림 패널(swaync 그대로)
