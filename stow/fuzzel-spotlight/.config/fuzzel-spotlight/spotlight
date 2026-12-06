@@ -266,7 +266,7 @@ def file_query(text, cfg):
 def show_results(query, cfg):
     results = search(query, cfg)
     if not results:
-        fuzzel(["--prompt-only", f"결과 없음: {query}  "], [])
+        fuzzel(["--prompt-only", f"No results: {query}  "], [])
         return
     shown_paths = [("~" + p[len(HOME):]) if p.startswith(HOME + "/") else p for p in results]
     rc, out = fuzzel(["--index", "--only-match", "--no-sort",
@@ -284,7 +284,7 @@ def launcher(cfg):
                for name, (_, e) in apps.items()]
     rc, out = fuzzel(["--cache", os.path.join(CACHE, "apps.cache"),
                       "--width", str(cfg["launcher_width"]), "--prompt", "> ",
-                      "--placeholder", f"앱 이름, 또는 {cfg['prefixes'][0].strip()} 파일명"],
+                      "--placeholder", f"Search apps, or {cfg['prefixes'][0].strip()} file name"],
                      entries)
     if rc != 0 or not out:
         return
@@ -299,14 +299,14 @@ def launcher(cfg):
 def status(cfg):
     def age(p):
         if not os.path.exists(p):
-            return "없음"
-        return f"{int(time.time() - os.path.getmtime(p))}초 전 갱신, {os.path.getsize(p) // 1024}KB"
-    print(f"모듈 폴더   : {HERE}")
-    print(f"캐시 폴더   : {CACHE}")
-    print(f"홈 색인     : {HOME_DB} ({age(HOME_DB)})")
+            return "missing"
+        return f"updated {int(time.time() - os.path.getmtime(p))}s ago, {os.path.getsize(p) // 1024} KB"
+    print(f"Module dir   : {HERE}")
+    print(f"Cache dir    : {CACHE}")
+    print(f"Home index   : {HOME_DB} ({age(HOME_DB)})")
     for r in cfg["external_roots"]:
-        print(f"외부 색인   : {r} -> {external_db(r)} ({age(external_db(r))})")
-    print(f"시스템 색인 : {cfg['system_db']} ({age(cfg['system_db'])})")
+        print(f"External idx : {r} -> {external_db(r)} ({age(external_db(r))})")
+    print(f"System index : {cfg['system_db']} ({age(cfg['system_db'])})")
 
 
 def main():
