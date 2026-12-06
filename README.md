@@ -79,7 +79,7 @@ desktop-baseline/
 | OS | Fedora 45 (커널 7.3) |
 | 컴포지터 | Mango 0.19.10 (`mangowm`, Terra 저장소) |
 | 터미널 | ghostty 1.4.0 (COPR `scottames/ghostty`) |
-| 입력기 | fcitx5 5.1.23 + fcitx5-hangul (오른쪽 Alt = 한/영) |
+| 입력기 | fcitx5 5.1.23 + fcitx5-hangul (오른쪽 Alt = 한/영. 왼쪽 Shift 임시 전환(기본값 AltTriggerKeys)은 끔, 12-06) |
 | 바 | Waybar 0.16.0 |
 | 런처 | fuzzel 1.15.0 + [fuzzel-spotlight 모듈](stow/fuzzel-spotlight/.config/fuzzel-spotlight/README.md) |
 | 알림 | SwayNotificationCenter (swaync) 0.12.6 — 기록 패널 |

@@ -1,5 +1,8 @@
 [Hotkey/TriggerKeys]
 0=Hangul
 
+# Left Shift must not switch the input method (fcitx5 default AltTriggerKeys=Shift_L): empty list
+[Hotkey/AltTriggerKeys]
+
 [Behavior/DisabledAddons]
 0=clipboard
