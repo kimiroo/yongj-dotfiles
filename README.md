@@ -442,6 +442,12 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] **Wine/카카오톡 트레이**: snixembed 빌드 — 빌드 스크립트·문서는 준비됨(`stow/snixembed`).
   `sudo dnf install vala gtk3-devel libdbusmenu-gtk3-devel` 후 빌드 + Mango 시작 명령 등록.
   지금은 Wine이 트레이를 못 찾아 따로 흰 창을 띄움(Proton 게임 옆에 떠 있던 창)
+- [ ] 캡처 개선 (집에서 둘 다 시도, `stow/screenshot`):
+  - [ ] "누른 순간 고정": Super+Shift+S 누르는 즉시 전체를 찍어 모니터마다 덮어(화면 멈춤) 그 위에서 메뉴·드래그·창 클릭,
+        Region/Monitor/All은 그 사진에서 자름. Window는 (a) 멈춘 사진에서 자르기(시점 정확, 가려진 부분은 그대로)
+        vs (b) 지금처럼 창 단위 캡처(가려져도 온전, 고른 순간 내용) 중 선택
+  - [ ] GNOME식 창 고르기: 창마다 `grim -T` 미리보기를 격자로 펼쳐 고르기. Firefox는 Mango 0.19에서 창 단위 캡처가
+        `Invalid stride`로 실패해 미리보기가 보이는 부분만 → Mango 수정 후가 나음
 - [ ] VPN/WireGuard: 팝업 섹션은 있음(가짜 목록으로 화면만 확인). 실제 설정을 가져와
   (`nmcli connection import type wireguard file …`) 연결·끊기·실패 안내 확인. 암호를 매번 묻는 VPN은 미지원
 - [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지 결정(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)

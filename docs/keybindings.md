@@ -10,6 +10,7 @@
 | Super+F | 전체 화면 토글 (i3) |
 | Super+Shift+S | 캡처 선택 창 (Region / Window / Monitor / All, 복사 + 저장) |
 | Super+PrtScr / PrtScr | 현재 모니터 저장+복사 / 복사만 |
+| Super+Shift+PrtScr / Shift+PrtScr | 전체 화면 저장+복사 / 복사만 |
 | Super+Shift+Escape | 전원 메뉴 (바 전원 버튼과 같은 패널) |
 | Super+H/J/K/L | 포커스 이동 (vim 키, nvim 연습 겸) |
 | Super+Shift+H/J/K/L | 창 위치 바꾸기 |

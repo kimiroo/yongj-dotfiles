@@ -5,6 +5,8 @@
 | Super+Shift+S | 선택 창(마우스 있는 모니터 위쪽 가운데): Region / Window / Monitor / All — 클릭 또는 R W M A. 복사 + 저장 |
 | Super+PrtScr | 현재 모니터(마우스 아래) → 저장 + 클립보드 |
 | PrtScr | 현재 모니터 → 클립보드만 |
+| Super+Shift+PrtScr | 전체 화면(모든 모니터) → 저장 + 클립보드 |
+| Shift+PrtScr | 전체 화면 → 클립보드만 |
 
 - 스크립트: `~/.config/screenshot/screenshot region|window|monitor|all [--save] [--delay 초]`
 - 항상 클립보드에 PNG 복사. `--save`면 `$(xdg-user-dir PICTURES)/Screenshots/날짜_시각.png`에도 저장하고
