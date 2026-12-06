@@ -18,19 +18,33 @@
   --bg-selected: @bl_accent2;
   --border-radius: 0;
   --notification-shadow: none;
-  --font-size-body: 13px;
-  --font-size-summary: 14px;
+  --font-size-body: 15px;
+  --font-size-summary: 17px;
 }
 
 * { font-family: "Pretendard JP Variable", sans-serif; }
-.notification.critical { border-left: 2px solid @bl_urgent; }
 .control-center .widget-title > button,
 .control-center .widget-dnd > switch:checked { background: @bl_accent2; }
 
-/* Hangul descenders were clipped at the bottom of title/body labels: give lines room */
-.notification-content .text-box .summary,
-.notification-content .text-box .body,
-.notification-content .text-box .time {
-  line-height: 1.35;
-  padding-bottom: 2px;
+/* Flat, single layer: no hover/focus frame around the card; the card itself is surface2. */
+.notification-row,
+.notification-row:focus,
+.notification-row:hover { background: none; }
+.notification-row .notification-background { padding: 4px 8px; }
+.notification-row .notification-background .notification {
+  background: @bl_surface2;
+  border: none;
+  box-shadow: none;
 }
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 12px 16px 14px 16px;
+}
+.notification-row .notification-background .notification .notification-default-action:hover {
+  background: alpha(@bl_fg, 0.04);
+}
+.notification-row .notification-background .notification.critical { box-shadow: inset 2px 0 @bl_urgent; }
+
+/* Sizes; extra bottom room so Hangul descenders are not clipped */
+.notification-content .text-box .summary { font-size: 17px; font-weight: 600; padding-bottom: 4px; }
+.notification-content .text-box .time    { font-size: 13px; font-weight: 400; color: @bl_muted; }
+.notification-content .text-box .body    { font-size: 15px; color: @bl_fg; padding-bottom: 4px; }
