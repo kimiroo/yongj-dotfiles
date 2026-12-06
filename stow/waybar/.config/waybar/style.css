@@ -61,6 +61,9 @@ tooltip label { color: @bl_fg; }
 #custom-gtk-mode { font-size: 13px; }
 #custom-notification { font-size: 14px; }
 #custom-notification.notification, #custom-notification.dnd-notification { color: @bl_accent; }
+/* caffeine: dim when off, accent when on */
+#custom-caffeine { padding: 0 7px; color: @bl_muted; }
+#custom-caffeine.timer, #custom-caffeine.until, #custom-caffeine.indefinite { color: @bl_accent; }
 /* power button: same look as the "/<user>" launcher */
 #custom-power { padding: 0 12px; color: @bl_accent; }
 #custom-power:hover { background: @bl_surface2; }

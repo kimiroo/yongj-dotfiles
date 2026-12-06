@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""caffeine: keep the machine (and the screen) awake for a while. Modeled on mugcup (Windows).
+
+  caffeine start <duration>     e.g. 30m, 1h, 1h30m, 90 (= minutes)
+  caffeine start indefinite
+  caffeine start until <HH:MM>  today, or tomorrow if that time has passed
+  caffeine start preset <n>     n-th entry of "presets" in config.json (0-based)
+  caffeine stop
+  caffeine toggle               off <-> indefinite
+  caffeine cycle                off -> preset 0 -> preset 1 -> ... -> off
+  caffeine display on|off|toggle   also keep the screen on (no lock / monitors off)
+  caffeine status               human-readable;  `status --json` for scripts
+  caffeine waybar               JSON for the Waybar module
+  caffeine held                 exit 0 if the screen must stay on now (used by swayidle)
+
+How it works (no extra packages):
+- while on, a small holder process keeps a logind idle inhibitor (systemd-inhibit --what=idle)
+  and ends everything when the time is up
+- "keep display on": swayidle's lock / monitors-off commands start with `caffeine held ||`,
+  so they are skipped while caffeine is on. When a timer runs out, swayidle is restarted so the
+  normal countdown (lock after 10 min) starts again from that moment.
+State: $XDG_RUNTIME_DIR/caffeine.json (gone after logout). Settings: config.json (here) +
+$XDG_STATE_HOME/caffeine/settings.json (the display toggle you set from the panel/CLI).
+"""
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta
+
+sys.dont_write_bytecode = True
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
+STATE = os.path.join(RUN, "caffeine.json")
+PIDFILE = os.path.join(RUN, "caffeine-hold.pid")
+SETTINGS = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")),
+                        "caffeine", "settings.json")
+WAYBAR_SIGNAL = 9  # pkill -RTMIN+9 waybar
+
+
+def config():
+    try:
+        with open(os.path.join(HERE, "config.json")) as f:
+            c = json.load(f)
+    except (OSError, ValueError):
+        c = {}
+    c.setdefault("presets", ["15m", "30m", "1h", "2h"])
+    c.setdefault("keep_display_on", True)
+    c.setdefault("right_click", "toggle")
+    try:
+        with open(SETTINGS) as f:
+            c.update(json.load(f))
+    except (OSError, ValueError):
+        pass
+    return c
+
+
+def save_setting(key, value):
+    os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
+    try:
+        with open(SETTINGS) as f:
+            s = json.load(f)
+    except (OSError, ValueError):
+        s = {}
+    s[key] = value
+    with open(SETTINGS, "w") as f:
+        json.dump(s, f)
+
+
+def state():
+    """Current state dict, or None when off (also when the end time has passed)."""
+    try:
+        with open(STATE) as f:
+            s = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if s.get("end") is not None and s["end"] <= time.time():
+        return None
+    return s
+
+
+def parse_duration(text):
+    t = text.strip().lower()
+    if t.isdigit():
+        return int(t) * 60
+    m = re.fullmatch(r"(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:(\d+)s)?", t)
+    if not m or not any(m.groups()):
+        raise ValueError(f"bad duration: {text!r} (try 30m, 1h, 1h30m)")
+    h, mi, s = (int(x or 0) for x in m.groups())
+    secs = h * 3600 + mi * 60 + s
+    if secs <= 0:
+        raise ValueError("duration must be > 0")
+    return secs
+
+
+def parse_until(text):
+    m = re.fullmatch(r"(\d{1,2}):(\d{2})", text.strip())
+    if not m:
+        raise ValueError(f"bad time: {text!r} (try 18:00)")
+    now = datetime.now()
+    end = now.replace(hour=int(m[1]), minute=int(m[2]), second=0, microsecond=0)
+    if end <= now:
+        end += timedelta(days=1)
+    return end.timestamp()
+
+
+def fmt_left(secs):
+    secs = max(0, int(secs))
+    h, rem = divmod(secs, 3600)
+    m = (rem + 59) // 60 if h == 0 else rem // 60
+    if h and m:
+        return f"{h}h{m:02d}m"
+    return f"{h}h" if h else f"{m}m"
+
+
+def describe(s):
+    if s is None:
+        return "Off"
+    if s["mode"] == "indefinite":
+        return "On (indefinite)"
+    end = datetime.fromtimestamp(s["end"]).strftime("%H:%M")
+    left = fmt_left(s["end"] - time.time())
+    if s["mode"] == "until":
+        return f"On until {end} ({left} left)"
+    return f"On for {s.get('label', '')}: {left} left (until {end})"
+
+
+def notify_bar():
+    subprocess.run(["pkill", f"-RTMIN+{WAYBAR_SIGNAL}", "-x", "waybar"], capture_output=True)
+
+
+def holder_pid():
+    try:
+        with open(PIDFILE) as f:
+            pid = int(f.read())
+        os.kill(pid, 0)
+        return pid
+    except (OSError, ValueError):
+        return None
+
+
+def stop_holder():
+    pid = holder_pid()
+    if pid:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
+
+
+def start(mode, end, label=""):
+    with open(STATE, "w") as f:
+        json.dump({"mode": mode, "end": end, "label": label, "since": time.time()}, f)
+    if not holder_pid():
+        subprocess.Popen([os.path.realpath(__file__), "_hold"], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    notify_bar()
+
+
+def stop():
+    try:
+        os.unlink(STATE)
+    except OSError:
+        pass
+    stop_holder()
+    notify_bar()
+
+
+def start_preset(n):
+    presets = config()["presets"]
+    label = presets[n]
+    start("timer", time.time() + parse_duration(label), label)
+
+
+def hold():
+    """Background holder: keeps the logind inhibitor until the state ends."""
+    if holder_pid():
+        return
+    with open(PIDFILE, "w") as f:
+        f.write(str(os.getpid()))
+    inhibit = subprocess.Popen(
+        ["systemd-inhibit", "--what=idle", "--who=caffeine", "--why=Caffeine is on",
+         "--mode=block", "sleep", "infinity"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    stopped = []
+    signal.signal(signal.SIGTERM, lambda *_: stopped.append(1))
+    expired = False
+    try:
+        while not stopped:
+            if not os.path.exists(STATE):
+                break  # stopped by `caffeine stop`
+            if state() is None:
+                expired = True
+                break
+            time.sleep(5)
+    finally:
+        inhibit.terminate()
+        try:
+            os.unlink(PIDFILE)
+        except OSError:
+            pass
+    if expired:
+        try:
+            os.unlink(STATE)
+        except OSError:
+            pass
+        # restart swayidle: the normal idle countdown starts again from now
+        subprocess.run(["pkill", "-x", "swayidle"], capture_output=True)
+        subprocess.Popen(["swayidle", "-w"], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["notify-send", "-a", "caffeine", "Caffeine off", "The timer ran out."],
+                       capture_output=True)
+        notify_bar()
+
+
+def waybar():
+    s = state()
+    cls = "off" if s is None else ("indefinite" if s["mode"] == "indefinite" else s["mode"])
+    if s is None:
+        text = ""
+    elif s["mode"] == "indefinite":
+        text = "∞"
+    else:
+        text = fmt_left(s["end"] - time.time())
+    tip = describe(s) + ("\nScreen stays on" if s and config()["keep_display_on"] else "")
+    text = f" {text}" if text else ""  # gap after the cup icon only when there is text
+    print(json.dumps({"text": text, "class": cls, "alt": cls, "tooltip": tip}))
+
+
+def main(argv):
+    cmd = argv[0] if argv else "status"
+    rest = argv[1:]
+    if cmd == "start":
+        if not rest:
+            raise SystemExit("usage: caffeine start <duration>|indefinite|until HH:MM|preset N")
+        if rest[0] == "indefinite":
+            start("indefinite", None, "indefinite")
+        elif rest[0] == "until":
+            start("until", parse_until(rest[1]), rest[1])
+        elif rest[0] == "preset":
+            start_preset(int(rest[1]))
+        else:
+            arg = "".join(rest)
+            start("timer", time.time() + parse_duration(arg), arg)
+    elif cmd == "stop":
+        stop()
+    elif cmd == "toggle":
+        stop() if state() else start("indefinite", None, "indefinite")
+    elif cmd == "cycle":
+        s = state()
+        presets = config()["presets"]
+        if s is None:
+            start_preset(0)
+        elif s["mode"] == "timer" and s.get("label") in presets:
+            i = presets.index(s["label"]) + 1
+            start_preset(i) if i < len(presets) else stop()
+        else:
+            stop()
+    elif cmd == "display":
+        v = rest[0] if rest else "toggle"
+        on = (not config()["keep_display_on"]) if v == "toggle" else v == "on"
+        save_setting("keep_display_on", on)
+        notify_bar()
+    elif cmd == "status":
+        s = state()
+        if rest[:1] == ["--json"]:
+            print(json.dumps({"state": s, "keep_display_on": config()["keep_display_on"],
+                              "text": describe(s)}))
+        else:
+            print(describe(s) + (" — screen stays on" if s and config()["keep_display_on"] else ""))
+    elif cmd == "waybar":
+        waybar()
+    elif cmd == "held":
+        sys.exit(0 if state() and config()["keep_display_on"] else 1)
+    elif cmd == "right-click":
+        main(["cycle"] if config()["right_click"] == "cycle" else ["toggle"])
+    elif cmd == "_hold":
+        hold()
+    else:
+        print(__doc__)
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1:])
+    except ValueError as e:
+        raise SystemExit(f"caffeine: {e}")

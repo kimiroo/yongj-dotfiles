@@ -1,5 +1,6 @@
 # swayidle (locker: gtklock): lock after 10 min, monitors off after 15 min, lock before sleep.
 # wlopm works on any wlroots compositor that supports output power management (Mango does).
-timeout 600 'gtklock -d'
-timeout 900 'wlopm --off "*"' resume 'wlopm --on "*"'
+# `caffeine held ||`: skip lock / monitors off while caffeine keeps the screen on (~/.config/caffeine).
+timeout 600 '~/.config/caffeine/caffeine held || gtklock -d'
+timeout 900 '~/.config/caffeine/caffeine held || wlopm --off "*"' resume 'wlopm --on "*"'
 before-sleep 'gtklock -d'

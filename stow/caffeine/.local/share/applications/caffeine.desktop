@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Caffeine
+Comment=Keep awake: toggle off / indefinite (~/.config/caffeine)
+Icon=preferences-desktop-screensaver
+Exec=sh -c "~/.config/caffeine/caffeine toggle"
+Keywords=caffeine;awake;inhibit;idle;sleep;mugcup;
+Categories=Utility;

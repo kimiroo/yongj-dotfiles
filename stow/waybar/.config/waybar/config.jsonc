@@ -2,7 +2,7 @@
 // Waybar for Mango.
 //   left:   user-name launcher (dropdown app menu) | tags | layout | now playing
 //   center: focused window title
-//   right:  tray | gtk light/dark, bluetooth | numbers: cpu | gpu | memory | network | volume (monospace) | clock | notifications | power
+//   right:  tray | caffeine, gtk light/dark, bluetooth | numbers: cpu | gpu | memory | network | volume (monospace) | clock | notifications | power
 // Style: style.css (palette: ~/.config/theme/colors.css).
 // Icons: wrapped in <span font_family='Font Awesome 7 Free'> because Pretendard has its own
 // glyphs on some of the same code points (e.g. U+F026-F028) and would otherwise draw those.
@@ -12,7 +12,7 @@
 
     "modules-left": ["custom/launcher", "mango/workspaces", "mango/layout", "mpris"],
     "modules-center": ["mango/window"],
-    "modules-right": ["tray", "custom/gtk-mode", "bluetooth", "custom/sep#0",
+    "modules-right": ["tray", "custom/caffeine", "custom/gtk-mode", "bluetooth", "custom/sep#0",
                       "cpu", "custom/sep#1", "custom/gpu", "custom/sep#2", "memory", "custom/sep#3",
                       "network", "custom/sep#4", "pulseaudio", "custom/sep#5",
                       "clock", "custom/notification", "custom/power"],
@@ -101,6 +101,18 @@
         "format": "<span font_family='Font Awesome 7 Free'></span>{percentage:>3}%",
         "tooltip": false,
         "on-click": "$HOME/.config/shell-popups/open sysinfo mem"
+    },
+
+    // Caffeine (keep awake, ~/.config/caffeine): cup icon, blue + time left when on.
+    // Click = panel (indefinite / presets / custom / keep screen on), right-click = config.json "right_click".
+    "custom/caffeine": {
+        "exec": "$HOME/.config/caffeine/caffeine waybar",
+        "return-type": "json",
+        "interval": 30,
+        "signal": 9,
+        "format": "<span font_family='Font Awesome 7 Free'>\uf0f4</span>{}",
+        "on-click": "$HOME/.config/shell-popups/open caffeine",
+        "on-click-right": "$HOME/.config/caffeine/caffeine right-click"
     },
 
     // GTK light/dark toggle (~/.config/gtk-mode). Super+Shift+D does the same.
