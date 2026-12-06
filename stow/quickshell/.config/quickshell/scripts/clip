@@ -1,0 +1,30 @@
+#!/bin/sh
+# clip: clipboard history actions for the Quickshell clipboard popup (popups/Clipboard.qml, Super+V).
+#   clip paste <cliphist line>   copy that entry, then paste it into the window that gets the focus back,
+#                                like Windows Win+V: Ctrl+Shift+V for terminals, Ctrl+V for the rest
+#   clip copy <cliphist line>    copy only
+#   clip delete <cliphist line>  remove it from the history
+#   clip wipe                    remove everything
+# Needs: cliphist (`wl-paste --watch cliphist store` runs from Mango), wl-clipboard, wtype; mmsg + jq.
+# (The pasting part came from the old stow/cliphist-paste module.)
+
+# Windows whose app_id matches this (case-insensitive regex) get Ctrl+Shift+V.
+TERMINALS="${CLIP_TERMINALS:-ghostty|foot|kitty|alacritty|wezterm|konsole|gnome-terminal|ptyxis|xterm}"
+# Wait for the popup to close and the focus to return (seconds).
+DELAY="${CLIP_DELAY:-0.2}"
+
+case "$1" in
+    paste|copy)
+        printf '%s\n' "$2" | cliphist decode | wl-copy || exit 1
+        [ "$1" = copy ] && exit 0
+        sleep "$DELAY"
+        app=$(mmsg get focusing-client 2>/dev/null | jq -r '.appid // empty' 2>/dev/null)
+        if printf '%s' "$app" | grep -qiE "$TERMINALS"; then
+            wtype -M ctrl -M shift v -m shift -m ctrl
+        else
+            wtype -M ctrl v -m ctrl
+        fi ;;
+    delete) printf '%s\n' "$2" | cliphist delete ;;
+    wipe) cliphist wipe ;;
+    *) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac

@@ -7,7 +7,7 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
     echo "이 폴더를 ~/.config/fuzzel-spotlight 에 두고 실행하세요 (현재: $DIR)" >&2; exit 1; }
 
 missing=""
-for c in python3 fuzzel plocate updatedb gio xdg-open; do
+for c in python3 plocate updatedb gio; do
     command -v "$c" >/dev/null 2>&1 || missing="$missing $c"
 done
 python3 -c 'import tomllib' 2>/dev/null || missing="$missing python>=3.11"

@@ -31,30 +31,30 @@ sudo dnf copr enable scottames/ghostty
 ### Fedora 공식
 | 패키지 | 용도 | 비고 |
 |---|---|---|
-| waybar | 바 | |
-| fontawesome-7-free-fonts | Waybar 아이콘 글꼴 | |
-| fuzzel | 런처, 클립보드 목록 | |
+| quickshell | 셸 UI: 바·팝업·런처·클립보드 창·알림·잠금 화면 (`stow/quickshell`) | 12-07부터. waybar·fuzzel·SwayNotificationCenter 대체 |
+| fontawesome-7-free-fonts | 바 아이콘 글꼴 | |
+| wlrctl | 로그인 화면에서 마우스를 주 모니터 가운데로 | |
+| ddcutil | 모니터 밝기(DDC/CI, 바 디스플레이 팝업) | 선택 |
 | fcitx5, fcitx5-hangul, fcitx5-configtool, fcitx5-gtk, fcitx5-qt | 한글 입력 | |
-| SwayNotificationCenter | 알림 + 기록 패널 | |
-| cliphist, wl-clipboard, wtype, jq | 클립보드 기록, cliphist-paste 모듈 | |
+| cliphist, wl-clipboard, wtype, jq | 클립보드 기록, Quickshell 클립보드 창(바로 붙여넣기) | |
 | grim, slurp | 스크린샷 (slurp는 화면 공유 모니터 선택에도) | |
 | gtklock, swayidle, wlopm | 잠금, 자동 잠금, 모니터 끄기 | |
 | swaylock | 비상용 잠금 | |
 | playerctl | 미디어 키 | |
 | mate-polkit | 관리자 암호 창 | |
 | xdg-desktop-portal-wlr | 화면 공유/스크린샷 portal (Mango 기본 portal 설정이 요구) | |
-| plocate, python3, glib2, xdg-utils | fuzzel-spotlight 모듈 | Workstation 기본 |
+| plocate, python3, glib2 | 런처 파일 검색(fuzzel-spotlight 모듈) | Workstation 기본 |
 | stow | dotfiles 링크 (`desktop-baseline/stow/`) | |
 | snapper, libdnf5-plugin-actions | 시스템 스냅샷 (README 4.6) | |
 
 ```sh
 sudo dnf install mangowm ghostty \
-  waybar fontawesome-7-free-fonts fuzzel \
+  quickshell fontawesome-7-free-fonts wlrctl ddcutil \
   fcitx5 fcitx5-hangul fcitx5-configtool fcitx5-gtk fcitx5-qt \
-  SwayNotificationCenter cliphist wl-clipboard wtype jq \
+  cliphist wl-clipboard wtype jq \
   grim slurp gtklock swayidle wlopm swaylock playerctl \
   mate-polkit xdg-desktop-portal-wlr \
-  plocate python3 glib2 xdg-utils \
+  plocate python3 glib2 \
   snapper libdnf5-plugin-actions stow
 ```
 
@@ -70,7 +70,8 @@ sudo dnf install mangowm ghostty \
 ## 4. 설치 후
 
 - `~/.config/desktop-baseline`을 복원(git clone 등)
-- 링크: `stow -d ~/.config/desktop-baseline/stow -t ~ mango waybar swayidle fuzzel fuzzel-spotlight cliphist-paste`
+- 링크: `stow -d ~/.config/desktop-baseline/stow -t ~ $(ls ~/.config/desktop-baseline/stow)`
+- Quickshell 서비스: `systemctl --user link ~/.config/quickshell/systemd/quickshell.service`
 - fcitx5: fcitx5를 끈 상태에서 `snapshots/fcitx5/`를 `~/.config/fcitx5/`로 복사
 - 모듈 설치: `~/.config/fuzzel-spotlight/install.sh`
 - snapper 설정: README 4.6 (`system/`의 파일 사용)

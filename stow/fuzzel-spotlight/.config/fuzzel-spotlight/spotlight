@@ -1,8 +1,9 @@
 #!/usr/bin/env -S python3 -I
-"""fuzzel-spotlight: app launcher + on-demand file search for fuzzel.
+"""fuzzel-spotlight: the file search behind the Quickshell launcher (Super+Space, "f " / "'" + name).
+(The name is historical: it began as a fuzzel launcher; that part was removed on 2026-12-07,
+the launcher window is ~/.config/quickshell/popups/Launcher.qml.)
 
 Usage:
-  spotlight                     open the launcher (apps; type "f <query>" for files)
   spotlight --search QUERY...   print file search results (no GUI)
   spotlight --search-typed QUERY...   same, each line "d<TAB>path" (folder) or "f<TAB>path"
                                 (the Quickshell launcher, ~/.config/quickshell/popups/Launcher.qml)
@@ -16,15 +17,11 @@ See README.md in this folder for details.
 import fcntl
 import hashlib
 import os
-import re
-import shlex
-import shutil
 import signal
 import subprocess
 import sys
 import time
 import tomllib
-import unicodedata
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 HOME = os.path.expanduser("~")
@@ -32,16 +29,12 @@ CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".ca
                      "fuzzel-spotlight")
 
 DEFAULTS = {
-    "terminal": ["ghostty", "-e"],
-    "prefixes": ["f ", "file:"],
     "max_results": 500,
     "show_hidden": False,
     "exclude_names": ["node_modules", ".git", "$RECYCLE.BIN", "System Volume Information"],
     "external_roots": ["~/tmp_mnt"],
     "system_db": "/var/lib/plocate/plocate.db",
     "wait_for_update": 3.0,
-    "launcher_width": 40,
-    "results_width": 70,
 }
 
 # Filesystems never worth indexing (virtual/pseudo). Network filesystems are
@@ -168,136 +161,6 @@ def plocate(dbs, terms):
     return [p for p in res.stdout.decode("utf-8", "surrogateescape").split("\0") if p]
 
 
-# ------------------------------------------------------------------- apps ---
-
-def app_dirs():
-    data_home = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local/share")
-    data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
-    for d in [data_home] + data_dirs.split(":"):
-        if d:
-            yield os.path.join(d, "applications")
-
-
-def parse_desktop(path):
-    entry, in_main = {}, False
-    try:
-        with open(path, encoding="utf-8", errors="replace") as f:
-            for line in f:
-                line = line.strip()
-                if line.startswith("["):
-                    in_main = line == "[Desktop Entry]"
-                elif in_main and "=" in line and not line.startswith("#"):
-                    k, v = line.split("=", 1)
-                    entry.setdefault(k.strip(), v.strip())
-    except OSError:
-        return None
-    return entry
-
-
-def shown(e, desktops):
-    if e.get("Type") != "Application" or not e.get("Name"):
-        return False
-    if e.get("NoDisplay", "").lower() == "true" or e.get("Hidden", "").lower() == "true":
-        return False
-    only = {x.lower() for x in e.get("OnlyShowIn", "").split(";") if x}
-    if only and not (only & desktops):
-        return False
-    if {x.lower() for x in e.get("NotShowIn", "").split(";") if x} & desktops:
-        return False
-    tryexec = e.get("TryExec")
-    return not tryexec or bool(shutil.which(tryexec) or os.access(tryexec, os.X_OK))
-
-
-def collect_apps():
-    desktops = {d.lower() for d in os.environ.get("XDG_CURRENT_DESKTOP", "").split(":") if d}
-    seen, apps = set(), {}
-    for d in app_dirs():
-        if not os.path.isdir(d):
-            continue
-        for root, _, files in os.walk(d):
-            for fn in sorted(files):
-                if not fn.endswith(".desktop"):
-                    continue
-                path = os.path.join(root, fn)
-                app_id = os.path.relpath(path, d).replace(os.sep, "-")
-                if app_id in seen:  # user entries override system ones
-                    continue
-                seen.add(app_id)
-                e = parse_desktop(path)
-                if e and shown(e, desktops):
-                    name = clean(e["Name"])
-                    if name in apps:  # keep names unique
-                        name = f"{name} ({app_id.removesuffix('.desktop')})"
-                    apps[name] = (path, e)
-    return apps
-
-
-# --------------------------------------------------------------- launching ---
-
-def clean(s):
-    return unicodedata.normalize("NFC", s).replace("\n", " ").replace("\0", "")
-
-
-def detach(cmd):
-    subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True, cwd=HOME)
-
-
-def launch_app(path, e, cfg):
-    if e.get("Terminal", "").lower() == "true":
-        cmd = re.sub(r"%[a-zA-Z%]", "", e.get("Exec", "")).strip()
-        if cmd:
-            detach(list(cfg["terminal"]) + shlex.split(cmd))
-    else:
-        detach(["gio", "launch", path])
-
-
-def fuzzel(args, entries):
-    res = subprocess.run(["fuzzel", "--dmenu"] + args, input="".join(entries).encode(),
-                         stdout=subprocess.PIPE)
-    return res.returncode, res.stdout.decode("utf-8", "surrogateescape").rstrip("\n")
-
-
-def file_query(text, cfg):
-    for p in cfg["prefixes"]:
-        if text.lower().startswith(p.lower()):
-            return text[len(p):].strip()
-    return None
-
-
-def show_results(query, cfg):
-    results = search(query, cfg)
-    if not results:
-        fuzzel(["--prompt-only", f"No results: {query}  "], [])
-        return
-    shown_paths = [("~" + p[len(HOME):]) if p.startswith(HOME + "/") else p for p in results]
-    rc, out = fuzzel(["--index", "--only-match", "--no-sort",
-                      "--width", str(cfg["results_width"]), "--prompt", f"{query}> "],
-                     [clean(s) + "\n" for s in shown_paths])
-    if rc == 0 and out.isdigit() and int(out) < len(results):
-        detach(["xdg-open", results[int(out)]])
-
-
-def launcher(cfg):
-    # Refresh the home index in the background while the user types.
-    detach([sys.executable, "-I", os.path.realpath(__file__), "--update", "home"])
-    apps = collect_apps()
-    entries = [f"{name}\0icon\x1f{e.get('Icon', 'application-x-executable')}\n"
-               for name, (_, e) in apps.items()]
-    rc, out = fuzzel(["--cache", os.path.join(CACHE, "apps.cache"),
-                      "--width", str(cfg["launcher_width"]), "--prompt", "> ",
-                      "--placeholder", f"Search apps, or {cfg['prefixes'][0].strip()} file name"],
-                     entries)
-    if rc != 0 or not out:
-        return
-    q = file_query(out, cfg)
-    if q is not None:
-        if q:
-            show_results(q, cfg)
-    elif out in apps:
-        launch_app(*apps[out], cfg)
-
-
 def status(cfg):
     def age(p):
         if not os.path.exists(p):
@@ -328,8 +191,6 @@ def main():
             print(("d" if os.path.isdir(p) else "f") + "\t" + p)
     elif args[:1] == ["--status"]:
         status(cfg)
-    elif not args:
-        launcher(cfg)
     else:
         print(__doc__.strip())
         sys.exit(2)

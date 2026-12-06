@@ -2,10 +2,10 @@
 
 Windows용 mugcup(https://github.com/kimiroo/mugcup)을 참고한 간소판. 추가 패키지 없음.
 
-- **Waybar** 컵 아이콘: 꺼짐 = 흐림, 켜짐 = 파랑 + 남은 시간(`42m`, 무기한은 `∞`)
+- **바** 컵 아이콘: 꺼짐 = 흐림, 켜짐 = 파랑 + 남은 시간(`42m`, 무기한은 `∞`)
   - 좌클릭: 패널(무기한 / 프리셋 / 직접 입력 `1h30m`·`18:00` / 화면도 켜두기 / 끄기)
   - 우클릭: `config.json`의 `right_click` — `toggle`(꺼짐↔무기한, 기본) 또는 `cycle`(프리셋 순환)
-- **fuzzel**: `Caffeine` = 꺼짐↔무기한 토글
+- **런처**(Super+Space): `Caffeine` = 꺼짐↔무기한 토글
 - **CLI**: `~/.config/caffeine/caffeine help`
   (`start 30m`, `start until 18:00`, `start indefinite`, `start preset 1`, `stop`, `status`, `display off` …)
 

@@ -1,8 +1,8 @@
 #!/bin/sh
-# power: one entry point for session/power actions (Waybar power popup, fuzzel entries).
+# power: one entry point for session/power actions (bar power popup, Super+Shift+Esc menu, launcher entries).
 #   power lock | logout | suspend | hibernate | reboot | poweroff
 #   power init          run once at login (Mango exec_once): ask logind what this machine can do,
-#                       cache it, and create fuzzel entries only for the available actions
+#                       cache it, and create launcher (.desktop) entries only for the available actions
 #   power can <What>    yes / no / na for Suspend | Hibernate | Reboot | PowerOff (cached after init)
 # suspend/hibernate: swayidle's before-sleep hook locks the screen first (Quickshell lock screen).
 set -u
@@ -22,7 +22,7 @@ can() {
     fi
 }
 
-# fuzzel entry: action, name, icon, keywords, logind capability ("-" = always)
+# launcher entry: action, name, icon, keywords, logind capability ("-" = always)
 entry() {
     f="$APPS/power-$1.desktop"
     if [ "$5" != - ] && [ "$(can "$5")" != yes ]; then

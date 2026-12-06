@@ -1,4 +1,4 @@
-// Data shared by the bars on every monitor: numbers (scripts/barstat), caffeine, GTK mode, notifications.
+// Data shared by the bars on every monitor: numbers (scripts/barstat), caffeine, GTK mode (notifications: Notifs.qml).
 pragma Singleton
 import Quickshell
 import Quickshell.Io
@@ -38,15 +38,4 @@ Singleton {
         command: ["sh", "-c", "gsettings get org.gnome.desktop.interface color-scheme; exec gsettings monitor org.gnome.desktop.interface color-scheme"]
         stdout: SplitParser { onRead: line => d.dark = line.includes("prefer-dark") }
     }
-
-    // swaync: {"text": count, "class": "none|notification|dnd-..."} per change
-    property var notif: null
-    Process {
-        id: nc
-        running: true
-        command: ["swaync-client", "-swb"]
-        stdout: SplitParser { onRead: line => { try { d.notif = JSON.parse(line); } catch (e) {} } }
-        onRunningChanged: if (!running) ncRetry.start()
-    }
-    Timer { id: ncRetry; interval: 3000; onTriggered: nc.running = true }
 }

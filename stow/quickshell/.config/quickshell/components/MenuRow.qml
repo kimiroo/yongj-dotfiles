@@ -57,6 +57,7 @@ Item {
         }
         Text {
             text: row.text
+            textFormat: Text.PlainText   // names, clipboard text: never markup
             elide: Text.ElideRight
             Layout.maximumWidth: row.maxTextWidth
             font.family: Theme.font; font.pixelSize: Theme.size

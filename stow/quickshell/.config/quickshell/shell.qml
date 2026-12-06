@@ -1,7 +1,9 @@
 // desktop-baseline shell (Quickshell): the top bar (Bar.qml, one per monitor) and its popups.
 // Popups open from the bar or over IPC:
-//   qs ipc call popups toggle <name> <arg>     (~/.config/shell-popups/open routes here)
+//   qs ipc call popups toggle <name> <arg>
 //   qs ipc call popups close
+// Keys (Mango): Super+Space launcher, Super+V clipboard, Super+Shift+N notifications,
+// Super+Shift+Escape power-menu, Super+Shift+S screenshot.
 // One popup at a time; the same request again closes it; another request replaces it.
 // While a popup is open every screen has a transparent full-screen layer (below the bar): clicking any of
 // them or Esc closes it. The windows stay while you switch popups; each holds two panel slots and a new popup
@@ -26,7 +28,8 @@ ShellRoot {
     readonly property var popups: ({
         "app-menu": appMenu, "volume": volume, "bluetooth": bluetooth, "network": network, "media": media,
         "sysinfo": sysinfo, "power": power, "caffeine": caffeine, "screenshot": screenshot, "tray-menu": trayMenu,
-        "launcher": launcher, "display": display
+        "launcher": launcher, "display": display, "clipboard": clipboard, "notifications": notifications,
+        "power-menu": powerMenu
     })
     Component { id: appMenu; AppMenu {} }
     Component { id: volume; Volume {} }
@@ -40,6 +43,13 @@ ShellRoot {
     Component { id: trayMenu; TrayMenu {} }
     Component { id: launcher; Launcher {} }
     Component { id: display; Display {} }
+    Component { id: clipboard; Clipboard {} }
+    Component { id: notifications; Notifications {} }
+    Component { id: powerMenu; PowerMenu {} }
+
+    // notification daemon (Notifs.qml, replaces swaync) + its toasts; touching Notifs starts the server
+    readonly property int notifCount: Notifs.count
+    Toasts {}
 
     // the lock screen (replaces gtklock): qs ipc call lock lock / scripts/lock
     Lock {}

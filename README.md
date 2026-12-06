@@ -13,17 +13,16 @@ desktop-baseline/
 ├── docs/apps.md     새 설치용 앱 목록 (셸/WM 관련)
 ├── stow/            GNU stow 패키지. 홈 디렉터리 구조 그대로, ~/... 자리에 링크로 걸림
 │   ├── mango/.config/mango/config.conf
-│   ├── waybar/.config/waybar/config.jsonc
+│   ├── quickshell/.config/quickshell/        (바·팝업·런처·클립보드·알림·잠금 화면)
 │   ├── swayidle/.config/swayidle/config
-│   ├── fuzzel/.config/fuzzel/fuzzel.ini
-│   ├── fuzzel-spotlight/.config/fuzzel-spotlight/   (모듈, 폴더째 링크)
-│   └── cliphist-paste/.config/cliphist-paste/       (모듈, 폴더째 링크)
+│   ├── fuzzel-spotlight/.config/fuzzel-spotlight/   (파일 검색 색인, 런처가 씀)
+│   └── ... (모듈마다 폴더 하나: 아래 2장)
 ├── snapshots/fcitx5/  링크로 못 쓰는 설정의 복사본 (fcitx5는 저장할 때 파일을 새로 만들어 링크가 끊김)
 ├── system/          /etc 파일 사본 (fstab, updatedb.conf, snapper, dnf actions)
 └── archive/         안 쓰는 설정 보관 (rofi, Vicinae, Mango 최초 설정)
 ```
 
-**링크 걸기 (새 설치 포함)**: `stow -d ~/.config/desktop-baseline/stow -t ~ mango waybar swayidle fuzzel fuzzel-spotlight cliphist-paste`
+**링크 걸기 (새 설치 포함)**: `stow -d ~/.config/desktop-baseline/stow -t ~ $(ls ~/.config/desktop-baseline/stow)`
 (`-n -v`를 붙이면 바꾸지 않고 미리 보기. 해제는 `-D`). 대상 자리에 일반 파일이 있으면 stow가 멈추므로 먼저 치울 것.
 
 마지막 갱신: 2026-12-06
@@ -80,10 +79,10 @@ desktop-baseline/
 | 컴포지터 | Mango 0.19.10 (`mangowm`, Terra 저장소) |
 | 터미널 | ghostty 1.4.0 (COPR `scottames/ghostty`) |
 | 입력기 | fcitx5 5.1.23 + fcitx5-hangul (오른쪽 Alt = 한/영. 왼쪽 Shift 임시 전환(기본값 AltTriggerKeys)은 끔, 12-06) |
-| 바 | Quickshell 0.2.1 (12-07부터. Waybar 0.16.0은 꺼 둠, 되돌리기용으로 `stow/waybar` 유지) |
-| 런처 | fuzzel 1.15.0 + [fuzzel-spotlight 모듈](stow/fuzzel-spotlight/.config/fuzzel-spotlight/README.md) |
-| 알림 | SwayNotificationCenter (swaync) 0.12.6 — 기록 패널 |
-| 클립보드 | cliphist 0.7.0 + [cliphist-paste 모듈](stow/cliphist-paste/.config/cliphist-paste/README.md) (Super+V → 고르면 바로 붙여넣기) |
+| 셸 UI | [Quickshell 0.2.1](stow/quickshell/.config/quickshell/README.md): 바·팝업·런처·클립보드·알림·잠금 화면 (12-07. Waybar·swaync·fuzzel·셸 팝업 대체, 그 모듈들은 git 기록에만) |
+| 런처 | Quickshell 런처(Super+Space) + 파일 검색 색인 [fuzzel-spotlight 모듈](stow/fuzzel-spotlight/.config/fuzzel-spotlight/README.md) |
+| 알림 | Quickshell 알림 서버(토스트 + 바 종 아이콘의 알림 센터, 방해 금지) |
+| 클립보드 | cliphist 0.7.0 + Quickshell 클립보드 창(Super+V → 고르면 바로 붙여넣기) |
 | 잠금/유휴 | Quickshell 잠금 화면(비상용 gtklock) + swayidle, 모니터 끄기 wlopm (swaylock은 비상용으로 남김) |
 | 스크린샷 | grim + slurp |
 | 암호 창(polkit) | mate-polkit |
@@ -93,14 +92,13 @@ desktop-baseline/
 
 | 모듈 | 위치 | 상태 |
 |---|---|---|
-| fuzzel-spotlight | `stow/fuzzel-spotlight/` (링크 `~/.config/fuzzel-spotlight`) | 시제품. 앱 런처 + `f 검색어` 파일 검색(plocate 색인, systemd 타이머) |
-| cliphist-paste | `stow/cliphist-paste/` (링크 `~/.config/cliphist-paste`) | 시제품. 윈도우 Win+V처럼 클립보드 기록에서 골라 바로 붙여넣기(cliphist + fuzzel + wtype) |
-| quickshell | `stow/quickshell/` (`~/.config/quickshell`) | 셸 UI(Quickshell/QML): 앱 메뉴(맥식)·바 팝업 8개. `open`이 IPC로 부름. 옮기는 중(런처·바는 다음) |
+| fuzzel-spotlight | `stow/fuzzel-spotlight/` (링크 `~/.config/fuzzel-spotlight`) | 런처의 파일 검색(`f 검색어`, plocate 색인, systemd 타이머). 이름만 옛것 |
+| quickshell | `stow/quickshell/` (`~/.config/quickshell`) | 셸 UI(Quickshell/QML): 바, 앱 메뉴, 바 팝업, 런처, 클립보드, 알림, 키보드 전원 메뉴, 디스플레이(밝기·끄기), 잠금 화면 |
 | screenshot | `stow/screenshot/` (`~/.config/screenshot`) | 캡처: Super+Shift+S 선택 창(자유/창/모니터/전체), Super+PrtScr 모니터 저장+복사, PrtScr 모니터 복사 |
 | wallpaper | `stow/wallpaper/` (`~/.config/wallpaper`) | 배경화면 하나로 바탕화면(swaybg)·잠금 화면(Quickshell)·로그인 화면. `wallpaper set <이미지>` (jxl 등 → PNG). 지금은 Fedora 45 기본(밤) 임시 |
-| wine-sni-bridge | `stow/wine-sni-bridge/` (`~/.config/wine-sni-bridge`) | Wine/Proton 옛 트레이 아이콘 → Waybar 트레이 (외부 단일 파이썬 파일, 커밋 고정) |
-| power | `stow/power/` (`~/.config/power`) | 잠금·로그아웃·절전·재부팅·종료. Waybar 전원 버튼 팝업 + fuzzel 항목(로그인 때 가능한 것만 생성) |
-| caffeine | `stow/caffeine/` (`~/.config/caffeine`) | 잠들지 않게(mugcup 리눅스판). 무기한/프리셋/직접 입력/시각까지, 화면도 켜두기. Waybar 컵 아이콘 + 팝업 + CLI |
+| wine-sni-bridge | `stow/wine-sni-bridge/` (`~/.config/wine-sni-bridge`) | Wine/Proton 옛 트레이 아이콘 → 바 트레이 (외부 단일 파이썬 파일, 커밋 고정) |
+| power | `stow/power/` (`~/.config/power`) | 잠금·로그아웃·절전·재부팅·종료. 바 전원 버튼·Super+Shift+Esc 메뉴 + 런처 항목(로그인 때 가능한 것만 생성) |
+| caffeine | `stow/caffeine/` (`~/.config/caffeine`) | 잠들지 않게(mugcup 리눅스판). 무기한/프리셋/직접 입력/시각까지, 화면도 켜두기. 바 컵 아이콘 + 팝업 + CLI |
 
 ---
 
@@ -118,12 +116,12 @@ desktop-baseline/
 | fcitx5, fcitx5-hangul 등 | fedora | 한글 입력 | |
 | ~~vicinae 0.31.0~~ | COPR `quadratech188/vicinae` | 런처 실험 | **삭제함**(패키지+COPR). 5.4 참고 |
 | ~~rofi 2.1.0~~ | updates | 런처 실험 | **삭제함**. 5.5 참고 |
-| SwayNotificationCenter | fedora | 알림 + 기록 패널 | mako/dunst 대신: 지난 알림 목록 패널, Waybar 연동. 4.5 |
+| SwayNotificationCenter | fedora | ~~알림 + 기록 패널~~ 12-07부터 안 씀(Quickshell), 제거 예정 | mako/dunst 대신: 지난 알림 목록 패널, Waybar 연동. 4.5 |
 | cliphist | fedora | 클립보드 기록 | 이미지 포함, 디스크에 저장. 4.5 |
 | xdg-desktop-portal-wlr | updates | 화면 공유/스크린샷 portal | `/usr/share/xdg-desktop-portal/mango-portals.conf`가 ScreenCast/Screenshot에 `wlr`을 지정 |
 | mate-polkit | fedora | 관리자 암호 창 | 추가 의존성 없음(306KB). lxpolkit는 GTK2 13MB를 끌고 옴, polkit-gnome/hyprpolkitagent는 Fedora에 없음 |
 | grim, slurp | fedora | 스크린샷 | slurp는 portal-wlr의 모니터 선택에도 쓰임 |
-| wtype | fedora | 붙여넣기 키 대신 누르기 | cliphist-paste 모듈용 |
+| wtype | fedora | 붙여넣기 키 대신 누르기 | Quickshell 클립보드(`scripts/clip`)용 |
 | swayidle | fedora | 자동 잠금 | swaylock은 원래 설치돼 있었음 |
 | gtklock | fedora | 잠금 화면(12-07부터 비상용: Quickshell이 꺼져 있을 때) | swaylock은 원 하나뿐이라 시계·비밀번호 칸이 있는 gtklock으로. 기본 모양(CSS 없음). swaylock-effects는 Terra에만, hyprlock은 둘 다 없음 |
 | wlrctl | fedora | 로그인 화면에서 마우스를 주 모니터 가운데로(가상 포인터) | `/usr/local/bin/greeter`. 모니터 모드 전환 때 포인터가 다른 모니터로 밀려나서 |
@@ -199,8 +197,8 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 |---|---|
 | `exec_once=fcitx5 -d --replace` | **버그 수정.** 원래 `exec_once=exec_once=fcitx5 ...`로 키워드가 두 번 들어가 fcitx5가 자동 실행되지 않았음 |
 | ~~`exec_once=waybar`~~ | 12-07 뺌: 바는 Quickshell(`exec_once=qs -d -n`) |
-| `bind=SUPER,space,spawn_shell,$HOME/.config/fuzzel-spotlight/spotlight` | 메인 런처 |
-| `exec_once=swaync`, `exec_once=/usr/libexec/polkit-mate-authentication-agent-1`, `exec_once=wl-paste --watch cliphist store`, `exec_once=swayidle -w` | 데스크톱 서비스 자동 실행 (4.5) |
+| `bind=SUPER,space,spawn_shell,qs ipc call popups toggle launcher ""` | 메인 런처 (12-07까지 fuzzel-spotlight) |
+| ~~`exec_once=swaync`~~ (12-07 뺌: 알림은 Quickshell), `exec_once=/usr/libexec/polkit-mate-authentication-agent-1`, `exec_once=wl-paste --watch cliphist store`, `exec_once=swayidle -w` | 데스크톱 서비스 자동 실행 (4.5) |
 | Super+Shift+N, Super+V, Print, Shift+Print, Super+Esc, 미디어 키 | 단축키 (4.5 표) |
 | `border_radius=6` → `0` | **NVIDIA 찌꺼기 해결(확정, 2026-12-06).** RTX 4070 Ti SUPER, 드라이버 620.73. 증상: 창 테두리에 하얀 점/선이 붙고, 커서 깜빡임·마우스 이동·포커스 변경 때 같이 바뀌거나 깜빡임. 스크린샷에는 안 찍히고 찍는 순간 사라짐. 원인은 둥근 모서리(Mango는 scenefx로 그림). 애니메이션은 무관(켠 채로 확인) |
 | (시도했지만 효과 없음) | `WLR_SCENE_DEBUG_DAMAGE=rerender`, `WLR_RENDER_NO_EXPLICIT_SYNC=1`, `WLR_SCENE_DISABLE_DIRECT_SCANOUT=1`, `WLR_NO_HARDWARE_CURSORS=1`. Mango의 `env=`는 시작 후 적용돼 wlroots 시작 시 읽는 값엔 너무 늦음 → `~/.config/environment.d/*.conf`로 넣어야 함(`/proc/<mango pid>/environ`로 확인). 효과가 없어 파일은 삭제. 단계별 내용은 git 기록(`NVIDIA 찌꺼기` 커밋들) |
@@ -215,7 +213,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 백업: 작업 전 최초 상태는 `archive/mango/config.conf.original`. 중간 백업 7개
 (`config.conf.bak-20261206-*`)는 2026-12-06에 삭제. 그 뒤의 단계별 상태는 git 기록에 있음(`git log --follow -- stow/mango/.config/mango/config.conf`).
 
-### 4.2 Waybar — `~/.config/waybar/config.jsonc` (12-07부터 꺼 둠: Quickshell 바로 대체, 아래는 기록)
+### 4.2 Waybar — `~/.config/waybar/config.jsonc` (12-07 삭제: Quickshell 바로 대체, 아래는 기록. 파일은 git 기록에)
 
 저장소: `stow/waybar/.config/waybar/config.jsonc`(링크).
 
@@ -238,7 +236,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 - 스타일(CSS)은 시스템 기본(`/etc/xdg/waybar/style.css`). 꾸미기는 나중에.
 - 적용: `pkill -x waybar` 후 `waybar` 재실행(로그인 시에는 Mango `exec_once=waybar`).
 
-### 4.3 fuzzel — `~/.config/fuzzel/fuzzel.ini` (새로 만듦)
+### 4.3 fuzzel — `~/.config/fuzzel/fuzzel.ini` (12-07 삭제: 런처는 Quickshell, 아래는 기록)
 
 저장소: `stow/fuzzel/.config/fuzzel/fuzzel.ini`(링크). 내용은 `terminal=ghostty -e` 한 줄
 (터미널 앱을 ghostty로 열기). 모양은 기본값.
@@ -274,8 +272,10 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 
 | 키 | 동작 | 명령 |
 |---|---|---|
-| Super+Shift+N | 알림 패널 열기/닫기 | `swaync-client -t -sw` |
-| Super+V | 클립보드 기록 → fuzzel로 선택 → **바로 붙여넣기** | `~/.config/cliphist-paste/cliphist-paste`(→ `stow/`) (모듈 README 참고. 처음엔 클립보드에 넣기만 하는 한 줄 명령이었음) |
+| Super+Space | 런처: 앱 찾기, `f `/`'` + 이름 = 파일 | `qs ipc call popups toggle launcher ""` |
+| Super+Shift+N | 알림 센터 열기/닫기 (바 종 아이콘, 우클릭 = 방해 금지) | `qs ipc call popups toggle notifications ""` |
+| Super+V | 클립보드 기록 → 골라 Enter → **바로 붙여넣기** (Shift+Enter 복사만, Del 지우기) | `qs ipc call popups toggle clipboard ""` (붙여넣기 `~/.config/quickshell/scripts/clip`, 12-07까지 cliphist-paste 모듈) |
+| Super+Shift+Esc | 키보드 전원 메뉴(가운데, ↑↓/JK·Enter, L E S H R P) | `qs ipc call popups toggle power-menu ""` |
 | Print | 영역 선택 캡처 | `slurp` → `grim` → `~/Pictures/Screenshots/날짜_시간.png` + 클립보드 + 알림. Esc=취소 |
 | Shift+Print | 전체 화면(두 모니터) 캡처 | 위와 같음, 영역 선택 없이 |
 | Super+Esc | 지금 잠금 | `~/.config/quickshell/scripts/lock` |
@@ -294,8 +294,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 - **cliphist**: 기본값(최대 750개, `~/.cache/cliphist/db`). 비밀번호 관리자 등이 "민감"으로 표시한 복사는
   기록 안 함(`CLIPBOARD_STATE=sensitive`, `wl-copy --sensitive`로 확인). 클립보드는 cliphist 하나로 정함 —
   fcitx5 클립보드는 모양이 마음에 안 들어 끔(4.4).
-- **swaync**: 설정 파일 없이 기본값(`/etc/xdg/swaync/config.json`). D-Bus 자동 실행도 되지만 로그인 시 바로 뜨게
-  `exec_once`.
+- **알림**: Quickshell이 알림 서버(`Notifs.qml`). 12-07까지 swaync(지금은 안 씀, 패키지 제거 가능).
 - **polkit**: mate-polkit은 `/etc/xdg/autostart`에 항목이 있지만 Mango는 XDG autostart를 실행하지 않으므로
   `exec_once`.
 - **화면 공유**: portal-wlr은 설치만. 공유 시작 시 slurp로 공유할 모니터를 클릭해 고름.
@@ -473,7 +472,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] GTK 테마: 라이트/다크 전환 시 GTK3·GTK4 앱 색과 직각, Firefox(재시작 후) 색
 - [ ] 잠금 화면(Quickshell, 12-07): Super+Esc → 클릭/키 → 비밀번호 틀림 "Wrong password" → 맞으면 풀림, 두 모니터 다 덮임, 10분 자동 잠금·절전 전 잠금
 - [ ] 모니터 절전에서 깨어난 뒤 배치 유지(kanshi 프로필)
-- [ ] 로그인 직후 `power init` 실행됨(fuzzel에 전원 항목 5개)
+- [ ] 로그인 직후 `power init` 실행됨(런처에서 "reboot" 등 전원 항목이 찾아짐)
 - [ ] Wine/Proton 트레이: 다리 프로그램 자기 창이 4번 태그에 깔리던 문제 → 특수 태그 0에 숨기는 규칙(12-06, 가짜 아이콘으로 확인).
   Alt+Tab 목록에 `wine-sni-bridge`가 끼는지 확인. 주의: 게임 실행 중에 다리를 재시작하면 Wine이 다시 붙지 않고 옛 작은 창을 띄움 → 게임 재시작
 - [ ] Wine/Proton 트레이(`stow/wine-sni-bridge`): 카카오톡·넥슨 NGS 아이콘이 따로 큰 창 대신 Waybar 트레이에 뜨는지, 좌/우클릭 동작, 아이콘 색
@@ -483,15 +482,17 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 **정할 것**
 - [ ] 남은 Alt 키 정리: Alt+Q 창 닫기, Alt+F/A/Z/X/E/\\, Alt+Enter 터미널, Ctrl+Alt+방향(크기), Ctrl+Shift+방향(이동) —
   써 보고 Super 쪽으로 옮길 것 / 남길 것 결정(초안: docs/keybindings.md)
-- [ ] **Super+Shift+Escape 전용 전원 메뉴**: 지금은 바 버튼과 같은 패널(마우스용). 키보드로 고르는 전용 화면으로 —
-  화면 가운데, ↑↓/HJKL·Enter·Esc, 항목별 글자 키(L 잠금, E 로그아웃, S 절전, R 재시작, P 끄기 등). 바 버튼 패널은 그대로
 - [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)
 
 **Quickshell로 옮기기** (`stow/quickshell`, 12-07 시작)
-- [x] 1 앱 메뉴(MATE식 옆 하위 메뉴, 검색) · [x] 2 바 팝업 8개 — 예전 GTK 팝업(`stow/shell-popups`)은 Quickshell이 안 떠 있을 때만 씀
-- [ ] 3 런처: spotlight(앱 + `'` 파일 검색) + 클립보드 기록. 한글 입력 확인 후. fuzzel은 완성될 때까지 유지
+- [x] 1 앱 메뉴(MATE식 옆 하위 메뉴, 검색) · [x] 2 바 팝업 8개
+- [x] 3 런처(앱 + `f `/`'` 파일 검색) + 클립보드 기록, 12-07
 - [x] 4a 바 교체: Waybar → Quickshell 바(트레이 + 우리 스타일 트레이 메뉴), 12-07. 툴팁은 아직 없음
-- [ ] 4b swaync(알림) 대체, 다 되면 Waybar·popupd·shell-popups·fuzzel 정리
+- [x] 4b 알림(swaync 대체) + 키보드 전원 메뉴 + 정리: `stow/waybar`·`swaync`·`fuzzel`·`shell-popups`(popupd)·`cliphist-paste` 삭제(12-07, git 기록에 있음)
+- [ ] **12-07 전환 확인**(한 번에): Super+Space 앱 실행·한글 입력·`f 이름` 파일 열기·Ctrl+Enter 폴더 / Super+V 붙여넣기(터미널은
+  Ctrl+Shift+V)·Shift+Enter·Del / `notify-send hi` 토스트(오른쪽 위, 6초, 호버 시 유지)·종 숫자·센터 Clear all·방해 금지(종에 빗금)·
+  `notify-send -u critical` 안 사라짐 / Super+Shift+Esc ↑↓·글자 키 / Super+Shift+S 선택 창 / 바 모니터 아이콘(밝기·끄기)
+- [ ] 패키지 정리(사용자): `sudo dnf remove waybar SwayNotificationCenter fuzzel` — 12-07 전환 확인 뒤
 - [ ] 바 툴팁(네트워크 SSID/IP, 블루투스 기기, 카페인 남은 시간 등 Waybar에 있던 것)
 - [ ] CPU·GPU·메모리 팝업(`popups/SysInfo.qml`) 레이아웃 더 보기 좋게: 지금은 표 + 막대만 늘어놓은 모양
 - [ ] Mango 전용 Quickshell 연동은 없음(태그·창 정보는 `mmsg`로). Mango 쪽 IPC가 굳으면 생길 수 있음 — 지켜보기

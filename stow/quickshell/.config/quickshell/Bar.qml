@@ -310,13 +310,12 @@ PanelWindow {
             onClicked: date = !date
         }
         Seg {
-            readonly property var nn: BarData.notif
-            readonly property string cls: nn?.class ?? "none"
-            glyph: cls.startsWith("dnd") ? "" : ""; gap: 5
-            label: nn && nn.text !== "" && nn.text !== "0" ? nn.text : ""
-            tint: cls === "notification" || cls === "dnd-notification" ? Theme.accent : Theme.fg
-            onClicked: Quickshell.execDetached(["swaync-client", "-t", "-sw"])
-            onRightClicked: Quickshell.execDetached(["swaync-client", "-d", "-sw"])
+            // notifications (Notifs.qml): count; slashed bell = Do not disturb. Right-click = DND on/off
+            glyph: Notifs.dnd ? "" : ""; gap: 5
+            label: Notifs.count > 0 ? String(Notifs.count) : ""
+            tint: Notifs.count > 0 ? Theme.accent : Theme.fg
+            onClicked: bar.openPopup("notifications", "")
+            onRightClicked: Notifs.setDnd(!Notifs.dnd)
         }
         Seg {
             glyph: ""; tint: Theme.accent; padL: 12; padR: 12; hoverBg: true

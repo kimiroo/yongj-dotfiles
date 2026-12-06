@@ -1,5 +1,5 @@
 // desktop-baseline palette for Quickshell (hex copied from ~/.config/theme/colors.css; keep in sync).
-// Square, flat, one accent (NixOS blue). Same metrics as the old GTK popups (shell-popups/popup.py).
+// Square, flat, one accent (NixOS blue). Same metrics as the old GTK popups (shell-popups, removed 12-07).
 pragma Singleton
 import Quickshell
 import QtQuick
