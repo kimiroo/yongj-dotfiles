@@ -1,0 +1,306 @@
+# Desktop baseline — Fedora 45 + Mango
+
+이 시스템을 "기준 데스크톱"으로 만들면서 한 일을 모두 기록합니다.
+나중에 dotfiles와 앱 목록으로 정리한 뒤 OS를 새로 설치할 때, 이 문서만 보고
+그대로 다시 만들 수 있게 하는 것이 목적입니다.
+
+- 완성됐거나 시제품 수준인 기능은 **별도 모듈 폴더**로 만들고 그 폴더의 README에 정리합니다.
+- 나머지(아직 손대는 중인 설정)는 이 폴더의 `snapshots/`와 이 문서에 모읍니다.
+- `snapshots/`는 아래 기록 시점의 **복사본**입니다. 지금 쓰는 실제 파일은 원래 위치(`~/.config/...`)에
+  있고, 그쪽이 기준입니다. 정리할 때 다시 복사하세요.
+
+마지막 갱신: 2026-12-06
+
+---
+
+## 1. 시스템
+
+| 항목 | 값 |
+|---|---|
+| OS | Fedora 45 (커널 7.3) |
+| 컴포지터 | Mango 0.19.10 (`mangowm`, Terra 저장소) |
+| 터미널 | ghostty 1.4.0 (COPR `scottames/ghostty`) |
+| 입력기 | fcitx5 5.1.23 + fcitx5-hangul (오른쪽 Alt = 한/영) |
+| 바 | Waybar 0.16.0 |
+| 런처 | fuzzel 1.15.0 + [fuzzel-spotlight 모듈](../fuzzel-spotlight/README.md) |
+| 알림 | SwayNotificationCenter (swaync) 0.12.6 — 기록 패널 |
+| 클립보드 | cliphist 0.7.0 + [cliphist-paste 모듈](../cliphist-paste/README.md) (Super+V → 고르면 바로 붙여넣기) |
+| 잠금/유휴 | gtklock + swayidle, 모니터 끄기 wlopm (swaylock은 비상용으로 남김) |
+| 스크린샷 | grim + slurp |
+| 암호 창(polkit) | mate-polkit |
+| 화면 공유 | xdg-desktop-portal-wlr (Mango 기본 portal 설정이 요구) |
+
+## 2. 모듈 (별도 폴더)
+
+| 모듈 | 위치 | 상태 |
+|---|---|---|
+| fuzzel-spotlight | `~/.config/fuzzel-spotlight/` | 시제품. 앱 런처 + `f 검색어` 파일 검색(plocate 색인, systemd 타이머) |
+| cliphist-paste | `~/.config/cliphist-paste/` | 시제품. 윈도우 Win+V처럼 클립보드 기록에서 골라 바로 붙여넣기(cliphist + fuzzel + wtype) |
+
+---
+
+## 3. 패키지
+
+### 설치한 것 (사용자가 직접)
+
+`dnf history` 기준.
+
+| 패키지 | 저장소 | 용도 | 비고 |
+|---|---|---|---|
+| mangowm | Terra | 컴포지터 | Terra를 먼저 추가(`terra-release`) |
+| neovim | fedora | 편집기 | |
+| ghostty | COPR `scottames/ghostty` | 터미널 | 처음엔 DMS 쪽 COPR(dux-repo)에서 설치 → 2026-12-06 이전(아래 참고). Ghostty 공식 문서에 실린 COPR |
+| fcitx5, fcitx5-hangul 등 | fedora | 한글 입력 | |
+| ~~vicinae 0.31.0~~ | COPR `quadratech188/vicinae` | 런처 실험 | **삭제함**(패키지+COPR). 5.4 참고 |
+| ~~rofi 2.1.0~~ | updates | 런처 실험 | **삭제함**. 5.5 참고 |
+| SwayNotificationCenter | fedora | 알림 + 기록 패널 | mako/dunst 대신: 지난 알림 목록 패널, Waybar 연동. 4.5 |
+| cliphist | fedora | 클립보드 기록 | 이미지 포함, 디스크에 저장. 4.5 |
+| xdg-desktop-portal-wlr | updates | 화면 공유/스크린샷 portal | `/usr/share/xdg-desktop-portal/mango-portals.conf`가 ScreenCast/Screenshot에 `wlr`을 지정 |
+| mate-polkit | fedora | 관리자 암호 창 | 추가 의존성 없음(306KB). lxpolkit는 GTK2 13MB를 끌고 옴, polkit-gnome/hyprpolkitagent는 Fedora에 없음 |
+| grim, slurp | fedora | 스크린샷 | slurp는 portal-wlr의 모니터 선택에도 쓰임 |
+| wtype | fedora | 붙여넣기 키 대신 누르기 | cliphist-paste 모듈용 |
+| swayidle | fedora | 자동 잠금 | swaylock은 원래 설치돼 있었음 |
+| gtklock | fedora | 잠금 화면 | swaylock은 원 하나뿐이라 시계·비밀번호 칸이 있는 gtklock으로. 기본 모양(CSS 없음). swaylock-effects는 Terra에만, hyprlock은 둘 다 없음 |
+| wlopm | fedora | 모니터 끄기/켜기 | wlroots output-power 프로토콜(Mango 지원). 컴포지터 무관 |
+
+이미 설치돼 있던 것 중 이번에 쓴 것: `waybar`, `fuzzel`(updates), `plocate`, `python3`, `glib2`(gio),
+`xdg-utils`, `localsearch`(GNOME 기본, 사용 안 함).
+
+### 정리 기록 (2026-12-06)
+
+- **삭제**: `dms`, `dms-cli`, `danksearch`, `rofi`, `vicinae` + 이것들만 쓰던 의존성(`matugen`, `numen`,
+  `rofi-themes`, `cava`, `libqalculate` 등 21개). COPR `quadratech188/vicinae` 삭제.
+- **남김**: `quickshell`(나중에 쓸 수도), `ghostty`. 둘 다 `dnf mark user`로 직접 설치 표시해서
+  의존성 정리에 휩쓸리지 않게 함.
+- ~~COPR `duxlabs/dms`(+dux-repo)는 ghostty용으로 남김~~ → 아래 "ghostty 출처 이전"에서 삭제.
+- **남김**: `niri`와 `~/.config/niri/config.kdl`(이전 시도, 이번 작업과 무관).
+- 지운 설정/데이터 폴더: `~/.config/{dms,rofi,vicinae}`, `~/.local/share/vicinae`,
+  `~/.local/state/{dms,vicinae}`, `~/.cache/{dms,vicinae}`, `~/.config/niri/dms`,
+  `~/.config/systemd/user/niri.service.wants/dms.service`.
+  rofi/Vicinae 설정 복사본은 `snapshots/`에 남김.
+- DMS는 앞으로 **사용하지 않음**. 참고용으로만 봄.
+
+### ghostty 출처 이전, Terra 제한 정리 (2026-12-06)
+
+- Terra에도 ghostty가 있지만 1.3.1(설치본 1.4.0보다 낮음, `ghostty-tip`도 10월 빌드에서 멈춤) → Terra 대신
+  COPR `scottames/ghostty`(Ghostty 공식 설치 문서에 실린 곳, F45 1.4.0)로 이전.
+  `dnf distro-sync ghostty`로 1.4.0-3(DMS 쪽) → 1.4.0-2(scottames). 버전은 같고 빌드 번호만 달라서
+  "다운그레이드"로 표시됨. 설치 용량은 32MB → 122MB.
+- Terra `includepkgs` 제한이 패키지 원본 파일(`/usr/share/dnf5/repos.d/terra.repo`, "수정 금지" 파일)을 직접
+  고쳐서 걸려 있었음 → 정식 위치 `/etc/dnf/repos.override.d/99-config_manager.repo`로 옮기고,
+  `dnf reinstall terra-release`로 원본 파일 복구(`rpm -V terra-release` 깨끗함).
+  - 허용 목록: `mangowm scenefx* terra-release`. **`terra-release`를 꼭 넣을 것** — 빼면 제한에 가려
+    `terra-release` 재설치/업데이트가 안 됨(처음 시도 때 이걸로 실패).
+  - 제한을 두는 이유: Terra 패키지 6천여 개가 열리면 일부 Fedora 패키지가 Terra 버전으로 바뀔 수 있음.
+- COPR `duxlabs/dms`(+dux-repo) 삭제. 남은 `quickshell`, `cpptrace`는 업데이트가 끊김(설치는 유지).
+- 새 설치 때 순서:
+  ```sh
+  sudo dnf install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release
+  sudo dnf config-manager setopt terra.includepkgs="mangowm scenefx* terra-release"
+  sudo dnf install mangowm
+  sudo dnf copr enable scottames/ghostty && sudo dnf install ghostty
+  ```
+
+### 활성 저장소
+
+fedora, updates, fedora-cisco-openh264, rpmfusion-nonfree(nvidia-driver, steam), google-chrome,
+terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`), COPR `scottames/ghostty`
+
+---
+
+## 4. 설정 변경 기록
+
+### 4.1 Mango — `~/.config/mango/config.conf`
+
+스냅샷: `snapshots/mango/config.conf`. 원본은 Mango 기본 설정(`/etc/mango/config.conf`)에서 시작.
+
+문법 메모: 최근 버전은 키워드가 snake_case(`exec_once`). man 페이지가 없어서 기본 설정 파일과
+바이너리로 확인함. 고친 뒤 항상 `mango -c ~/.config/mango/config.conf -p`로 검사,
+`mmsg dispatch reload_config`로 적용. `spawn_shell`은 셸을 거쳐 `$HOME` 등을 풂.
+
+바꾼 것(이번 작업):
+
+| 줄 | 이유 |
+|---|---|
+| `exec_once=fcitx5 -d --replace` | **버그 수정.** 원래 `exec_once=exec_once=fcitx5 ...`로 키워드가 두 번 들어가 fcitx5가 자동 실행되지 않았음 |
+| `exec_once=waybar` | 로그인 시 바 실행 |
+| `bind=SUPER,space,spawn_shell,$HOME/.config/fuzzel-spotlight/spotlight` | 메인 런처 |
+| `exec_once=swaync`, `exec_once=/usr/libexec/polkit-mate-authentication-agent-1`, `exec_once=wl-paste --watch cliphist store`, `exec_once=swayidle -w` | 데스크톱 서비스 자동 실행 (4.5) |
+| Super+Shift+N, Super+V, Print, Shift+Print, Super+Esc, 미디어 키 | 단축키 (4.5 표) |
+| `border_radius=6` → `0` | **NVIDIA 찌꺼기 해결(확정, 2026-12-06).** RTX 4070 Ti SUPER, 드라이버 620.73. 증상: 창 테두리에 하얀 점/선이 붙고, 커서 깜빡임·마우스 이동·포커스 변경 때 같이 바뀌거나 깜빡임. 스크린샷에는 안 찍히고 찍는 순간 사라짐. 원인은 둥근 모서리(Mango는 scenefx로 그림). 애니메이션은 무관(켠 채로 확인) |
+| (시도했지만 효과 없음) | `WLR_SCENE_DEBUG_DAMAGE=rerender`, `WLR_RENDER_NO_EXPLICIT_SYNC=1`, `WLR_SCENE_DISABLE_DIRECT_SCANOUT=1`, `WLR_NO_HARDWARE_CURSORS=1`. Mango의 `env=`는 시작 후 적용돼 wlroots 시작 시 읽는 값엔 너무 늦음 → `~/.config/environment.d/*.conf`로 넣어야 함(`/proc/<mango pid>/environ`로 확인). 효과가 없어 파일은 삭제. 백업 `config.conf.bak-20261206-2`~`-5` |
+| ~~`bind=SUPER,m,quit`~~ | **삭제.** 실수로 세션이 종료되는 것 방지 |
+| ~~`bind=Alt,space,spawn,rofi -show drun`~~, ~~rofi `layer_rule` 2줄~~ | **삭제.** 원래 기본 설정에 있던 rofi 관련 줄. rofi 제거 |
+| ~~Vicinae/rofi 실험 줄~~ | 실험 중 추가했다가 정리하며 삭제: `exec_once=vicinae server`, Super+Shift+Space(Vicinae), Super+Alt+Space(rofi) |
+
+그대로 둔 것(참고):
+- 한글 입력 줄: `xkb_rules_options=korean:ralt_hangul`, `env=XMODIFIERS,@im=fcitx`,
+  `env=QT_IM_MODULES,wayland;fcitx`
+
+백업: 작업 전 최초 상태는 `snapshots/mango/config.conf.original`로 옮겨 보관. 중간 백업 7개
+(`config.conf.bak-20261206-*`)는 2026-12-06에 삭제.
+데스크톱 서비스 추가 직전 백업: `~/.config/mango/config.conf.bak-20261206`.
+
+### 4.2 Waybar — `~/.config/waybar/config.jsonc` (새로 만듦)
+
+스냅샷: `snapshots/waybar/config.jsonc`.
+
+2026-12-06 두 번째 정리(백업 `~/.config/waybar/config.jsonc.bak-20261206`)로 필요한 모듈만 남기고 새로 씀.
+옵션은 `man waybar-mango-workspaces` 등 설치된 man 페이지 기준.
+
+| 위치 | 모듈 | 설정 |
+|---|---|---|
+| 왼쪽 | `mango/workspaces` | `hide-empty: true`(창이 있는 태그 + 지금 보는 태그만), 클릭=이동, 오른쪽 클릭=함께 보기 토글 |
+| 왼쪽 | `mango/layout` | 현재 레이아웃 기호 `[..]` (Super+N으로 바뀜) |
+| 가운데 | `mango/window` | 지금 창 제목, 최대 60자 |
+| 오른쪽 | `pulseaudio` | 스크롤=볼륨, 클릭=음소거(`wpctl`; pavucontrol 미설치라 기본값 대신) |
+| 오른쪽 | `tray`, `clock` | 기본값. 시계 클릭=날짜 표시 |
+| 오른쪽 끝 | `custom/notification` | swaync: 안 읽은 개수 + 종 아이콘, 클릭=알림 패널, 오른쪽 클릭=방해 금지. swaync 문서의 Waybar 예시 그대로(아이콘은 Font Awesome `\uf0f3`/`\uf1f6`) |
+
+- 뺀 것: CPU, 메모리, 네트워크, 온도, 밝기, 배터리, 전원 프로필, idle_inhibitor, `wlr/taskbar`.
+- 안 쓴 Mango 모듈: `mango/keymode`(키 모드 안 씀), `mango/language`(한/영은 트레이의 fcitx5 아이콘).
+- 창 규칙으로 태그를 강제 지정하는 설정은 넣지 않음.
+- 볼륨 아이콘은 Font Awesome 글리프(시스템에 Font Awesome 7 있음). 기본 설정에서 그대로 가져옴.
+- 스타일(CSS)은 시스템 기본(`/etc/xdg/waybar/style.css`). 꾸미기는 나중에.
+- 적용: `pkill -x waybar` 후 `waybar` 재실행(로그인 시에는 Mango `exec_once=waybar`).
+- 알림 모듈 추가 직전 백업: `config.jsonc.bak-20261206-2`.
+
+### 4.3 fuzzel — `~/.config/fuzzel/fuzzel.ini` (새로 만듦)
+
+스냅샷: `snapshots/fuzzel/fuzzel.ini`. 내용은 `terminal=ghostty -e` 한 줄
+(터미널 앱을 ghostty로 열기). 모양은 기본값.
+
+꾸밀 수 있는 범위: 글꼴, 색(배경/글자/일치/선택/테두리), 테두리 두께·둥근 모서리, 여백, 줄 간격,
+너비·줄 수·위치, 아이콘 테마. CSS·이미지·레이아웃 변경은 불가.
+
+### 4.4 fcitx5
+
+설정 파일(`~/.config/fcitx5/`)은 건드리지 않음. Mango의 자동 실행 줄만 고침(4.1).
+한/영 전환: `Hangul` 키(오른쪽 Alt). 확인 결과 정상.
+
+클립보드 애드온(2026-12-06 설정, 스냅샷 `snapshots/fcitx5/conf/clipboard.conf`):
+- 원래 켜져 있었음(시작 시 로드). 단축키 **Ctrl+;**(기본값). Mango·ghostty 단축키와 겹치지 않음.
+  글자 입력 칸에 포커스가 있을 때만 동작.
+- `~/.config/fcitx5/conf/clipboard.conf` 새로 만듦: `Number of entries=20`(기본 5, 최대 30),
+  `IgnorePasswordFromPasswordManager=True`(비밀번호 관리자에서 복사한 내용은 기록 안 함).
+- 세로 후보 목록(`classicui`의 `Vertical Candidate List`)은 켜지 않음 — 켜면 한자 후보 창까지 세로가 됨.
+- 순서: fcitx5 종료(D-Bus `Exit`) → 파일 작성 → `fcitx5 -d --replace`. fcitx5는 종료할 때 설정을 저장하므로
+  켜진 상태에서 고치면 덮어써짐.
+- 백업: `~/.config/fcitx5.bak-20261206`. `config`, `profile`(한/영 전환)은 그대로.
+
+---
+
+**2026-12-06 갱신: 클립보드 애드온 끔.** fcitx5 창 모양이 마음에 안 들어 클립보드는 cliphist로 정함.
+`~/.config/fcitx5/config`에 `[Behavior/DisabledAddons]` `0=clipboard` 추가(fcitx5를 D-Bus `Exit`로 끈 상태에서
+수정 후 재시작, 백업 `~/.config/fcitx5.bak-20261206-2`). `conf/clipboard.conf`(20개, 비밀번호 제외)는 남아
+있지만 쓰이지 않음. 한글 입력(TriggerKeys, profile)은 그대로. 앞으로 fcitx5는 한글 입력 전용.
+
+### 4.5 데스크톱 서비스 (2026-12-06)
+
+알림, 클립보드 기록, 암호 창, 스크린샷, 잠금, 미디어 키. 모두 Fedora 공식 패키지, 설정은 기본값 위주.
+
+| 키 | 동작 | 명령 |
+|---|---|---|
+| Super+Shift+N | 알림 패널 열기/닫기 | `swaync-client -t -sw` |
+| Super+V | 클립보드 기록 → fuzzel로 선택 → **바로 붙여넣기** | `~/.config/cliphist-paste/cliphist-paste` (모듈 README 참고. 처음엔 클립보드에 넣기만 하는 한 줄 명령이었음) |
+| Print | 영역 선택 캡처 | `slurp` → `grim` → `~/Pictures/Screenshots/날짜_시간.png` + 클립보드 + 알림. Esc=취소 |
+| Shift+Print | 전체 화면(두 모니터) 캡처 | 위와 같음, 영역 선택 없이 |
+| Super+Esc | 지금 잠금 | `gtklock -d` |
+| 볼륨 올림/내림 | 5%씩, 최대 100% | `wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+` |
+| 음소거 / 마이크 음소거 | 토글 | `wpctl set-mute @DEFAULT_AUDIO_SINK@/SOURCE@ toggle` |
+| 재생/다음/이전 | 재생 중인 앱 제어 | `playerctl play-pause/next/previous` |
+
+- 미디어 키는 수정키 없이 `bind=NONE,XF86AudioRaiseVolume,...`. `mango -p`는 모르는 키 이름을 오류로
+  잡아 줌(확인함).
+- Mango는 `bind=` 값을 쉼표로 나누므로 셸 명령 안에 쉼표를 쓰지 않음.
+- **자동 잠금** `~/.config/swayidle/config` (스냅샷 `snapshots/swayidle/config`): 10분 → 잠금, 15분 → 모니터
+  끔(`wlopm --off "*"`), 입력 시 켬, 절전 직전 잠금. 잠금은 `gtklock -d`(처음엔 `swaylock -f -c 000000`).
+  잠금이 안 풀리면: Ctrl+Alt+F3 → 로그인 → `pkill -x gtklock`.
+- **cliphist**: 기본값(최대 750개, `~/.cache/cliphist/db`). 비밀번호 관리자 등이 "민감"으로 표시한 복사는
+  기록 안 함(`CLIPBOARD_STATE=sensitive`, `wl-copy --sensitive`로 확인). 클립보드는 cliphist 하나로 정함 —
+  fcitx5 클립보드는 모양이 마음에 안 들어 끔(4.4).
+- **swaync**: 설정 파일 없이 기본값(`/etc/xdg/swaync/config.json`). D-Bus 자동 실행도 되지만 로그인 시 바로 뜨게
+  `exec_once`.
+- **polkit**: mate-polkit은 `/etc/xdg/autostart`에 항목이 있지만 Mango는 XDG autostart를 실행하지 않으므로
+  `exec_once`.
+- **화면 공유**: portal-wlr은 설치만. 공유 시작 시 slurp로 공유할 모니터를 클릭해 고름.
+  확인: `busctl --user get-property org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.ScreenCast AvailableSourceTypes` → `u 3`.
+
+## 5. 런처 실험 기록
+
+목표: macOS Spotlight처럼 앱 + 파일을 한 곳에서 찾기. 한글 파일명 검색 필수.
+시험 환경: 홈 + `~/tmp_mnt`(NTFS 2개 읽기 전용, 약 12.6만 항목, 한글 이름 4.8만 개).
+
+| 후보 | 결과 | 결론 |
+|---|---|---|
+| fuzzel + 전체 목록 스크립트 | 동작. 12.6만 항목(17MB)을 넘기느라 0.5~1초 지연, 파일 늘면 더 느림 | 폐기 → 5.1 |
+| **fuzzel + plocate (spotlight 모듈)** | 앱 즉시, `f 검색어`로 파일 검색 0.04초, 한글 OK | **채택(시제품)** |
+| Vicinae | UX 가장 좋음(창 먼저, 검색 따라옴). 한글 파일명 검색 실패, 색인 느림, 상주 ~440MB | 탈락(삭제) |
+| rofi 2.1 | 앱+파일 기본 지원, 가벼움. 한글 입력 사실상 안 됨 | 탈락(삭제) |
+| wofi, ulauncher | 앱+파일 한 창 불가 | 후보 제외 |
+
+### 5.1 fuzzel 방식에서 배운 것
+
+- fuzzel(dmenu 모드)은 목록을 처음에 전부 받아야 함 → 입력할 때마다 묻는 실시간 검색 불가.
+- 그래서 앱만 바로 띄우고, 파일은 접두어로 요청할 때만 색인에서 검색.
+- 매번 훑기(`find`)는 로컬 0.2~0.6초지만 NTFS/NFS/SMB에서 느림 → 색인(plocate) 선택.
+- plocate는 이름만 색인, 바뀌지 않은 폴더는 다시 안 읽음 → 홈+NTFS 25만 항목 갱신 0.7초.
+
+### 5.2 Spotlight/Everything이 빠른 이유 (조사 메모)
+
+- macOS: FSEvents(커널의 디스크 변경 기록) + 상주 색인 데몬(mds). 검색은 색인에만 물음.
+- Windows Everything: NTFS MFT를 통째로 읽고 USN Journal로 변경만 반영. 네트워크 폴더는 주기적으로 훑음.
+- Linux: 일반 사용자용 디스크 변경 기록이 없음. inotify는 폴더마다 감시(많으면 무거움),
+  fanotify는 디스크 전체 감시 가능하지만 root 필요. GNOME LocalSearch/KDE Baloo가
+  Spotlight 같은 구조지만 범위를 좁게 잡음.
+
+### 5.3 앞으로 NFS/SMB를 붙일 때
+
+- 마운트 위치를 spotlight 모듈의 `external_roots`에 추가(30분 주기 색인).
+- 시스템 plocate는 기본 설정에서 NFS/CIFS를 건너뜀.
+- 갱신이 느리면 주기를 늘리거나, 서버(리눅스라면)에서 색인을 만들어 가져오는 방법 검토.
+
+### 5.4 Vicinae 메모
+
+- 설치: `dnf copr enable quadratech188/vicinae && dnf install vicinae` (공식 문서 안내 COPR, F45 빌드 활발)
+- 설정 `~/.config/vicinae/settings.json` (지금은 삭제됨, `snapshots/vicinae/`에만 있음). 바꾼 것:
+  `search_files_in_root: true`, `consider_preedit: true`(한글 조합 중 검색),
+  `telemetry.system_info: false`, `input_server.enabled: false`
+- **주의**: 입력 서버(`vicinae-input-server`)는 `cap_dac_override` 권한으로 모든 키보드/마우스
+  입력을 읽음(붙여넣기·스니펫용) → 꺼 둠. 패키지에 바이너리는 남아 있음.
+  텔레메트리는 끄기 전 첫 실행 때 시스템 정보를 한 번 보냄.
+- 파일 색인: 숨김 폴더까지 전부 훑음(홈만 3분), 한글 검색어는 엉뚱한 결과.
+- **2026-12-06 삭제함** (패키지, COPR, 설정, 데이터, Mango 줄).
+
+### 5.5 rofi 메모
+
+- 설정 `~/.config/rofi/config.rasi` (지금은 삭제됨, `snapshots/rofi/`에만 있음): `combi`(drun + recursivebrowser),
+  아이콘, 터미널 ghostty, 숨김/Windows 시스템 폴더 필터.
+- 입력기 연동 기능(text-input-v3)은 들어 있지만 실제로 한글 입력이 사실상 안 됨.
+- **2026-12-06 삭제함** (패키지, 설정, Mango 줄).
+
+---
+
+## 6. TODO
+
+- [x] `bind=SUPER,m,quit` 삭제
+- [x] Vicinae/rofi/DMS 흔적 정리 (3장 정리 기록)
+- [x] 클립보드: fcitx5 애드온으로 결정, 기록 20개 + 비밀번호 제외 (4.4)
+- [x] Waybar: `mango/workspaces`·`mango/layout`·`mango/window`, 볼륨/트레이/시계로 정리 (4.2)
+- [ ] fuzzel / Waybar 꾸미기
+- [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
+- [x] Mango 백업 파일 정리 (최초 상태만 snapshots로)
+- [x] ghostty 출처를 COPR `scottames/ghostty`로 이전, Terra `includepkgs`를 `/etc/dnf/repos.override.d/`로 이동, DMS COPR 제거 (3장)
+- [ ] 새 설치 때 quickshell 출처 결정 (DMS COPR 제거 후 업데이트 끊김. Fedora 공식은 0.2.1 스냅숏)
+- [x] 데스크톱 서비스: 알림(swaync), 클립보드 기록(cliphist), polkit, 스크린샷, 잠금/유휴, 미디어 키, 화면 공유 portal (4.5)
+- [x] 클립보드는 cliphist + cliphist-paste 모듈로 정리, fcitx5 클립보드 애드온 끔
+- [ ] 새 설치 전: DMS/niri 흔적 제외한 앱 목록 작성
+- [ ] 둥근 모서리 다시 켜기: scenefx PR #208(NVIDIA 셰이더 정밀도 수정)이 병합 → scenefx 새 버전 → Fedora `scenefx` + Terra `mangowm` 갱신 후 `border_radius=6` 시험. 관련: https://github.com/wlrfx/scenefx/pull/208 , https://github.com/mangowm/mango/issues/1196 (2026-12-06 기준 PR은 리뷰 없음·충돌 상태)
+
+## 7. 참고 자료
+
+- Mango: https://github.com/mangowm/mango , https://wiki.archlinux.org/title/MangoWM
+  (Arch 위키 예시는 `exec-once` 등 옛 문법 섞임), https://wiki.archcraft.io/docs/wayland-compositors/mangowc
+- fuzzel: https://man.archlinux.org/man/fuzzel.1
+- rofi: https://github.com/davatorium/rofi , https://github.com/adi1090x/rofi (테마 모음)
+- Vicinae: https://docs.vicinae.com/install/linux , https://docs.vicinae.com/file-search

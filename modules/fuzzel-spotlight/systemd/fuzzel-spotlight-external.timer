@@ -1,0 +1,9 @@
+[Unit]
+Description=fuzzel-spotlight: refresh external drive file indexes every 30 minutes
+
+[Timer]
+OnStartupSec=3min
+OnUnitActiveSec=30min
+
+[Install]
+WantedBy=timers.target

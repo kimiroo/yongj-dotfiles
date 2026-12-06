@@ -1,0 +1,8 @@
+[Unit]
+Description=fuzzel-spotlight: refresh home file index (plocate)
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+ExecStart=%h/.config/fuzzel-spotlight/spotlight --update home

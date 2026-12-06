@@ -1,0 +1,15 @@
+/* Minimal rofi setup: Spotlight-style search (apps first, then files under $HOME). */
+configuration {
+    modes: "combi,drun,recursivebrowser";
+    combi-modes: "drun,recursivebrowser";
+    combi-hide-mode-prefix: true;
+    show-icons: true;
+    terminal: "ghostty";
+
+    recursivebrowser {
+        directory: "/home/yongj";
+        /* skip hidden files/folders and Windows/NTFS system folders */
+        filter-regex: "(^|.*/)(\\..*|\\$RECYCLE\\.BIN|System Volume Information)(/.*)?$";
+        command: "xdg-open";
+    }
+}

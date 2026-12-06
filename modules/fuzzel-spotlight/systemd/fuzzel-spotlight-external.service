@@ -1,0 +1,8 @@
+[Unit]
+Description=fuzzel-spotlight: refresh external drive file indexes (plocate)
+
+[Service]
+Type=oneshot
+Nice=15
+IOSchedulingClass=idle
+ExecStart=%h/.config/fuzzel-spotlight/spotlight --update external
