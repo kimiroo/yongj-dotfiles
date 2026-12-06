@@ -4,8 +4,10 @@ Wine·Proton 앱(카카오톡, 넥슨 NGS 등)은 트레이 아이콘을 옛 X11
 받으므로 받아 줄 곳이 없으면 Wine이 아이콘을 **따로 커다란 창**으로 띄운다. 이 다리 프로그램이 X11 트레이 자리를
 차지하고 아이콘을 SNI로 넘겨 Waybar 트레이에 보이게 한다. 좌클릭/가운데/우클릭은 아이콘에 그대로 전달.
 
-- 출처: https://github.com/waliori/wine-sni-bridge (MIT, `LICENSE`), 커밋 `676c5dd` (2026-05-24) 그대로, 수정 없음.
-  sha256 `01e56c0a42b6c3f759eea6412b9c519673556512c9ac9e1b80868963f70d3b1f`. 2026-12-06 전체 읽고 확인:
+- 출처: https://github.com/waliori/wine-sni-bridge (MIT, `LICENSE`), 커밋 `676c5dd` (2026-05-24) + **우리 패치 하나**
+  (`desktop-baseline.patch`, 12-07): 아이콘을 창에 그려진 그림(CopyArea)에서 먼저 가져오고, `_NET_WM_ICON`은 약 5초 뒤
+  그림이 안 나올 때만 씀. Wine/Proton 트레이 창의 `_NET_WM_ICON`은 Wine 기본 창 그림이라 아이콘이 전부 똑같은
+  흰 창으로 보였음. 원본 sha256 `01e56c0a42b6c3f759eea6412b9c519673556512c9ac9e1b80868963f70d3b1f`. 2026-12-06 전체 읽고 확인:
   X11·D-Bus만 씀, 네트워크·파일 쓰기·외부 명령 없음
 - 의존성: `python3-xlib python3-dbus python3-gobject` (전부 fedora)
 - 실행: Mango `exec_once=systemctl --user start wine-sni-bridge` (Xwayland·Waybar가 뜬 뒤라야 해서 로그인 시 자동 시작 안 함).

@@ -203,6 +203,10 @@ PanelWindow {
                         onClicked: e => {
                             const it = ti.modelData;
                             if (e.button === Qt.MiddleButton) it.secondaryActivate();
+                            // Wine/Proton icons (wine-sni-bridge) have no D-Bus menu: the right-click goes to
+                            // the app, which opens its own menu
+                            else if (e.button === Qt.RightButton && it.id.startsWith("wine-tray-"))
+                                Quickshell.execDetached([BarData.home + "/.config/quickshell/scripts/tray", "context", it.id]);
                             else if (e.button === Qt.RightButton || it.onlyMenu) { if (it.hasMenu) bar.openPopup("tray-menu", it.id); }
                             else it.activate();
                         }

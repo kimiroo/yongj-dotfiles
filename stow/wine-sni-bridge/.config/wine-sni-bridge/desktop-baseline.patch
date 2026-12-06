@@ -1,0 +1,34 @@
+--- a/wine-sni-bridge.py
++++ b/wine-sni-bridge.py
+@@ -381,7 +381,7 @@
+             pass
+         log(f"Undocked icon {icon_xid} ({n} remaining)")
+ 
+-    def _extract_icon(self, icon_xid):
++    def _extract_icon(self, icon_xid, allow_netwm=False):   # (Expose calls it too: drawn image only)
+         if self._dead or icon_xid not in self._active_icons:
+             return False
+ 
+@@ -393,9 +393,11 @@
+         sni = slot["sni"]
+ 
+         try:
+-            # Try _NET_WM_ICON first
++            # desktop-baseline patch: the drawn image (CopyArea) first. Wine/Proton tray windows often carry
++            # Wine's generic window icon in _NET_WM_ICON, so it is only used once the drawn image did not
++            # show up (allow_netwm, after ~5 s of retries)
+             icon_prop = icon_win.get_full_property(
+-                self._atoms["_NET_WM_ICON"], Xatom.CARDINAL)
++                self._atoms["_NET_WM_ICON"], Xatom.CARDINAL) if allow_netwm else None
+             if icon_prop and icon_prop.value is not None and len(icon_prop.value) >= 3:
+                 icons = self._parse_net_wm_icon(icon_prop.value)
+                 if icons:
+@@ -450,7 +452,7 @@
+         if retries >= 30:
+             return False
+         slot["retries"] = retries + 1
+-        return self._extract_icon(icon_xid)
++        return self._extract_icon(icon_xid, allow_netwm=retries >= 10)
+ 
+     def _parse_net_wm_icon(self, data):
+         offset = 0
