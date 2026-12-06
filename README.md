@@ -437,9 +437,8 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   실제 설정 파일을 가져와(`nmcli connection import type wireguard file …`) 연결·끊기·실패 안내 확인 필요.
   암호를 매번 묻는 VPN은 팝업 입력 미지원.
 - [ ] (선택) Hibernate: 디스크 스왑파일 + resume 설정 필요(지금 zram만, `stow/power/.config/power/README.md`)
-- [ ] Mango 창 이름표(deck 탭·Alt+Tab)에서 "…"로 잘린 한글이 자모로 쪼개짐(ㅊㅚㅅㅗ).
-  Mango와 같은 Pango 코드로 따로 그리면 정상 → Mango 버그 아님. 의심: Mango가 Pretendard 설치(12-06 17:46)
-  이전(15:44)부터 떠 있어 글꼴 정보가 낡음. 재로그인 후 재현되는지 확인.
+- [x] Mango 창 이름표에서 "…"로 잘린 한글이 자모로 쪼개짐(ㅊㅚㅅㅗ) → 재로그인으로 해결(12-06 확인, 248자 한글 제목).
+  원인: Mango가 Pretendard 설치 전부터 떠 있어 글꼴 정보가 낡았음. 새 글꼴을 깔면 재로그인할 것.
 - [ ] (조건부) Wine 트레이 아이콘: Wine은 X11 방식(XEmbed) 트레이라 Waybar(SNI)에 안 들어가고 따로 창을 띄움.
   변환기 snixembed는 Fedora에 패키지 없음(직접 빌드), xembedsniproxy는 plasma-workspace(KDE) 안에만 있어 무거움.
   Wine을 쓰게 되면 snixembed 빌드 검토.
