@@ -12,9 +12,9 @@
 
     "modules-left": ["custom/launcher", "mango/workspaces", "mango/layout"],
     "modules-center": ["mango/window"],
-    "modules-right": ["tray", "custom/gtk-mode", "bluetooth",
+    "modules-right": ["tray", "custom/gtk-mode", "bluetooth", "custom/sep#0",
                       "cpu", "custom/sep#1", "custom/gpu", "custom/sep#2", "memory", "custom/sep#3",
-                      "network", "custom/sep#4", "pulseaudio",
+                      "network", "custom/sep#4", "pulseaudio", "custom/sep#5",
                       "clock", "custom/notification"],
 
     // "/<user>": click opens the dropdown app menu (~/.config/shell-popups/app-menu).
@@ -100,8 +100,8 @@
     // Network: wired / Wi-Fi icon + live down/up rate (SSID in tooltip). Click = network panel (ethernet + Wi-Fi).
     "network": {
         "interval": 2,
-        "format-ethernet": "<span font_family='Font Awesome 7 Free'></span>↓{bandwidthDownBytesCompact:>5} ↑{bandwidthUpBytesCompact:>5}",
-        "format-wifi": "<span font_family='Font Awesome 7 Free'></span>↓{bandwidthDownBytesCompact:>5} ↑{bandwidthUpBytesCompact:>5}",
+        "format-ethernet": "<span font_family='Font Awesome 7 Free'></span> ↓{bandwidthDownBytesCompact:>5} ↑{bandwidthUpBytesCompact:>5}",
+        "format-wifi": "<span font_family='Font Awesome 7 Free'></span> ↓{bandwidthDownBytesCompact:>5} ↑{bandwidthUpBytesCompact:>5}",
         "format-linked": "<span font_family='Font Awesome 7 Free'></span>",
         "format-disconnected": "<span font_family='Font Awesome 7 Free'></span>",
         "format-disabled": "<span font_family='Font Awesome 7 Free'></span>",
@@ -111,11 +111,13 @@
         "on-click": "$HOME/.config/shell-popups/network"
     },
 
-    // Separators inside the number group
+    // Separators around and inside the number group
+    "custom/sep#0": { "format": "|", "tooltip": false },
     "custom/sep#1": { "format": "|", "tooltip": false },
     "custom/sep#2": { "format": "|", "tooltip": false },
     "custom/sep#3": { "format": "|", "tooltip": false },
     "custom/sep#4": { "format": "|", "tooltip": false },
+    "custom/sep#5": { "format": "|", "tooltip": false },
 
     // Bluetooth: icon (+ device name when connected). Click = panel, right-click = power on/off.
     "bluetooth": {
