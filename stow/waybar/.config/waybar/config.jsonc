@@ -7,7 +7,7 @@
 
     "modules-left": ["mango/workspaces", "mango/layout"],
     "modules-center": ["mango/window"],
-    "modules-right": ["pulseaudio", "tray", "clock", "custom/notification"],
+    "modules-right": ["pulseaudio", "tray", "custom/gtk-mode", "clock", "custom/notification"],
 
     // Tags: only occupied tags and the one you are viewing are shown.
     "mango/workspaces": {
@@ -19,7 +19,7 @@
 
     // Current layout symbol (changes with Super+N).
     "mango/layout": {
-        "format": "[{}]"
+        "format": "{}"
     },
 
     // Title of the focused window.
@@ -46,6 +46,15 @@
     "clock": {
         "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
         "format-alt": "{:%Y-%m-%d}"
+    },
+
+    // GTK light/dark toggle (~/.config/gtk-mode). Super+Shift+D does the same.
+    "custom/gtk-mode": {
+        "exec": "$HOME/.config/gtk-mode/gtk-mode waybar",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 8,
+        "on-click": "$HOME/.config/gtk-mode/gtk-mode toggle"
     },
 
     // swaync: unread count + bell. Click = panel, right-click = do not disturb.

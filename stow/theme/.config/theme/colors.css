@@ -1,0 +1,13 @@
+/* desktop-baseline palette — shell UI (dark). Single source of truth for CSS-based apps
+   (Waybar, swaync, gtklock, gtkgreet): @import this file, then use @bl_*.
+   Non-CSS apps (fuzzel, Mango) copy these hex values; keep them in sync by hand.
+   Direction: minimal, square corners, one accent (NixOS logo blue). Docs: README "꾸미기". */
+@define-color bl_bg        #14161a;  /* base background */
+@define-color bl_surface   #1c1f25;  /* panels, inputs */
+@define-color bl_surface2  #252a33;  /* hover, selection */
+@define-color bl_border    #2e333d;  /* 1px lines */
+@define-color bl_fg        #dfe3ea;  /* text */
+@define-color bl_muted     #8a919e;  /* secondary text */
+@define-color bl_accent    #7ebae4;  /* NixOS light blue: active, focus */
+@define-color bl_accent2   #5277c3;  /* NixOS dark blue: pressed, light-mode accent */
+@define-color bl_urgent    #e06c75;  /* urgent / muted only */

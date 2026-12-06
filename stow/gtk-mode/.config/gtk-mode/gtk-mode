@@ -1,0 +1,38 @@
+#!/bin/sh
+# gtk-mode: switch GTK apps between light and dark (shell UI and terminal are not affected).
+#   gtk-mode light|dark|toggle   switch
+#   gtk-mode status              print current mode
+#   gtk-mode waybar              JSON for a Waybar custom module
+#   gtk-mode init                one-time defaults: fonts, light mode
+# Docs: README.md next to this file.
+set -eu
+S=org.gnome.desktop.interface
+SIGNAL=8   # Waybar custom module "signal"
+
+current() { [ "$(gsettings get $S color-scheme)" = "'prefer-dark'" ] && echo dark || echo light; }
+
+set_mode() {
+    if [ "$1" = dark ]; then
+        gsettings set $S color-scheme prefer-dark
+        gsettings set $S gtk-theme adw-gtk3-dark
+    else
+        gsettings set $S color-scheme default
+        gsettings set $S gtk-theme adw-gtk3
+    fi
+    pkill -RTMIN+$SIGNAL -x waybar 2>/dev/null || true
+}
+
+case "${1:-status}" in
+    light|dark) set_mode "$1" ;;
+    toggle) [ "$(current)" = dark ] && set_mode light || set_mode dark ;;
+    status) current ;;
+    waybar)
+        if [ "$(current)" = dark ]; then icon=""; tip="GTK: 다크 (클릭하면 라이트)"; else icon=""; tip="GTK: 라이트 (클릭하면 다크)"; fi
+        printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' "$icon" "$tip" "$(current)" ;;
+    init)
+        gsettings set $S font-name 'Pretendard JP Variable 11'
+        gsettings set $S document-font-name 'Pretendard JP Variable 11'
+        gsettings set $S monospace-font-name 'CodexMono EA Nerd 11'
+        set_mode light ;;
+    *) echo "usage: gtk-mode light|dark|toggle|status|waybar|init" >&2; exit 2 ;;
+esac

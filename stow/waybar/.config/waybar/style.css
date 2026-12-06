@@ -1,0 +1,50 @@
+/* Waybar — minimal, square, one accent. Colors: ~/.config/theme/colors.css */
+@import url("../theme/colors.css");
+
+* {
+    font-family: "Pretendard JP Variable", "CodexMono EA Nerd", "Font Awesome 7 Free";
+    font-size: 13px;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+    box-shadow: none;
+}
+
+window#waybar {
+    background: alpha(@bl_bg, 0.94);
+    color: @bl_fg;
+    border-bottom: 1px solid @bl_border;
+}
+
+tooltip { background: @bl_surface; border: 1px solid @bl_border; }
+tooltip label { color: @bl_fg; }
+
+/* Tags: muted text; active = text + accent underline */
+#workspaces { margin-left: 4px; }
+#workspaces button {
+    padding: 0 9px;
+    color: @bl_muted;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+}
+#workspaces button:hover { background: @bl_surface2; color: @bl_fg; }
+#workspaces button.active { color: @bl_fg; border-bottom-color: @bl_accent; }
+#workspaces button.urgent { color: @bl_urgent; border-bottom-color: @bl_urgent; }
+
+#layout {
+    font-family: "CodexMono EA Nerd";
+    color: @bl_accent;
+    padding: 0 10px;
+}
+
+#window { color: @bl_muted; }
+
+#pulseaudio, #tray, #clock, #custom-gtk-mode, #custom-notification { padding: 0 10px; }
+#clock { font-family: "CodexMono EA Nerd"; color: @bl_fg; }
+#pulseaudio.muted, #pulseaudio.sink-muted { color: @bl_urgent; }
+#custom-gtk-mode, #custom-notification { color: @bl_muted; }
+#custom-gtk-mode:hover, #custom-notification:hover, #pulseaudio:hover, #clock:hover { background: @bl_surface2; color: @bl_fg; }
+#custom-notification.notification, #custom-notification.dnd-notification { color: @bl_accent; }
+
+#tray > .needs-attention { background: @bl_urgent; }
+menu, #tray menu { background: @bl_surface; color: @bl_fg; border: 1px solid @bl_border; }

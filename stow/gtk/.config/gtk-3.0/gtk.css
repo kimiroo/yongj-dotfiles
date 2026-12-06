@@ -1,0 +1,4 @@
+/* Accent = NixOS logo dark blue (desktop-baseline palette). Used in both light and dark GTK mode. */
+@define-color accent_bg_color #5277c3;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #5277c3;
