@@ -96,6 +96,7 @@ desktop-baseline/
 | fuzzel-spotlight | `stow/fuzzel-spotlight/` (링크 `~/.config/fuzzel-spotlight`) | 시제품. 앱 런처 + `f 검색어` 파일 검색(plocate 색인, systemd 타이머) |
 | cliphist-paste | `stow/cliphist-paste/` (링크 `~/.config/cliphist-paste`) | 시제품. 윈도우 Win+V처럼 클립보드 기록에서 골라 바로 붙여넣기(cliphist + fuzzel + wtype) |
 | screenshot | `stow/screenshot/` (`~/.config/screenshot`) | 캡처: Super+Shift+S 선택 창(자유/창/모니터/전체), Super+PrtScr 모니터 저장+복사, PrtScr 모니터 복사 |
+| wine-sni-bridge | `stow/wine-sni-bridge/` (`~/.config/wine-sni-bridge`) | Wine/Proton 옛 트레이 아이콘 → Waybar 트레이 (외부 단일 파이썬 파일, 커밋 고정) |
 | power | `stow/power/` (`~/.config/power`) | 잠금·로그아웃·절전·재부팅·종료. Waybar 전원 버튼 팝업 + fuzzel 항목(로그인 때 가능한 것만 생성) |
 | caffeine | `stow/caffeine/` (`~/.config/caffeine`) | 잠들지 않게(mugcup 리눅스판). 무기한/프리셋/직접 입력/시각까지, 화면도 켜두기. Waybar 컵 아이콘 + 팝업 + CLI |
 
@@ -446,7 +447,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 잠금 화면(gtklock, Baseline-dark) 모양
 - [ ] 모니터 절전에서 깨어난 뒤 배치 유지(kanshi 프로필)
 - [ ] 로그인 직후 `power init` 실행됨(fuzzel에 전원 항목 5개)
-- [ ] Steam/Proton 게임 창(Star Rail 등)이 혼자 떠 있는지 — 트레이 창 문제(아래 Wine 트레이) 해결 후 다시 보기
+- [ ] Wine/Proton 트레이(`stow/wine-sni-bridge`): 카카오톡·넥슨 NGS 아이콘이 따로 큰 창 대신 Waybar 트레이에 뜨는지, 좌/우클릭 동작, 아이콘 색
 
 ### 6.2 남은 할 일
 **정할 것**
@@ -469,10 +470,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] **로그인 화면 GDM → greetd + gtkgreet** (sudo, 재부팅). 패키지 `greetd greetd-selinux gtkgreet cage` 설치됨(12-06), 서비스 전환 전. 배경화면도 같이.
   설정은 모듈로, 실패 시 되돌리기(Ctrl+Alt+F3 → `systemctl disable greetd && systemctl enable gdm`)를 문서에.
   확인: Mango 세션 시작·한글 입력·키링 잠금 해제(PAM). 선택 근거·후보 비교는 아래 "결정 기록"
-- [ ] **Wine/카카오톡 트레이** — 방법 결정 필요. snixembed는 방향이 반대(SNI → XEmbed)라 쓸모없음(12-06 빌드해 보고 확인, 삭제).
-  필요한 건 XEmbed → SNI(Waybar) 변환 = KDE `xembedsniproxy`인데 Fedora에선 `plasma-workspace`에만 들어 있음(KDE 덩어리).
-  후보: (a) Wine 트레이 창을 창 규칙으로 숨기기(아이콘은 없음) (b) plasma-workspace 설치 (c) 앱 설정에서 트레이 끄기.
-  snixembed 빌드 재료 정리: `sudo dnf remove vala gtk3-devel libdbusmenu-gtk3-devel`
+- [ ] snixembed 빌드 재료 정리(헛걸음, 원하면): `sudo dnf remove vala gtk3-devel libdbusmenu-gtk3-devel`
 - [ ] NVIDIA 드라이버 업데이트
 - [ ] VS Code 설치 시 `"editor.selectionClipboard": false` (가운데 드래그 = 세로 블록 선택, 윈도우처럼). 시스템 쪽 가운데 클릭 붙여넣기는 Mango `disable_middle_paste=1`로 끔
 
@@ -502,6 +500,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 
 ### 6.4 완료
 - [x] 단축키 1차 정리(12-06): Super 중심(i3 + 윈도우 습관), 태그·포커스·모니터·Alt+Tab 썸네일 패널·드롭다운 터미널·캡처, 앱 키 돌려줌
+- [x] Wine/Proton 트레이 → Waybar (`stow/wine-sni-bridge`, 12-06. snixembed는 방향이 반대라 폐기)
 - [x] 캡처 새로 만듦(`stow/screenshot`): 자유 선택/창/모니터/전체, 선택 창 팝업
 - [x] 꾸미기: fontconfig, 공통 팔레트(`stow/theme`), GTK 라이트/다크 토글(`stow/gtk-mode`), GTK 테마 Baseline(-dark)(`stow/gtk`),
   Waybar·fuzzel·swaync·Mango 테두리/간격, gtklock, ghostty(`plain`/`baseline`), Mango 이름표(탭·Alt+Tab·그룹)

@@ -1,0 +1,10 @@
+[Unit]
+Description=Wine SNI Bridge - Wine/X11 tray icons to the Waybar tray (desktop-baseline)
+Documentation=https://github.com/waliori/wine-sni-bridge
+# Started by Mango (exec_once in ~/.config/mango/config.conf), not at login:
+# it needs Xwayland (DISPLAY) and Waybar's StatusNotifierWatcher.
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/wine-sni-bridge/wine-sni-bridge.py --byte-order network
+Restart=on-failure
+RestartSec=5
