@@ -26,3 +26,11 @@
 .notification.critical { border-left: 2px solid @bl_urgent; }
 .control-center .widget-title > button,
 .control-center .widget-dnd > switch:checked { background: @bl_accent2; }
+
+/* Hangul descenders were clipped at the bottom of title/body labels: give lines room */
+.notification-content .text-box .summary,
+.notification-content .text-box .body,
+.notification-content .text-box .time {
+  line-height: 1.35;
+  padding-bottom: 2px;
+}
