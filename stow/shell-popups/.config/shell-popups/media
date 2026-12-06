@@ -146,13 +146,13 @@ class Panel:
     def refresh(self):
         meta = pc("metadata", "--format", FMT)
         if not meta:
-            self.title.set_text("재생 중인 미디어 없음")
+            self.title.set_text("Nothing playing")
             for w in (self.artist, self.album):
                 w.set_text("")
             self.art.clear()
             return True
         url, title, artist, album, length, status, player = (meta.split("\t") + [""] * 7)[:7]
-        self.title.set_text(title or "(제목 없음)")
+        self.title.set_text(title or "(untitled)")
         self.artist.set_text(artist)
         self.album.set_text(f"{album}  ·  {player}" if album else player)
         self.play.set_label(ICON["pause"] if status == "Playing" else ICON["play"])

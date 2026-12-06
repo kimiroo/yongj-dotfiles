@@ -79,7 +79,7 @@ class Panel:
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         popup.pad(self.box)
         self.box.set_size_request(360, -1)
-        self.box.pack_start(label("네트워크", "big"), False, False, 0)
+        self.box.pack_start(label("Network", "big"), False, False, 0)
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.box.pack_start(self.body, False, False, 0)
         self._sync = True
@@ -124,7 +124,7 @@ class Panel:
     #   "rate" -> live download/upload rate (updated every second)
     def eth_text(self, dev, up, state):
         if not up:
-            return "케이블 없음" if state == "unavailable" else "연결 안 됨"
+            return "No cable" if state == "unavailable" else "Disconnected"
         if self.eth_mode.get(dev, "ip") == "rate":
             rx, tx = self.rates.get(dev, (0.0, 0.0))
             return f"\u2193 {human(rx)}  \u2191 {human(tx)}"
@@ -163,7 +163,7 @@ class Panel:
         eths = [d for d in devs if d[1] == "ethernet"]
         if not eths:
             return
-        self.body.pack_start(label("유선", "heading"), False, False, 4)
+        self.body.pack_start(label("Wired", "heading"), False, False, 4)
         for dev, _t, state, conn in eths:
             up = state == "connected"
             b = Gtk.Button()
@@ -175,7 +175,7 @@ class Panel:
             info = label(self.eth_text(dev, up, state), "mono", xalign=1.0)
             r.pack_end(info, False, False, 0)
             b.add(r)
-            b.set_tooltip_text("우클릭: IP·링크 속도 ↔ 실시간 전송 속도")
+            b.set_tooltip_text("Right-click: IP / link speed <-> live transfer rate")
             # Right-click only (left click does nothing, so nothing happens by accident)
             b.connect("button-press-event", lambda _w, e, d=dev: e.button == 3 and (self.eth_toggle(d) or True))
             self.eth_labels[dev] = (info, up, state)
@@ -189,16 +189,16 @@ class Panel:
     def wifi_click(self, ssid, sec, in_use, saved, dev):
         self.errors.pop(ssid, None)
         if in_use:
-            self.act(ssid, "끊는 중…", f"nmcli device disconnect {dev}")
+            self.act(ssid, "Disconnecting…", f"nmcli device disconnect {dev}")
         elif ssid in saved:
-            self.act(ssid, "연결 중…", f"nmcli connection up id {sh_quote(ssid)}",
-                     on_done=lambda ok: ok or self.errors.__setitem__(ssid, "연결 실패"))
+            self.act(ssid, "Connecting…", f"nmcli connection up id {sh_quote(ssid)}",
+                     on_done=lambda ok: ok or self.errors.__setitem__(ssid, "Connection failed"))
         elif "802.1X" in sec:
-            self.errors[ssid] = "802.1X는 여기서 지원 안 함 (nmcli 사용)"
+            self.errors[ssid] = "802.1X is not supported here (use nmcli)"
             self.refresh()
         elif sec in ("", "--"):
-            self.act(ssid, "연결 중…", f"nmcli device wifi connect {sh_quote(ssid)} ifname {dev}",
-                     on_done=lambda ok: ok or self.errors.__setitem__(ssid, "연결 실패"))
+            self.act(ssid, "Connecting…", f"nmcli device wifi connect {sh_quote(ssid)} ifname {dev}",
+                     on_done=lambda ok: ok or self.errors.__setitem__(ssid, "Connection failed"))
         else:
             self.ask = None if self.ask == ssid else ssid
             self.refresh()
@@ -213,16 +213,16 @@ class Panel:
                f"nmcli connection edit id {q} >/dev/null && "
                f"nmcli connection up id {q} || {{ nmcli connection delete id {q} >/dev/null 2>&1; exit 1; }}")
         stdin_text = f"set wifi-sec.psk {pw}\nsave yes\nquit\n"
-        self.act(ssid, "연결 중…", cmd, stdin_text=stdin_text,
-                 on_done=lambda ok: ok or self.errors.__setitem__(ssid, "연결 실패 (암호 확인)"))
+        self.act(ssid, "Connecting…", cmd, stdin_text=stdin_text,
+                 on_done=lambda ok: ok or self.errors.__setitem__(ssid, "Connection failed (check the password)"))
 
     def password_row(self, ssid, sec, dev):
         r = Gtk.Box(spacing=8)
         e = Gtk.Entry()
         e.set_visibility(False)
-        e.set_placeholder_text("암호")
+        e.set_placeholder_text("Password")
         e.set_input_purpose(Gtk.InputPurpose.PASSWORD)
-        go = Gtk.Button(label="연결")
+        go = Gtk.Button(label="Connect")
         submit = lambda *_: e.get_text() and self.connect_with_password(ssid, sec, dev, e.get_text())  # noqa: E731
         e.connect("activate", submit)
         go.connect("clicked", submit)
@@ -239,10 +239,10 @@ class Panel:
         on = nm("radio", "wifi").strip() == "enabled"
         head = Gtk.Box(spacing=10)
         head.pack_start(label("Wi-Fi", "heading"), True, True, 0)
-        rescan = Gtk.Button(label="다시 찾기")
+        rescan = Gtk.Button(label="Rescan")
         rescan.set_sensitive(on)
         rescan.connect("clicked", lambda *_: self.act("_scan", "", "nmcli device wifi rescan; sleep 2"))
-        radio = Gtk.ToggleButton(label="켜짐" if on else "꺼짐")
+        radio = Gtk.ToggleButton(label="On" if on else "Off")
         self._sync = True
         radio.set_active(on)
         self._sync = False
@@ -263,9 +263,9 @@ class Panel:
             nets.append((in_use == "*", ssid, int(sig or 0), sec))
         nets.sort(key=lambda n: (not n[0], -n[2]))
         if not nets:
-            self.body.pack_start(label("찾은 네트워크 없음", "muted"), False, False, 0)
+            self.body.pack_start(label("No networks found", "muted"), False, False, 0)
         for in_use, ssid, sig, sec in nets[:MAX_NETWORKS]:
-            right = self.busy.get(ssid) or f"{'연결됨  ' if in_use else ''}{bars(sig)}"
+            right = self.busy.get(ssid) or f"{'Connected  ' if in_use else ''}{bars(sig)}"
             name = ("• " if ssid in saved and not in_use else "") + ssid
             b = self.row_button(name, right, in_use,
                                 lambda s=ssid, c=sec, u=in_use: self.wifi_click(s, c, u, saved, dev),
@@ -277,7 +277,7 @@ class Panel:
                 self.body.pack_start(self.password_row(ssid, sec, dev), False, False, 0)
             if ssid in self.errors:
                 self.body.pack_start(label(self.errors[ssid], "error"), False, False, 0)
-        self.body.pack_start(label("• 저장된 네트워크", "muted"), False, False, 4)
+        self.body.pack_start(label("• saved network", "muted"), False, False, 4)
 
     def refresh(self):
         for c in self.body.get_children():

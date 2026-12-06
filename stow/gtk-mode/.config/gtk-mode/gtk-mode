@@ -27,7 +27,7 @@ case "${1:-status}" in
     toggle) [ "$(current)" = dark ] && set_mode light || set_mode dark ;;
     status) current ;;
     waybar)
-        if [ "$(current)" = dark ]; then icon=""; tip="GTK: 다크 (클릭하면 라이트)"; else icon=""; tip="GTK: 라이트 (클릭하면 다크)"; fi
+        if [ "$(current)" = dark ]; then icon=""; tip="GTK: dark (click for light)"; else icon=""; tip="GTK: light (click for dark)"; fi
         printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' "$icon" "$tip" "$(current)" ;;
     init)
         gsettings set $S font-name 'Pretendard JP Variable 11'

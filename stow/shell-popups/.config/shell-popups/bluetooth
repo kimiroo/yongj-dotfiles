@@ -61,8 +61,8 @@ class Panel:
         popup.pad(self.box)
         self.box.set_size_request(340, -1)
         head = Gtk.Box(spacing=10)
-        head.pack_start(label("블루투스", "big"), True, True, 0)
-        self.power = Gtk.ToggleButton(label="켜짐")
+        head.pack_start(label("Bluetooth", "big"), True, True, 0)
+        self.power = Gtk.ToggleButton(label="On")
         self.power.connect("toggled", self.on_power)
         head.pack_start(self.power, False, False, 0)
         self.box.pack_start(head, False, False, 0)
@@ -78,12 +78,12 @@ class Panel:
         run_async(f"bluetoothctl power {'on' if b.get_active() else 'off'}", self.refresh)
 
     def toggle_connect(self, mac, connected):
-        self.busy[mac] = "끊는 중…" if connected else "연결 중…"
+        self.busy[mac] = "Disconnecting…" if connected else "Connecting…"
         run_async(f"bluetoothctl {'disconnect' if connected else 'connect'} {mac}", lambda: self.done(mac))
         self.refresh()
 
     def pair(self, mac):
-        self.busy[mac] = "등록 중…"
+        self.busy[mac] = "Pairing…"
         run_async(f"bluetoothctl --timeout 20 pair {mac} && bluetoothctl trust {mac} && bluetoothctl connect {mac}",
                   lambda: self.done(mac))
         self.refresh()
@@ -127,22 +127,22 @@ class Panel:
         on = powered()
         self._sync_power = True
         self.power.set_active(on)
-        self.power.set_label("켜짐" if on else "꺼짐")
+        self.power.set_label("On" if on else "Off")
         self._sync_power = False
         for c in self.body.get_children():
             self.body.remove(c)
         if not on:
-            self.body.pack_start(label("꺼져 있음", "muted"), False, False, 0)
+            self.body.pack_start(label("Bluetooth is off", "muted"), False, False, 0)
             self.body.show_all()
             return False
 
         paired = devices("Paired")
-        self.body.pack_start(label("등록된 기기", "heading"), False, False, 4)
+        self.body.pack_start(label("Paired devices", "heading"), False, False, 4)
         if not paired:
-            self.body.pack_start(label("없음", "muted"), False, False, 0)
+            self.body.pack_start(label("None", "muted"), False, False, 0)
         for mac, name in paired:
             i = info(mac)
-            status = self.busy.get(mac) or ("연결됨" if i["connected"] else "")
+            status = self.busy.get(mac) or ("Connected" if i["connected"] else "")
             if i["battery"] and i["connected"] and mac not in self.busy:
                 status += f"  {i['battery']}%"
             self.body.pack_start(self.device_button(
@@ -153,15 +153,15 @@ class Panel:
         found = [(m, n) for m, n in devices() if m not in known
                  and n.replace("-", ":") != m]  # skip nameless devices (name == address)
         head = Gtk.Box(spacing=10)
-        head.pack_start(label("새 기기", "heading"), True, True, 0)
-        sb = Gtk.Button(label=f"찾는 중… ({SCAN_SECONDS}초)" if self.scanning else "찾기")
+        head.pack_start(label("New devices", "heading"), True, True, 0)
+        sb = Gtk.Button(label=f"Scanning… ({SCAN_SECONDS}s)" if self.scanning else "Scan")
         sb.set_sensitive(not self.scanning)
         sb.connect("clicked", self.scan)
         head.pack_end(sb, False, False, 0)
         self.body.pack_start(head, False, False, 6)
         for mac, name in found:
             self.body.pack_start(self.device_button(
-                mac, name, self.busy.get(mac, "등록"), False,
+                mac, name, self.busy.get(mac, "Pair"), False,
                 lambda m=mac: self.pair(m)), False, False, 0)
         self.body.show_all()
         return False

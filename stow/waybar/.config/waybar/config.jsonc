@@ -122,7 +122,7 @@
         "format-disabled": "<span font_family='Font Awesome 7 Free'></span>",
         "tooltip-format-ethernet": "{ifname}  {ipaddr}",
         "tooltip-format-wifi": "{essid} ({signalStrength}%)  {ipaddr}",
-        "tooltip-format-disconnected": "연결 안 됨",
+        "tooltip-format-disconnected": "Disconnected",
         "on-click": "$HOME/.config/shell-popups/open network"
     },
 

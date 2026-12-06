@@ -59,11 +59,11 @@ def build():
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
     popup.pad(box)
     box.set_size_request(340, -1)
-    box.pack_start(label("볼륨", "big"), False, False, 0)
+    box.pack_start(label("Volume", "big"), False, False, 0)
 
     if cur:
         pct = label(f"{vol_percent(cur):3d}%", "mono", xalign=1.0)
-        mute = Gtk.ToggleButton(label="음소거")
+        mute = Gtk.ToggleButton(label="Mute")
         mute.set_active(bool(cur.get("mute")))
         mute.connect("toggled", lambda b: pactl("set-sink-mute", "@DEFAULT_SINK@", "1" if b.get_active() else "0"))
 
@@ -77,7 +77,7 @@ def build():
         row.pack_start(mute, False, False, 0)
         box.pack_start(row, False, False, 0)
 
-    box.pack_start(label("출력 장치", "heading"), False, False, 4)
+    box.pack_start(label("Output device", "heading"), False, False, 4)
     for s in sinks:
         b = Gtk.Button()
         b.get_style_context().add_class("device")
@@ -97,9 +97,9 @@ def build():
         b.connect("clicked", choose)
         box.pack_start(b, False, False, 0)
 
-    box.pack_start(label("앱", "heading"), False, False, 4)
+    box.pack_start(label("Apps", "heading"), False, False, 4)
     if not inputs:
-        box.pack_start(label("소리를 내는 앱 없음", "muted"), False, False, 0)
+        box.pack_start(label("No apps playing audio", "muted"), False, False, 0)
     for i in inputs:
         props = i.get("properties", {})
         name = props.get("application.name") or props.get("media.name") or f"#{i['index']}"

@@ -69,7 +69,7 @@ def main():
         f.write(text)
     print(block, end="")
     subprocess.run(["kanshictl", "reload"], capture_output=True)
-    subprocess.run(["notify-send", "모니터 배치 저장됨", f"kanshi 프로필: {name}"], capture_output=True)
+    subprocess.run(["notify-send", "Monitor layout saved", f"kanshi profile: {name}"], capture_output=True)
 
 
 if __name__ == "__main__":

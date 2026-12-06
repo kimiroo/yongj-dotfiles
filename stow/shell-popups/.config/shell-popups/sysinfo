@@ -129,7 +129,7 @@ def cpu_sections():
         rows.append([f"cpu{i}", bar(v, v > 0.9), f"{v * 100:3.0f}%", clk])
     temps = [[name, f"{t:.0f}°C"] for name, t in cpu_temps()] or [["(no sensor)", ""]]
     la = open("/proc/loadavg").read().split()[:3]
-    return [("온도", temps), ("부하 (스레드별)", rows), ("load average", [[" ".join(la)]])]
+    return [("Temperature", temps), ("Load per thread", rows), ("Load average", [[" ".join(la)]])]
 
 
 # ---------- GPU ----------
@@ -143,15 +143,15 @@ def gpu_sections():
                            capture_output=True, text=True, timeout=3).stdout.strip().split("\n")[0]
         name, util, mu, mt, temp, pw, pl, fan, cg, cm = [x.strip() for x in q.split(",")]
     except Exception as e:  # noqa: BLE001
-        return [(None, [[f"nvidia-smi 실패: {e}"]])]
+        return [(None, [[f"nvidia-smi failed: {e}"]])]
     f = lambda x: float(x) if re.match(r"^[\d.]+$", x) else 0.0  # noqa: E731
     rows = [
-        ["사용률", bar(f(util) / 100), f"{f(util):3.0f}%"],
+        ["Usage", bar(f(util) / 100), f"{f(util):3.0f}%"],
         ["VRAM", bar(f(mu) / max(f(mt), 1)), f"{f(mu) / 1024:.1f} / {f(mt) / 1024:.1f} GiB"],
-        ["온도", "", f"{f(temp):.0f}°C"],
-        ["전력", "", f"{f(pw):.0f} / {f(pl):.0f} W"],
-        ["팬", "", f"{fan}%" if fan.replace(".", "").isdigit() else fan],
-        ["클럭", "", f"{cg} / {cm} MHz"],
+        ["Temperature", "", f"{f(temp):.0f}°C"],
+        ["Power", "", f"{f(pw):.0f} / {f(pl):.0f} W"],
+        ["Fan", "", f"{fan}%" if fan.replace(".", "").isdigit() else fan],
+        ["Clock", "", f"{cg} / {cm} MHz"],
     ]
     procs = []
     out = subprocess.run(["nvidia-smi"], capture_output=True, text=True, timeout=3).stdout
@@ -160,8 +160,8 @@ def gpu_sections():
         if m:
             procs.append((int(m.group(4)), os.path.basename(m.group(3))))
     procs.sort(reverse=True)
-    prow = [[n, f"{mib} MiB"] for mib, n in procs[:8]] or [["(없음)", ""]]
-    return [(name, rows), ("프로세스 (VRAM)", prow)]
+    prow = [[n, f"{mib} MiB"] for mib, n in procs[:8]] or [["(none)", ""]]
+    return [(name, rows), ("Processes (VRAM)", prow)]
 
 
 # ---------- Memory ----------
@@ -183,21 +183,21 @@ def mem_sections():
     used = m["MemTotal"] - m["MemAvailable"]
     sw = m["SwapTotal"] - m["SwapFree"]
     rows = [
-        ["사용", bar(used / m["MemTotal"]), f"{gib(used)} / {gib(m['MemTotal'])}"],
-        ["가용", "", gib(m["MemAvailable"])],
-        ["캐시", "", gib(m.get("Cached", 0) + m.get("Buffers", 0))],
-        ["스왑", bar(sw / m["SwapTotal"]) if m["SwapTotal"] else "", f"{gib(sw)} / {gib(m['SwapTotal'])}"],
+        ["Used", bar(used / m["MemTotal"]), f"{gib(used)} / {gib(m['MemTotal'])}"],
+        ["Available", "", gib(m["MemAvailable"])],
+        ["Cache", "", gib(m.get("Cached", 0) + m.get("Buffers", 0))],
+        ["Swap", bar(sw / m["SwapTotal"]) if m["SwapTotal"] else "", f"{gib(sw)} / {gib(m['SwapTotal'])}"],
     ]
     ps = subprocess.run(["ps", "-eo", "rss=,comm=", "--sort=-rss"], capture_output=True, text=True).stdout
     top = []
     for line in ps.splitlines()[:8]:
         rss, comm = line.split(None, 1)
         top.append([comm, f"{int(rss) / 1024:.0f} MiB"])
-    return [(None, rows), ("프로세스 (메모리)", top)]
+    return [(None, rows), ("Processes (memory)", top)]
 
 
 KINDS = {"cpu": (cpu_model, cpu_sections), "gpu": (lambda: "GPU", gpu_sections),
-         "mem": (lambda: "메모리", mem_sections)}
+         "mem": (lambda: "Memory", mem_sections)}
 
 
 def create(kind=None):
