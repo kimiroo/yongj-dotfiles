@@ -95,18 +95,33 @@ ShellRoot {
         // back to idle after 30 s without input (not while signing in)
         Timer { id: idle; interval: 30000; onTriggered: if (!root.busy) win.sleep() }
 
-        Image {
-            anchors.fill: parent
-            source: "file:///etc/greetd/background.png"
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-        }
-        // idle: a light shade so the clock reads; active: dark
-        Rectangle {
-            anchors.fill: parent
-            color: root.bg
-            opacity: win.active ? 0.6 : 0.15
-            Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+        // cage shows this one window over all monitors (their bounding box): the wallpaper is drawn per
+        // monitor, and the clock + sign-in box sit on the biggest monitor (`stage`)
+        readonly property real ox: Math.min(...Quickshell.screens.map(s => s.x))
+        readonly property real oy: Math.min(...Quickshell.screens.map(s => s.y))
+        readonly property var main: Quickshell.screens.reduce((a, b) => b.width * b.height > a.width * a.height ? b : a, Quickshell.screens[0])
+
+        Repeater {
+            model: Quickshell.screens
+            Item {
+                required property var modelData
+                x: modelData.x - win.ox; y: modelData.y - win.oy
+                width: modelData.width; height: modelData.height
+                clip: true
+                Image {
+                    anchors.fill: parent
+                    source: "file:///etc/greetd/background.png"
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                }
+                // idle: a light shade so the clock reads; active: dark
+                Rectangle {
+                    anchors.fill: parent
+                    color: root.bg
+                    opacity: win.active ? 0.6 : 0.15
+                    Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                }
+            }
         }
 
         Item {
@@ -125,132 +140,140 @@ ShellRoot {
             onPressed: win.active ? idle.restart() : win.wake()
         }
 
-        // --- clock ---
-        Column {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: parent.height * 0.24
-            spacing: 2
-            Text {
+        Item {
+            id: stage
+            x: win.main ? win.main.x - win.ox : 0
+            y: win.main ? win.main.y - win.oy : 0
+            width: win.main ? win.main.width : parent.width
+            height: win.main ? win.main.height : parent.height
+
+            // --- clock ---
+            Column {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatTime(clock.date, "HH:mm")
-                color: root.fg
-                font { family: root.clockFont; pixelSize: 88; weight: root.mono ? Font.Normal : Font.Light }
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatDate(clock.date, "dddd, MMMM d")
-                color: root.fg
-                opacity: 0.85
-                font { family: root.font; pixelSize: 17 }
-            }
-        }
-
-        // --- login (fades in when active) ---
-        Column {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: parent.height * 0.56 + (win.active ? 0 : 12)
-            spacing: 12
-            opacity: win.active ? 1 : 0
-            visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-            Behavior on y { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: root.user
-                color: root.fg
-                font { family: root.nameFont; pixelSize: 19; weight: root.mono ? Font.Normal : Font.DemiBold }
-                // several accounts: click the name to switch
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: root.users.length > 1
-                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: root.userIndex = (root.userIndex + 1) % root.users.length
-                }
-            }
-
-            Rectangle {
-                width: 280
-                height: 38
-                color: Qt.rgba(0.11, 0.12, 0.15, 0.85)
-                border.width: 1
-                border.color: pw.activeFocus ? root.accent : root.border
-
-                TextInput {
-                    id: pw
-                    anchors { left: parent.left; right: go.left; leftMargin: 12; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                    echoMode: TextInput.Password
-                    passwordCharacter: "●"
+                y: parent.height * 0.24
+                spacing: 2
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Qt.formatTime(clock.date, "HH:mm")
                     color: root.fg
-                    selectionColor: root.accent2
-                    font { family: root.font; pixelSize: 14; letterSpacing: 2 }
-                    enabled: !root.busy
-                    clip: true
-                    onTextChanged: idle.restart()
-                    onAccepted: { root.login(text); text = ""; }
-                    Keys.onEscapePressed: win.sleep()
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: !pw.text
-                        text: root.busy ? "Signing in…" : "Password"
-                        color: root.muted
-                        font { family: root.font; pixelSize: 14 }
-                    }
+                    font { family: root.clockFont; pixelSize: 88; weight: root.mono ? Font.Normal : Font.Light }
                 }
-
                 Text {
-                    id: go
-                    anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                    text: ""   // arrow-right
-                    color: pw.text ? root.accent : root.muted
-                    font { family: root.icons; pixelSize: 13; weight: Font.Black }
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.margins: -8
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: pw.accepted()
-                    }
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Qt.formatDate(clock.date, "dddd, MMMM d")
+                    color: root.fg
+                    opacity: 0.85
+                    font { family: root.font; pixelSize: 17 }
                 }
             }
 
-            Text {
+            // --- login (fades in when active) ---
+            Column {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.message
-                color: root.urgent
-                font { family: root.font; pixelSize: 12 }
-                height: 16
-            }
-        }
+                y: parent.height * 0.56 + (win.active ? 0 : 12)
+                spacing: 12
+                opacity: win.active ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                Behavior on y { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
-        // --- bottom right: session name + power ---
-        Row {
-            anchors { right: parent.right; bottom: parent.bottom; margins: 24 }
-            spacing: 20
-
-            Text {
-                text: "Mango"
-                color: root.muted
-                font { family: root.font; pixelSize: 13 }
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            Repeater {
-                model: [
-                    { glyph: "", cmd: ["systemctl", "reboot"] },     // rotate-right
-                    { glyph: "", cmd: ["systemctl", "poweroff"] }    // power-off
-                ]
                 Text {
-                    required property var modelData
-                    text: modelData.glyph
-                    color: area.containsMouse ? root.fg : root.muted
-                    font { family: root.icons; pixelSize: 16; weight: Font.Black }
-                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.user
+                    color: root.fg
+                    font { family: root.nameFont; pixelSize: 19; weight: root.mono ? Font.Normal : Font.DemiBold }
+                    // several accounts: click the name to switch
                     MouseArea {
-                        id: area
                         anchors.fill: parent
-                        anchors.margins: -8
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: { power.command = parent.modelData.cmd; power.running = true; }
+                        enabled: root.users.length > 1
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: root.userIndex = (root.userIndex + 1) % root.users.length
+                    }
+                }
+
+                Rectangle {
+                    width: 280
+                    height: 38
+                    color: Qt.rgba(0.11, 0.12, 0.15, 0.85)
+                    border.width: 1
+                    border.color: pw.activeFocus ? root.accent : root.border
+
+                    TextInput {
+                        id: pw
+                        anchors { left: parent.left; right: go.left; leftMargin: 12; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        echoMode: TextInput.Password
+                        passwordCharacter: "●"
+                        color: root.fg
+                        selectionColor: root.accent2
+                        font { family: root.font; pixelSize: 14; letterSpacing: 2 }
+                        enabled: !root.busy
+                        clip: true
+                        onTextChanged: idle.restart()
+                        onAccepted: { root.login(text); text = ""; }
+                        Keys.onEscapePressed: win.sleep()
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: !pw.text
+                            text: root.busy ? "Signing in…" : "Password"
+                            color: root.muted
+                            font { family: root.font; pixelSize: 14 }
+                        }
+                    }
+
+                    Text {
+                        id: go
+                        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        text: ""   // arrow-right
+                        color: pw.text ? root.accent : root.muted
+                        font { family: root.icons; pixelSize: 13; weight: Font.Black }
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -8
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: pw.accepted()
+                        }
+                    }
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.message
+                    color: root.urgent
+                    font { family: root.font; pixelSize: 12 }
+                    height: 16
+                }
+            }
+
+            // --- bottom right: session name + power ---
+            Row {
+                anchors { right: parent.right; bottom: parent.bottom; margins: 24 }
+                spacing: 20
+
+                Text {
+                    text: "Mango"
+                    color: root.muted
+                    font { family: root.font; pixelSize: 13 }
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Repeater {
+                    model: [
+                        { glyph: "", cmd: ["systemctl", "reboot"] },     // rotate-right
+                        { glyph: "", cmd: ["systemctl", "poweroff"] }    // power-off
+                    ]
+                    Text {
+                        required property var modelData
+                        text: modelData.glyph
+                        color: area.containsMouse ? root.fg : root.muted
+                        font { family: root.icons; pixelSize: 16; weight: Font.Black }
+                        anchors.verticalCenter: parent.verticalCenter
+                        MouseArea {
+                            id: area
+                            anchors.fill: parent
+                            anchors.margins: -8
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: { power.command = parent.modelData.cmd; power.running = true; }
+                        }
                     }
                 }
             }
