@@ -447,12 +447,17 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 잠금 화면(gtklock, Baseline-dark) 모양
 - [ ] 모니터 절전에서 깨어난 뒤 배치 유지(kanshi 프로필)
 - [ ] 로그인 직후 `power init` 실행됨(fuzzel에 전원 항목 5개)
+- [ ] Wine/Proton 트레이: 다리 프로그램 자기 창이 4번 태그에 깔리던 문제 → 특수 태그 0에 숨기는 규칙(12-06, 가짜 아이콘으로 확인).
+  Alt+Tab 목록에 `wine-sni-bridge`가 끼는지 확인. 주의: 게임 실행 중에 다리를 재시작하면 Wine이 다시 붙지 않고 옛 작은 창을 띄움 → 게임 재시작
 - [ ] Wine/Proton 트레이(`stow/wine-sni-bridge`): 카카오톡·넥슨 NGS 아이콘이 따로 큰 창 대신 Waybar 트레이에 뜨는지, 좌/우클릭 동작, 아이콘 색
 
 ### 6.2 남은 할 일
 **정할 것**
 - [ ] 남은 Alt 키 정리: Alt+Q 창 닫기, Alt+F/A/Z/X/E/\\, Alt+Enter 터미널, Ctrl+Alt+방향(크기), Ctrl+Shift+방향(이동) —
   써 보고 Super 쪽으로 옮길 것 / 남길 것 결정(초안: docs/keybindings.md)
+- [ ] **Super+Shift+Escape 전용 전원 메뉴**: 지금은 바 버튼과 같은 패널(마우스용). 키보드로 고르는 전용 화면으로 —
+  화면 가운데, ↑↓/HJKL·Enter·Esc, 항목별 글자 키(L 잠금, E 로그아웃, S 절전, R 재시작, P 끄기 등). 바 버튼 패널은 그대로
+- [ ] **태그 표시**: 1~4는 늘 보이고, 5 이상은 창이 있을 때만. Mango `tag_rule=id:N,no_hide:1`(빈 태그도 표시) + Waybar 태그 모듈 확인
 - [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)
 
 **시도해 볼 것** (자세한 건 [docs/keybindings.md](docs/keybindings.md) "Good to know")
