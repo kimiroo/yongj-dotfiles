@@ -7,6 +7,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import Quickshell.Widgets
 import qs
 import qs.components
 
@@ -45,6 +46,31 @@ ColumnLayout {
         busyKey = key || "";
         const r = runC.createObject(p, { command: [p.audio].concat(args), done: () => { p.busyKey = ""; p.refresh(); } });
         r.running = true;
+    }
+
+    // Steam games (incl. Proton): pid -> Steam app id, read from the process environment (scripts/audio)
+    property var steamIds: ({})
+    readonly property string pids: streams.map(n => n.properties["application.process.id"] || "").filter(x => x).join(" ")
+    onPidsChanged: if (pids !== "") steamQ.running = true
+    Process {
+        id: steamQ
+        command: [p.audio, "steam-ids"].concat(p.pids.split(" "))
+        stdout: StdioCollector { onStreamFinished: { try { p.steamIds = JSON.parse(text); } catch (e) {} } }
+    }
+    // app icon, first that exists: the stream's icon name, Steam's game icon, the .desktop entry,
+    // the binary / app name as an icon name (firefox). "" = none
+    function appIcon(n) {
+        const pr = n.properties || {};
+        const ok = name => name ? Quickshell.iconPath(String(name), true) : "";
+        const bin = pr["application.process.binary"] || "", app = pr["application.name"] || "";
+        const sid = steamIds[pr["application.process.id"] || ""];
+        let i = ok(pr["application.icon-name"]) || (sid ? ok("steam_icon_" + sid) : "");
+        for (const key of [bin, app]) {
+            if (i || !key) continue;
+            const e = DesktopEntries.heuristicLookup(key.replace(/\.exe$/i, ""));
+            if (e) i = ok(e.icon);
+        }
+        return i || ok(bin) || ok(app.toLowerCase());
     }
 
     function pct(v) { return String(Math.round(v * 100)).padStart(3, " ") + "%"; }
@@ -103,11 +129,20 @@ ColumnLayout {
             required property var modelData
             Layout.leftMargin: Theme.padL; Layout.rightMargin: Theme.padR; Layout.topMargin: 4; Layout.bottomMargin: 4
             spacing: 2
-            Text {
-                Layout.fillWidth: true
-                elide: Text.ElideRight
-                text: modelData.properties["application.name"] || modelData.properties["media.name"] || modelData.name
-                font.family: Theme.font; font.pixelSize: Theme.size; color: Theme.fg
+            RowLayout {
+                spacing: 8
+                IconImage {
+                    readonly property string src: p.appIcon(modelData)
+                    implicitSize: 18
+                    source: src
+                    visible: src !== ""
+                }
+                Text {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: modelData.properties["application.name"] || modelData.properties["media.name"] || modelData.name
+                    font.family: Theme.font; font.pixelSize: Theme.size; color: Theme.fg
+                }
             }
             RowLayout {
                 spacing: 10

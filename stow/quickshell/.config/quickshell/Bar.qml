@@ -219,7 +219,6 @@ PanelWindow {
             readonly property bool ko: String(fx?.icon ?? "").includes("hangul")
             visible: fx !== null
             label: ko ? "한" : "EN"
-            tint: ko ? Theme.accent : Theme.fg
             padL: 4; padR: 9
             onClicked: fx.activate()
         }
