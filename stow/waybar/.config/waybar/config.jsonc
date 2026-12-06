@@ -1,13 +1,26 @@
 // -*- mode: jsonc -*-
-// Waybar for Mango — minimal: tags + layout | focused window | volume, tray, clock.
-// Styling uses the system default (/etc/xdg/waybar/style.css); no custom CSS yet.
+// Waybar for Mango.
+//   left:   user-name launcher (dropdown app menu) | tags | layout
+//   center: focused window title
+//   right:  tray | system (cpu, memory, gtk light/dark, volume) | clock | notifications
+// Style: style.css (palette: ~/.config/theme/colors.css).
+// Icons: wrapped in <span font_family='Font Awesome 7 Free'> because Pretendard has its own
+// glyphs on some of the same code points (e.g. U+F026-F028) and would otherwise draw those.
 {
     "height": 30,
     "spacing": 0,
 
-    "modules-left": ["mango/workspaces", "mango/layout"],
+    "modules-left": ["custom/launcher", "mango/workspaces", "mango/layout"],
     "modules-center": ["mango/window"],
-    "modules-right": ["pulseaudio", "tray", "custom/gtk-mode", "clock", "custom/notification"],
+    "modules-right": ["tray", "cpu", "memory", "custom/gtk-mode", "pulseaudio", "clock", "custom/notification"],
+
+    // "/<user>": click opens the MATE-style dropdown app menu (~/.config/app-menu).
+    "custom/launcher": {
+        "exec": "printf '/%s' \"$USER\"",
+        "interval": "once",
+        "tooltip": false,
+        "on-click": "$HOME/.config/app-menu/app-menu"
+    },
 
     // Tags: only occupied tags and the one you are viewing are shown.
     "mango/workspaces": {
@@ -17,9 +30,24 @@
         "on-click-right": "toggle"
     },
 
-    // Current layout symbol (changes with Super+N).
+    // Current Mango layout, by name. Click = next layout (same as Super+N).
     "mango/layout": {
-        "format": "{}"
+        "format": "{}",
+        "format-T": "tile",
+        "format-S": "scroller",
+        "format-G": "grid",
+        "format-M": "monocle",
+        "format-K": "deck",
+        "format-CT": "center tile",
+        "format-RT": "right tile",
+        "format-VS": "v-scroller",
+        "format-VT": "v-tile",
+        "format-VG": "v-grid",
+        "format-VK": "v-deck",
+        "format-DW": "dwindle",
+        "format-F": "fair",
+        "format-VF": "v-fair",
+        "on-click": "mmsg dispatch switch_layout"
     },
 
     // Title of the focused window.
@@ -28,26 +56,21 @@
         "max-length": 60
     },
 
-    // Scroll to change volume, click to mute (wpctl comes with wireplumber).
-    "pulseaudio": {
-        // Icon font forced: Pretendard has its own glyphs at U+F026-F028 and would steal them
-        "format": "{volume}% <span font_family='Font Awesome 7 Free'>{icon}</span>",
-        "format-muted": "muted <span font_family='Font Awesome 7 Free'></span>",
-        "format-icons": {
-            "headphone": "",
-            "default": ["", "", ""]
-        },
-        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-    },
-
     "tray": {
         "icon-size": 20,
         "spacing": 8
     },
 
-    "clock": {
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
-        "format-alt": "{:%Y-%m-%d}"
+    "cpu": {
+        "interval": 3,
+        "format": "<span font_family='Font Awesome 7 Free'></span> {usage}%",
+        "tooltip": true
+    },
+
+    "memory": {
+        "interval": 5,
+        "format": "<span font_family='Font Awesome 7 Free'></span> {percentage}%",
+        "tooltip-format": "{used:0.1f} / {total:0.1f} GiB"
     },
 
     // GTK light/dark toggle (~/.config/gtk-mode). Super+Shift+D does the same.
@@ -59,15 +82,31 @@
         "on-click": "$HOME/.config/gtk-mode/gtk-mode toggle"
     },
 
-    // swaync: unread count + bell. Click = panel, right-click = do not disturb.
+    // Scroll to change volume, click to mute (wpctl comes with wireplumber).
+    "pulseaudio": {
+        "format": "<span font_family='Font Awesome 7 Free'>{icon}</span> {volume}%",
+        "format-muted": "<span font_family='Font Awesome 7 Free'></span> muted",
+        "format-icons": {
+            "headphone": "",
+            "default": ["", "", ""]
+        },
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+
+    "clock": {
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+        "format-alt": "{:%Y-%m-%d}"
+    },
+
+    // swaync: bell + unread count. Click = panel, right-click = do not disturb.
     "custom/notification": {
         "tooltip": false,
-        "format": "{text} {icon}",
+        "format": "<span font_family='Font Awesome 7 Free'>{icon}</span> {text}",
         "format-icons": {
-            "none": "\uf0f3", "notification": "\uf0f3",
-            "dnd-none": "\uf1f6", "dnd-notification": "\uf1f6",
-            "inhibited-none": "\uf0f3", "inhibited-notification": "\uf0f3",
-            "dnd-inhibited-none": "\uf1f6", "dnd-inhibited-notification": "\uf1f6"
+            "none": "", "notification": "",
+            "dnd-none": "", "dnd-notification": "",
+            "inhibited-none": "", "inhibited-notification": "",
+            "dnd-inhibited-none": "", "dnd-inhibited-notification": ""
         },
         "return-type": "json",
         "exec-if": "which swaync-client",

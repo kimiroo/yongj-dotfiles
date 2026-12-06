@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""app-menu: MATE-style dropdown application menu for Wayland (GTK3 + gtk-layer-shell).
+
+Opens at the top-left corner (under the bar), apps grouped by freedesktop main category.
+Running it again while open closes it (toggle). Docs: README.md next to this file.
+"""
+import os
+import signal
+import sys
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("GtkLayerShell", "0.1")
+from gi.repository import Gio, GLib, Gtk, GtkLayerShell  # noqa: E402
+
+PIDFILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "app-menu.pid")
+
+# freedesktop main category -> (menu label, icon name); order = menu order
+CATEGORIES = [
+    ("Utility", "보조 프로그램", "applications-utilities"),
+    ("Development", "개발", "applications-development"),
+    ("Education", "교육", "applications-education"),
+    ("Game", "게임", "applications-games"),
+    ("Graphics", "그래픽", "applications-graphics"),
+    ("Network", "인터넷", "applications-internet"),
+    ("Office", "오피스", "applications-office"),
+    ("AudioVideo", "멀티미디어", "applications-multimedia"),
+    ("Science", "과학", "applications-science"),
+    ("Settings", "설정", "preferences-system"),
+    ("System", "시스템", "applications-system"),
+]
+ALIASES = {"Audio": "AudioVideo", "Video": "AudioVideo"}
+OTHER = ("Other", "기타", "applications-other")
+
+
+def toggle_existing():
+    """If a menu is already open, close it and return True."""
+    try:
+        with open(PIDFILE) as f:
+            pid = int(f.read().strip())
+        os.kill(pid, signal.SIGTERM)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def group_apps():
+    groups = {}
+    for app in Gio.DesktopAppInfo.get_all() if hasattr(Gio.DesktopAppInfo, "get_all") else Gio.AppInfo.get_all():
+        if not app.should_show():
+            continue
+        cats = (app.get_categories() or "").split(";") if hasattr(app, "get_categories") else []
+        key = OTHER[0]
+        for c in cats:
+            c = ALIASES.get(c, c)
+            if any(c == k for k, _, _ in CATEGORIES):
+                key = c
+                break
+        groups.setdefault(key, []).append(app)
+    for apps in groups.values():
+        apps.sort(key=lambda a: a.get_display_name().casefold())
+    return groups
+
+
+def item(label, gicon=None):
+    mi = Gtk.MenuItem()
+    box = Gtk.Box(spacing=8)
+    img = Gtk.Image.new_from_gicon(gicon, Gtk.IconSize.MENU) if gicon else Gtk.Image()
+    img.set_pixel_size(16)
+    box.pack_start(img, False, False, 0)
+    box.pack_start(Gtk.Label(label=label, xalign=0), True, True, 0)
+    mi.add(box)
+    return mi
+
+
+def build_menu(on_launch):
+    """Vertical menubar: one row per category; hovering/clicking opens its app submenu."""
+    bar = Gtk.MenuBar()
+    bar.set_pack_direction(Gtk.PackDirection.TTB)
+    groups = group_apps()
+    for key, label, icon in CATEGORIES + [OTHER]:
+        apps = groups.get(key)
+        if not apps:
+            continue
+        cat = item(label, Gio.ThemedIcon.new(icon))
+        sub = Gtk.Menu()
+        for app in apps:
+            mi = item(app.get_display_name(), app.get_icon())
+            mi.connect("activate", lambda _w, a=app: on_launch(a))
+            sub.append(mi)
+        cat.set_submenu(sub)
+        bar.append(cat)
+    return bar
+
+
+def main():
+    if toggle_existing():
+        return
+    with open(PIDFILE, "w") as f:
+        f.write(str(os.getpid()))
+
+    # Shell UI is always dark, whatever the GTK light/dark toggle says
+    Gtk.Settings.get_default().set_property("gtk-theme-name", "adw-gtk3-dark")
+    win = Gtk.Window()
+    win.set_name("app-menu")
+    GtkLayerShell.init_for_window(win)
+    GtkLayerShell.set_namespace(win, "app-menu")
+    GtkLayerShell.set_layer(win, GtkLayerShell.Layer.OVERLAY)
+    GtkLayerShell.set_anchor(win, GtkLayerShell.Edge.TOP, True)
+    GtkLayerShell.set_anchor(win, GtkLayerShell.Edge.LEFT, True)
+    GtkLayerShell.set_keyboard_mode(win, GtkLayerShell.KeyboardMode.ON_DEMAND)
+
+    def quit_(*_):
+        try:
+            os.unlink(PIDFILE)
+        except OSError:
+            pass
+        Gtk.main_quit()
+        return False
+
+    def launch(app):
+        app.launch([], None)
+        GLib.timeout_add(100, quit_)
+
+    win.add(build_menu(launch))
+    win.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and quit_())
+    # Click outside (focus moves elsewhere) closes the menu; ignore focus moves into our own submenus
+    win.connect("focus-out-event", lambda *_: GLib.timeout_add(200, lambda: (not win.is_active() and not any(
+        m.get_visible() for m in Gtk.Window.list_toplevels() if m is not win and m.get_mapped())) and quit_()))
+    win.connect("destroy", quit_)
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, quit_)
+    win.show_all()
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    gi.require_version("Gdk", "3.0")
+    from gi.repository import Gdk  # noqa: E402
+    import warnings
+
+    warnings.filterwarnings("ignore", category=DeprecationWarning)
+    sys.exit(main())

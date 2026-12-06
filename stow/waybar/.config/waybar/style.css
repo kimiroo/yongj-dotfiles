@@ -22,6 +22,9 @@ tooltip { background: @bl_surface; border: 1px solid @bl_border; }
 tooltip label { color: @bl_fg; }
 
 /* Tags: muted text; active = text + accent underline */
+/* "/<user>" launcher: opens the dropdown app menu */
+#custom-launcher { padding: 0 12px; color: @bl_accent; font-family: "CodexMono EA Nerd"; }
+#custom-launcher:hover { background: @bl_surface2; }
 #workspaces { margin-left: 4px; }
 #workspaces button {
     padding: 0 9px;
@@ -34,14 +37,16 @@ tooltip label { color: @bl_fg; }
 #workspaces button.urgent { color: @bl_urgent; border-bottom-color: @bl_urgent; }
 
 #layout {
-    font-family: "CodexMono EA Nerd";
-    color: @bl_accent;
+    color: @bl_muted;
     padding: 0 10px;
 }
+#layout:hover { background: @bl_surface2; color: @bl_fg; }
 
 #window { color: @bl_muted; }
 
-#pulseaudio, #tray, #clock, #custom-gtk-mode, #custom-notification { padding: 0 7px; }
+#pulseaudio, #tray, #cpu, #memory, #clock, #custom-gtk-mode, #custom-notification { padding: 0 7px; }
+#tray { margin-right: 6px; }
+#cpu, #memory { color: @bl_fg; }
 #clock { font-family: "CodexMono EA Nerd"; color: @bl_fg; }
 #pulseaudio.muted, #pulseaudio.sink-muted { color: @bl_urgent; }
 /* Icons in full text color (muted gray was hard to see) and slightly larger than text */
