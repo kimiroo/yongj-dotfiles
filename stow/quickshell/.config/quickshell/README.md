@@ -9,7 +9,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 
 | 이름 | 파일 | 내용 |
 |---|---|---|
-| app-menu | `popups/AppMenu.qml` | MATE식 컨텍스트 메뉴: 분류에 호버하면 옆에 별도 하위 메뉴(그 줄 높이). 호버 즉시 바뀜, 단 포인터가 오른쪽(열린 하위 메뉴 쪽)으로 가는 중이면 0.15초 기다림("menu aim", 대각선 이동 허용). 열린 분류의 강조는 다른 줄에 호버하는 순간 꺼짐. 애니메이션 없음. 바로 타이핑 = 앱 검색. ↑↓ →/Enter ←. `open app-menu Network` = 그 하위 메뉴 열고 시작 |
+| app-menu | `popups/AppMenu.qml` | MATE식 컨텍스트 메뉴: 분류에 호버하면 옆에 별도 하위 메뉴(그 줄 높이). 호버 즉시 바뀜(지연·"menu aim" 없음 — 둘 다 굼떠서 뺌. 대각선으로 가면 지나가는 분류로 바뀌니 오른쪽 먼저). 열린 분류의 강조는 다른 줄에 호버하는 순간 꺼짐. 애니메이션 없음. 바로 타이핑 = 앱 검색. ↑↓ →/Enter ←. `open app-menu Network` = 그 하위 메뉴 열고 시작 |
 | volume | `popups/Volume.qml` | 출력 볼륨·음소거, 출력 장치, 앱별 볼륨 — Pipewire + `scripts/audio`. 출력 목록에 꺼진 프로필의 출력도 모니터 이름으로 나옴(그래픽카드 HDMI/DP 소리는 한 번에 한 출력만 켜짐 → 누르면 카드 프로필 전환 + 재생 중인 것 옮김). 우클릭 = 숨기기("사용 안 함"), "Hidden (n)"에서 다시 보이기. 숨김 목록: `~/.local/state/quickshell/audio-hidden.json`. 앱 아이콘: 스트림 아이콘 → Steam 게임이면 `steam_icon_<SteamAppId>`(프로세스 환경에서, Proton 포함) → .desktop → 실행 파일 이름 |
 | bluetooth | `popups/Bluetooth.qml` | 켜기/끄기, 페어링된 기기 연결·해제·배터리, Scan 10초 → Pair(신뢰+연결) — BlueZ |
 | network | `popups/Network.qml` | 유선(IP/서브넷, 우클릭 = 실시간 속도), VPN/WireGuard, Wi-Fi — `scripts/net`(nmcli). Wi-Fi 우클릭 = 연결/끊기·잊기·자동 연결 켜고 끄기, 새로 연결할 때 "Auto" 선택, 자동 연결 꺼진 저장 망은 "Manual" 표시. 끊기는 저장은 그대로(NetworkManager가 다시 연결할 때까지 자동 재연결 안 함) |
@@ -41,7 +41,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 주의(겪은 것)
 - `popups/` 파일을 Loader `source`로 읽으면 `qs.*` import를 못 찾음 → `shell.qml`에 Component로 선언
 - Pipewire: 앱 재생 스트림은 `isStream && isSink`(싱크로 들어가는 쪽). `media.class`는 추적 전엔 `properties`에 없음
-- 호버 순서: 다음 줄 "들어감"이 이전 줄 "나감"보다 먼저 올 수 있음 → 나갈 때는 자기 줄 것만 취소
+- 호버 순서: 다음 줄 "들어감"이 이전 줄 "나감"보다 먼저 올 수 있음 → 나갈 때는 자기 줄일 때만 지움
 - Item 기본 속성과 같은 이름 금지: `right`, `enabled`, `data` 등(덮어쓰면 오류나 내용이 통째로 사라짐)
 - 앱 아이콘: 셸 시작 때 모든 앱 아이콘을 백그라운드로 한 번 불러 두고 계속 참조(`shell.qml`, 숨은 Repeater) → Qt 이미지 캐시에 늘 있음. 처음 여는 분류가 아이콘 읽느라 가끔 굼뜨던 것. MenuRow 아이콘도 비동기. 캐시는 URL+크기로 맞추므로 MenuRow와 같은 `iconPath(이름, true)`·18px
 - 앱 목록(`DesktopEntries`)은 처음 쓸 때부터 비동기로 채워짐 → 셸 시작 때 미리 읽음. `categories`는 문자열이 아니라 목록

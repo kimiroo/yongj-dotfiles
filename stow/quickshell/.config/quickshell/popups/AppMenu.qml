@@ -77,18 +77,9 @@ Item {
     // as a pink/black checker board (e.g. the power entries use Adwaita names that only exist as -symbolic)
     function icon(name) { return Quickshell.iconPath(name, true); }
 
-    // hover: switch submenus at once, except while the pointer is heading right toward the open submenu
-    // (moving diagonally into it across other categories): then wait a moment, and switch if it stops there
-    // ("menu aim"). Was a fixed 120 ms pause on every row, which felt sluggish when sliding down the list.
-    Timer { id: hoverDelay; interval: 150; property int index: -1; onTriggered: menu.openAt(index) }
+    // hover: the hovered category's submenu opens at once (no delay, no "menu aim": both felt sluggish).
+    // Moving diagonally into a submenu across other categories switches it - go right first, then down.
     property int hoverIndex: -1       // main-menu row under the pointer (-1 none)
-    property real px: 0; property real py: 0     // pointer in the main box, last two positions
-    property real ppx: 0; property real ppy: 0
-    function trackPointer(x, y) { ppx = px; ppy = py; px = x; py = y; }
-    function headingToSub() {
-        const dx = px - ppx, dy = py - ppy;
-        return sub.visible && dx > 0 && Math.abs(dy) < dx * 2;
-    }
 
     implicitWidth: main.width + (sub.visible ? sub.width - 1 : 0)
     implicitHeight: Math.max(main.height, sub.visible ? sub.y + sub.height : 0)
@@ -123,11 +114,7 @@ Item {
         border.width: 1
         border.color: Theme.border
         MouseArea { anchors.fill: parent }   // clicks on the menu never close it
-        // follows the pointer for headingToSub(); a handler sees it even over the rows' own MouseAreas
-        HoverHandler {
-            onPointChanged: menu.trackPointer(point.position.x, point.position.y)
-            onHoveredChanged: if (!hovered) menu.hoverIndex = -1
-        }
+        HoverHandler { onHoveredChanged: if (!hovered) menu.hoverIndex = -1 }
         ColumnLayout {
             id: mainCol
             x: 1; y: 1
@@ -158,17 +145,13 @@ Item {
                     keyHighlight: !menu.inSub && index === menu.mainSel
                     onHoveredChanged: {
                         // leaving a row only cancels a switch to that row (entering the next row can come first)
-                        if (!hovered) {
-                            if (hoverDelay.index === index) hoverDelay.stop();
-                            if (menu.hoverIndex === index) menu.hoverIndex = -1;
-                            return;
-                        }
+                        // leaving a row only clears it if no other row was entered first
+                        if (!hovered) { if (menu.hoverIndex === index) menu.hoverIndex = -1; return; }
                         menu.hoverIndex = index;
                         menu.inSub = false;
                         menu.mainSel = index;
                         if (modelData.kind !== "cat") return;
-                        if (menu.openCat === "" || !menu.headingToSub()) { hoverDelay.stop(); menu.openAt(index); }
-                        else { hoverDelay.index = index; hoverDelay.restart(); }
+                        menu.openAt(index);
                     }
                     onClicked: modelData.kind === "app" ? menu.launch(modelData.entry) : menu.openAt(index)
                 }
@@ -190,7 +173,7 @@ Item {
         color: Theme.bg
         border.width: 1
         border.color: Theme.border
-        MouseArea { anchors.fill: parent; hoverEnabled: true; onEntered: hoverDelay.stop() }
+        MouseArea { anchors.fill: parent }
         ListView {
             id: subList
             x: 1; y: 5
@@ -209,7 +192,7 @@ Item {
                 iconSlot: true
                 maxTextWidth: 200
                 keyHighlight: menu.inSub && index === menu.subSel
-                onHoveredChanged: if (hovered) { hoverDelay.stop(); menu.inSub = true; menu.subSel = index; }
+                onHoveredChanged: if (hovered) { menu.inSub = true; menu.subSel = index; }
                 onClicked: menu.launch(modelData)
             }
         }
