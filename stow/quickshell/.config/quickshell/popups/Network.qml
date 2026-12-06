@@ -183,6 +183,7 @@ ColumnLayout {
                 visible: p.opts === modelData.ssid
                 Layout.leftMargin: Theme.padL; Layout.rightMargin: Theme.padR; Layout.topMargin: 2; Layout.bottomMargin: 6
                 spacing: 8
+                Item { Layout.fillWidth: true }   // buttons on the right
                 Btn {
                     text: modelData.inUse ? "Disconnect" : "Connect"
                     onClicked: { p.opts = ""; p.wifiClick(modelData); }
@@ -192,7 +193,6 @@ ColumnLayout {
                     text: "Forget"
                     onClicked: { p.opts = ""; p.act(modelData.ssid, "Forgetting…", ["forget", modelData.ssid], "Could not forget it"); }
                 }
-                Item { Layout.fillWidth: true }
                 Btn {
                     visible: modelData.saved
                     text: "Auto-connect"

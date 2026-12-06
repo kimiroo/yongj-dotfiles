@@ -60,7 +60,8 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
   Waybar를 끄면 트레이 감시자(StatusNotifierWatcher)를 Quickshell이 맡음: 바꾼 뒤 `qs`를 다시 시작해야 함.
   wine-sni-bridge는 감시자가 바뀌면 아이콘을 다시 등록함
 - Wine/Proton 트레이 아이콘(id `wine-tray-…`)은 D-Bus 메뉴가 없음 → 우클릭은 `scripts/tray context <id>`가
-  ContextMenu를 보내 앱이 자기 메뉴를 띄움
+  ContextMenu를 보내 앱이 자기 메뉴를 띄움. Wine은 메뉴를 아이콘의 X11 위치(= 다리 프로그램의 숨은 창)에 띄우므로,
+  먼저 그 창을 마우스 밑으로 옮김(`mmsg dispatch movewin`) — 안 그러면 왼쪽 위 구석에 뜸
 - 카페인 스크립트는 바뀔 때 `qs ipc call bar refresh`와 Waybar 신호를 둘 다 보냄(어느 바든)
 - 되돌리기: Mango 설정에 `exec_once=waybar`를 다시 넣고 `shell.qml`의 `Bar` Variants를 지움
 - 한/EN: Fcitx 트레이 항목 대신 글자 배지(Fcitx 아이콘 이름이 한글일 때 `fcitx-hangul` → "한", 아니면 "EN", 색은 늘 같음). 클릭 = 전환.

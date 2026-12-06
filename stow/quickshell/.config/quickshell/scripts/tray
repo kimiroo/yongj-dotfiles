@@ -2,6 +2,9 @@
 # tray context <item id>: send ContextMenu (right-click) to a tray item that has no D-Bus menu, e.g. the
 # Wine/Proton icons from wine-sni-bridge: the click goes to the app, which opens its own menu.
 # (Quickshell's tray item has no ContextMenu call; the item is found by its Id through the watcher.)
+# Wine opens its menu at the tray icon's X11 position, i.e. inside wine-sni-bridge's own (hidden, special tag 0)
+# window. So that window is first moved under the mouse (mmsg movewin, global coordinates): the menu then
+# opens at the pointer instead of the top-left of the screen.
 [ "$1" = context ] && [ -n "$2" ] || { echo "usage: tray context <item id>" >&2; exit 2; }
 want=$2
 pos=$(mmsg get cursorpos 2>/dev/null)
@@ -11,6 +14,14 @@ except Exception: print(0)')
 y=$(printf '%s' "$pos" | python3 -I -c 'import json,sys
 try: print(int(json.load(sys.stdin)["y"]))
 except Exception: print(0)')
+bridge=$(mmsg get all-clients 2>/dev/null | python3 -I -c 'import json,sys
+try:
+    print(next(c["id"] for c in json.load(sys.stdin)["clients"] if c["appid"] == "wine-sni-bridge"))
+except Exception:
+    pass')
+case $want in
+    wine-tray-*) [ -n "$bridge" ] && mmsg dispatch "movewin,$((x - 16)),$((y - 16))" "client,$bridge" >/dev/null ;;
+esac
 for it in $(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
             org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems | grep -o '"[^"]*"' | tr -d '"'); do
     svc=${it%%/*}
