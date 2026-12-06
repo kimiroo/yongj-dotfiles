@@ -1,0 +1,10 @@
+[Unit]
+Description=Quickshell - bar, popups, app menu (desktop-baseline, ~/.config/quickshell)
+Documentation=https://quickshell.org
+# Started by Mango (exec_once in ~/.config/mango/config.conf), not at login: it needs the Wayland session.
+# Restart: Quickshell 0.2.1 crashed once (SIGSEGV in its IPC server, 12-07): the bar comes back by itself.
+
+[Service]
+ExecStart=/usr/bin/qs -n
+Restart=on-failure
+RestartSec=2

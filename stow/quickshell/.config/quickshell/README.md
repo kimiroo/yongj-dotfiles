@@ -69,3 +69,13 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 - 한/EN: Fcitx 트레이 항목 대신 글자 배지(Fcitx 아이콘 이름이 한글일 때 `fcitx-hangul` → "한", 아니면 "EN", 색은 늘 같음). 클릭 = 전환.
   Fcitx 원래 아이콘(`input-keyboard-symbolic`)은 Qt 아이콘 테마에 없어 깨진 격자로 나왔음
 - 아직 없음: 툴팁, 알림 패널(swaync 그대로)
+
+## 실행 (12-07부터 systemd 사용자 서비스)
+
+- `systemd/quickshell.service` (`ExecStart=qs -n`, `Restart=on-failure`): 죽으면 2초 뒤 다시 뜸.
+  12-07 Quickshell 0.2.1이 자기 IPC 서버(`IpcServerConnection::onReadyRead`)에서 한 번 SIGSEGV로 죽어 바가 사라졌음
+- 새 설치 시 한 번: `systemctl --user link ~/.config/quickshell/systemd/quickshell.service`
+- Mango: `exec_once=systemctl --user start quickshell`. 다시 시작: `systemctl --user restart quickshell`
+  (`qs kill` 뒤 바로 `qs -d -n`을 하면 옛 것이 아직 살아 있어서 `-n`이 새 것을 그냥 끝내 버림 — 그래서 바가 사라졌었음)
+- 성공한 다시 읽기 뒤의 "Config reloaded" 알림은 끔(`Quickshell.inhibitReloadPopup()`), 실패하면 그대로 뜸
+- 로그: `qs log` 또는 `journalctl --user -u quickshell`

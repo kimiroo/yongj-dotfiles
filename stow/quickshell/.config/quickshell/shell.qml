@@ -59,6 +59,13 @@ ShellRoot {
     property int serial: 0          // +1 per open request: the window on `screen` loads it
     // closed -> keyboard focus back to the window under the mouse (Mango would wait for pointer motion)
     onCurrentChanged: if (current === "") Quickshell.execDetached([Quickshell.env("HOME") + "/.config/quickshell/scripts/refocus"])
+    // Quickshell's own "config reloaded" notice (top left): not after a successful reload - files here are
+    // reloaded often and the notice stayed while the pointer was over it. A failed reload still shows it.
+    Connections {
+        target: Quickshell
+        function onReloadCompleted() { Quickshell.inhibitReloadPopup(); }
+    }
+
     // the app list fills in asynchronously on first use: start it at shell startup
     readonly property int appCount: DesktopEntries.applications.values.length
     // CPU/GPU/memory popups open with the last numbers: get a first set now
