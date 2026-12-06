@@ -3,8 +3,20 @@
 # new kernel, sent to every logged-in user with a session bus. Called by systemd (root):
 #   /etc/systemd/system/akmods@.service.d/notify.conf (start, done) and akmods-notify-fail@.service (fail).
 # "done" / "fail" replace the "building" notification. Never fails the build (exit 0 always).
+# Silent when nothing needs building (the NVIDIA module for that kernel already matches akmod-nvidia, e.g.
+# the service was restarted): "done" is only sent after a "start" was.
 what=${1:-}
 kver=${2:-}
+built() {   # the module for $kver is there and is the akmod's version
+    want=$(rpm -q --qf '%{VERSION}' akmod-nvidia 2>/dev/null) || return 1
+    have=$(modinfo -k "$kver" -F version nvidia 2>/dev/null) || return 1
+    [ "$want" = "$have" ]
+}
+started() { ls /run/akmods-notify-*-"$kver" >/dev/null 2>&1; }
+case $what in
+    start) built && exit 0 ;;
+    done)  started || exit 0 ;;
+esac
 case $what in
     start) urg=critical; icon=dialog-warning
            title="Building the NVIDIA driver - don't restart!"
