@@ -4,12 +4,60 @@
 나중에 dotfiles와 앱 목록으로 정리한 뒤 OS를 새로 설치할 때, 이 문서만 보고
 그대로 다시 만들 수 있게 하는 것이 목적입니다.
 
-- 완성됐거나 시제품 수준인 기능은 **별도 모듈 폴더**로 만들고 그 폴더의 README에 정리합니다.
-- 나머지(아직 손대는 중인 설정)는 이 폴더의 `snapshots/`와 이 문서에 모읍니다.
-- `snapshots/`는 아래 기록 시점의 **복사본**입니다. 지금 쓰는 실제 파일은 원래 위치(`~/.config/...`)에
-  있고, 그쪽이 기준입니다. 정리할 때 다시 복사하세요.
+이 폴더는 **git 저장소**입니다(원격 없음). 작업 방법은 아래 "0. 작업 원칙", 새 설치용 앱 목록은
+[docs/apps.md](docs/apps.md).
+
+```
+desktop-baseline/
+├── README.md        이 문서 (변경 기록 + 원칙 + TODO)
+├── docs/apps.md     새 설치용 앱 목록 (셸/WM 관련)
+├── modules/         완성/시제품 기능. ~/.config/<이름> 은 여기로 가는 링크
+│   ├── fuzzel-spotlight/
+│   └── cliphist-paste/
+└── snapshots/       손대는 중인 설정의 복사본 (실제 파일은 ~/.config/... 가 기준)
+```
 
 마지막 갱신: 2026-12-06
+
+---
+
+## 0. 작업 원칙
+
+**진행**
+- 먼저 시스템 상태를 확인하고 계획을 설명한 뒤, 확인을 받고 실행한다.
+- sudo가 필요한 명령은 정리만 하고 사용자가 별도 터미널에서 실행한다(Claude Code의 `!`로는 sudo 암호를 못 받음).
+- 보고는 한국어로, 변경 사항은 diff가 아니라 쉬운 말로. 끝에 사용자가 직접 확인할 것만 짧게.
+
+**기록과 백업 (git)**
+- `.bak` 파일은 만들지 않는다. 대신 이 저장소에 커밋한다.
+  1. 설정을 고치기 전에 `snapshots/`의 사본이 실제 파일과 같은지 확인한다. 다르면 먼저 복사해서 커밋.
+  2. 고친 뒤 실제 파일을 `snapshots/`에 다시 복사하고 커밋한다.
+- 커밋 메시지: `대상: 무엇을 왜` 한 줄(예: `mango: Super+V를 cliphist-paste로`).
+- 되돌리기: `git log -- snapshots/mango/config.conf`로 찾고 `git show <커밋>:snapshots/mango/config.conf`로
+  옛 내용을 꺼낸다.
+- `/etc` 같은 시스템 파일을 고칠 때는 고치기 전 내용과 고친 뒤 내용을 `system/`에 두고 커밋한다.
+- 원격(GitHub) 연결과 push는 하지 않는다(사용자가 정할 때까지).
+- 2026-12-06 이전의 `.bak` 백업 12개는 날짜를 맞춘 커밋으로 옮긴 뒤 지웠다(`git log`의 첫 13개 커밋).
+
+**모듈**
+- 완성됐거나 시제품 수준인 기능은 `modules/<이름>/`에 README와 함께 둔다. `~/.config/<이름>`은 그 폴더로 가는
+  링크라서 단축키와 systemd 유닛의 경로(`$HOME/.config/<이름>/...`)는 그대로 쓴다.
+- 개발하는 동안은 여기 한곳에 모으고, 어느 정도 성숙하면 별도 저장소로 분리를 검토한다.
+
+**설정 규칙**
+- Mango: 설치된 버전의 문법(snake_case, 예 `exec_once`)을 확인. 고친 뒤 `mango -c ~/.config/mango/config.conf -p`로
+  검사하고 `mmsg dispatch reload_config`로 적용. `bind=` 값 안에는 쉼표를 쓰지 않는다.
+- 경로에 사용자 이름을 넣지 않는다(`$HOME`, systemd는 `%h`).
+- 한글 입력을 깨뜨리지 않는다(fcitx5 env 줄, 자동 실행 줄, 한/영 전환). fcitx5 설정은 fcitx5를 끈 상태에서만 고친다.
+  fcitx5는 한글 입력 전용으로 쓰고, 클립보드 같은 UI 기능에는 쓰지 않는다.
+- 그래픽 관련 환경 변수는 Mango `env=`가 아니라 `~/.config/environment.d/`에(4.1 참고).
+- 스타일(CSS)은 아직 하지 않는다.
+
+**패키지**
+- 탐색 단계라 설치는 망설이지 않는다. 공식 저장소, 관리가 활발한 저장소, 프로젝트 공식 COPR은 자유롭게.
+- 관리가 뜸한 개인 COPR은 피한다(필요하면 이유와 함께 묻는다).
+- 기능 하나를 위해 패키지를 줄줄이 쌓기보다 간단한 스크립트를 먼저 생각한다.
+- DMS는 쓰지 않는다(참고만).
 
 ---
 
@@ -22,20 +70,20 @@
 | 터미널 | ghostty 1.4.0 (COPR `scottames/ghostty`) |
 | 입력기 | fcitx5 5.1.23 + fcitx5-hangul (오른쪽 Alt = 한/영) |
 | 바 | Waybar 0.16.0 |
-| 런처 | fuzzel 1.15.0 + [fuzzel-spotlight 모듈](../fuzzel-spotlight/README.md) |
+| 런처 | fuzzel 1.15.0 + [fuzzel-spotlight 모듈](modules/fuzzel-spotlight/README.md) |
 | 알림 | SwayNotificationCenter (swaync) 0.12.6 — 기록 패널 |
-| 클립보드 | cliphist 0.7.0 + [cliphist-paste 모듈](../cliphist-paste/README.md) (Super+V → 고르면 바로 붙여넣기) |
+| 클립보드 | cliphist 0.7.0 + [cliphist-paste 모듈](modules/cliphist-paste/README.md) (Super+V → 고르면 바로 붙여넣기) |
 | 잠금/유휴 | gtklock + swayidle, 모니터 끄기 wlopm (swaylock은 비상용으로 남김) |
 | 스크린샷 | grim + slurp |
 | 암호 창(polkit) | mate-polkit |
 | 화면 공유 | xdg-desktop-portal-wlr (Mango 기본 portal 설정이 요구) |
 
-## 2. 모듈 (별도 폴더)
+## 2. 모듈 (`modules/`)
 
 | 모듈 | 위치 | 상태 |
 |---|---|---|
-| fuzzel-spotlight | `~/.config/fuzzel-spotlight/` | 시제품. 앱 런처 + `f 검색어` 파일 검색(plocate 색인, systemd 타이머) |
-| cliphist-paste | `~/.config/cliphist-paste/` | 시제품. 윈도우 Win+V처럼 클립보드 기록에서 골라 바로 붙여넣기(cliphist + fuzzel + wtype) |
+| fuzzel-spotlight | `modules/fuzzel-spotlight/` (링크 `~/.config/fuzzel-spotlight`) | 시제품. 앱 런처 + `f 검색어` 파일 검색(plocate 색인, systemd 타이머) |
+| cliphist-paste | `modules/cliphist-paste/` (링크 `~/.config/cliphist-paste`) | 시제품. 윈도우 Win+V처럼 클립보드 기록에서 골라 바로 붙여넣기(cliphist + fuzzel + wtype) |
 
 ---
 
@@ -128,7 +176,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 | `exec_once=swaync`, `exec_once=/usr/libexec/polkit-mate-authentication-agent-1`, `exec_once=wl-paste --watch cliphist store`, `exec_once=swayidle -w` | 데스크톱 서비스 자동 실행 (4.5) |
 | Super+Shift+N, Super+V, Print, Shift+Print, Super+Esc, 미디어 키 | 단축키 (4.5 표) |
 | `border_radius=6` → `0` | **NVIDIA 찌꺼기 해결(확정, 2026-12-06).** RTX 4070 Ti SUPER, 드라이버 620.73. 증상: 창 테두리에 하얀 점/선이 붙고, 커서 깜빡임·마우스 이동·포커스 변경 때 같이 바뀌거나 깜빡임. 스크린샷에는 안 찍히고 찍는 순간 사라짐. 원인은 둥근 모서리(Mango는 scenefx로 그림). 애니메이션은 무관(켠 채로 확인) |
-| (시도했지만 효과 없음) | `WLR_SCENE_DEBUG_DAMAGE=rerender`, `WLR_RENDER_NO_EXPLICIT_SYNC=1`, `WLR_SCENE_DISABLE_DIRECT_SCANOUT=1`, `WLR_NO_HARDWARE_CURSORS=1`. Mango의 `env=`는 시작 후 적용돼 wlroots 시작 시 읽는 값엔 너무 늦음 → `~/.config/environment.d/*.conf`로 넣어야 함(`/proc/<mango pid>/environ`로 확인). 효과가 없어 파일은 삭제. 백업 `config.conf.bak-20261206-2`~`-5` |
+| (시도했지만 효과 없음) | `WLR_SCENE_DEBUG_DAMAGE=rerender`, `WLR_RENDER_NO_EXPLICIT_SYNC=1`, `WLR_SCENE_DISABLE_DIRECT_SCANOUT=1`, `WLR_NO_HARDWARE_CURSORS=1`. Mango의 `env=`는 시작 후 적용돼 wlroots 시작 시 읽는 값엔 너무 늦음 → `~/.config/environment.d/*.conf`로 넣어야 함(`/proc/<mango pid>/environ`로 확인). 효과가 없어 파일은 삭제. 단계별 내용은 git 기록(`NVIDIA 찌꺼기` 커밋들) |
 | ~~`bind=SUPER,m,quit`~~ | **삭제.** 실수로 세션이 종료되는 것 방지 |
 | ~~`bind=Alt,space,spawn,rofi -show drun`~~, ~~rofi `layer_rule` 2줄~~ | **삭제.** 원래 기본 설정에 있던 rofi 관련 줄. rofi 제거 |
 | ~~Vicinae/rofi 실험 줄~~ | 실험 중 추가했다가 정리하며 삭제: `exec_once=vicinae server`, Super+Shift+Space(Vicinae), Super+Alt+Space(rofi) |
@@ -138,14 +186,13 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
   `env=QT_IM_MODULES,wayland;fcitx`
 
 백업: 작업 전 최초 상태는 `snapshots/mango/config.conf.original`로 옮겨 보관. 중간 백업 7개
-(`config.conf.bak-20261206-*`)는 2026-12-06에 삭제.
-데스크톱 서비스 추가 직전 백업: `~/.config/mango/config.conf.bak-20261206`.
+(`config.conf.bak-20261206-*`)는 2026-12-06에 삭제. 그 뒤의 단계별 상태는 git 기록에 있음(`git log -- snapshots/mango/config.conf`).
 
 ### 4.2 Waybar — `~/.config/waybar/config.jsonc` (새로 만듦)
 
 스냅샷: `snapshots/waybar/config.jsonc`.
 
-2026-12-06 두 번째 정리(백업 `~/.config/waybar/config.jsonc.bak-20261206`)로 필요한 모듈만 남기고 새로 씀.
+2026-12-06 두 번째 정리(첫 설정은 git 기록 `waybar: 첫 설정`)로 필요한 모듈만 남기고 새로 씀.
 옵션은 `man waybar-mango-workspaces` 등 설치된 man 페이지 기준.
 
 | 위치 | 모듈 | 설정 |
@@ -163,7 +210,6 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 - 볼륨 아이콘은 Font Awesome 글리프(시스템에 Font Awesome 7 있음). 기본 설정에서 그대로 가져옴.
 - 스타일(CSS)은 시스템 기본(`/etc/xdg/waybar/style.css`). 꾸미기는 나중에.
 - 적용: `pkill -x waybar` 후 `waybar` 재실행(로그인 시에는 Mango `exec_once=waybar`).
-- 알림 모듈 추가 직전 백업: `config.jsonc.bak-20261206-2`.
 
 ### 4.3 fuzzel — `~/.config/fuzzel/fuzzel.ini` (새로 만듦)
 
@@ -186,13 +232,13 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 - 세로 후보 목록(`classicui`의 `Vertical Candidate List`)은 켜지 않음 — 켜면 한자 후보 창까지 세로가 됨.
 - 순서: fcitx5 종료(D-Bus `Exit`) → 파일 작성 → `fcitx5 -d --replace`. fcitx5는 종료할 때 설정을 저장하므로
   켜진 상태에서 고치면 덮어써짐.
-- 백업: `~/.config/fcitx5.bak-20261206`. `config`, `profile`(한/영 전환)은 그대로.
+- 원래 설정은 git 기록 `fcitx5: 기존 한글 입력 설정`. `config`, `profile`(한/영 전환)은 그대로.
 
 ---
 
 **2026-12-06 갱신: 클립보드 애드온 끔.** fcitx5 창 모양이 마음에 안 들어 클립보드는 cliphist로 정함.
 `~/.config/fcitx5/config`에 `[Behavior/DisabledAddons]` `0=clipboard` 추가(fcitx5를 D-Bus `Exit`로 끈 상태에서
-수정 후 재시작, 백업 `~/.config/fcitx5.bak-20261206-2`). `conf/clipboard.conf`(20개, 비밀번호 제외)는 남아
+수정 후 재시작). `conf/clipboard.conf`(20개, 비밀번호 제외)는 남아
 있지만 쓰이지 않음. 한글 입력(TriggerKeys, profile)은 그대로. 앞으로 fcitx5는 한글 입력 전용.
 
 ### 4.5 데스크톱 서비스 (2026-12-06)
@@ -202,7 +248,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 | 키 | 동작 | 명령 |
 |---|---|---|
 | Super+Shift+N | 알림 패널 열기/닫기 | `swaync-client -t -sw` |
-| Super+V | 클립보드 기록 → fuzzel로 선택 → **바로 붙여넣기** | `~/.config/cliphist-paste/cliphist-paste` (모듈 README 참고. 처음엔 클립보드에 넣기만 하는 한 줄 명령이었음) |
+| Super+V | 클립보드 기록 → fuzzel로 선택 → **바로 붙여넣기** | `~/.config/cliphist-paste/cliphist-paste`(→ `modules/`) (모듈 README 참고. 처음엔 클립보드에 넣기만 하는 한 줄 명령이었음) |
 | Print | 영역 선택 캡처 | `slurp` → `grim` → `~/Pictures/Screenshots/날짜_시간.png` + 클립보드 + 알림. Esc=취소 |
 | Shift+Print | 전체 화면(두 모니터) 캡처 | 위와 같음, 영역 선택 없이 |
 | Super+Esc | 지금 잠금 | `gtklock -d` |
@@ -225,6 +271,42 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
   `exec_once`.
 - **화면 공유**: portal-wlr은 설치만. 공유 시작 시 slurp로 공유할 모니터를 클릭해 고름.
   확인: `busctl --user get-property org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.ScreenCast AvailableSourceTypes` → `u 3`.
+
+### 4.6 시스템 스냅샷 (snapper) — 진행 중
+
+디스크: LUKS 위 btrfs, 서브볼륨 `root`(/), `home`(/home), `log`(/var/log), `cache`(/var/cache).
+`/boot`는 **별도 ext4**, `/boot/efi`는 vfat (스냅샷 대상 아님).
+
+**구성 (결정: 2026-12-06)**
+- 도구: `snapper`(Fedora 공식) + `libdnf5-plugin-actions`(Fedora 공식)로 dnf 설치·업데이트 전후 자동 스냅샷.
+  - `python3-dnf-plugin-snapper`는 dnf4용이라 dnf5(Fedora 41+)에서 안 됨.
+  - `snapm` + `boom`(Fedora가 미는 방향)은 F45 버전에 btrfs 지원이 없어(LVM/Stratis만) 보류. TODO에 기록.
+- root: dnf pre/post 스냅샷만(최근 약 10쌍 보관), 시간별 자동 스냅샷 끔.
+  - `/.snapshots`는 root 안쪽이 아니라 **최상위 서브볼륨 `snapshots`**를 fstab으로 마운트. root를 통째로 바꾸는
+    되돌리기가 단순해짐.
+- home: 시간별 스냅샷(시간별 24개, 일별 7개). 실수로 지운 파일 복구용. 사용자 계정으로 목록 보기 허용.
+- log, cache: 스냅샷 안 함(되돌릴 때 로그까지 과거로 가면 원인 추적 불가, 캐시는 다시 받으면 됨).
+- 부팅 메뉴에서 스냅샷 고르기(grub-btrfs): **안 씀**. Fedora 공식/Terra에 없음(개인 COPR `zzahkaboom24`나
+  소스 설치만 가능). 아래 USB 방식으로 되돌림.
+- 시스템 파일(`/etc/fstab`, actions 파일, snapper 설정)은 `system/`에 사본을 두고 커밋.
+
+**되돌리는 방법**
+- 파일 몇 개: `snapper -c root undochange <pre>..<post>` 또는 `/.snapshots/<번호>/snapshot/`에서 복사.
+  home은 `/home/.snapshots/<번호>/snapshot/`.
+- 시스템 전체(정상 부팅이 안 될 때는 Fedora 설치 USB로 부팅해서):
+  ```sh
+  sudo cryptsetup open /dev/<디스크파티션> luks   # USB에서 부팅한 경우만
+  sudo mount -o subvolid=5 /dev/mapper/luks... /mnt   # 최상위 볼륨
+  sudo mv /mnt/root /mnt/root.broken
+  sudo btrfs subvolume snapshot /mnt/snapshots/<번호>/snapshot /mnt/root
+  sudo umount /mnt && reboot
+  ```
+  Fedora는 fstab과 부팅 설정에서 `subvol=root`라는 **이름**으로 찾으므로 이 방법이 통함.
+  `snapper rollback`은 openSUSE 구성 전용이라 쓰지 않음. 문제가 없으면 나중에 `root.broken` 삭제.
+- **커널 주의**: `/boot`가 따로라서 스냅샷 이후 설치된 새 커널은 `/boot`에 남지만 되돌린 root에는 그 커널의
+  모듈이 없음 → 되돌린 뒤 GRUB에서 **이전 커널**로 부팅(Fedora는 3개 보관). NVIDIA akmod도 그 커널용이 있어야 함.
+
+진행 상황: 설계 확정, 패키지 설치와 설정은 sudo 실행 대기.
 
 ## 5. 런처 실험 기록
 
@@ -294,7 +376,10 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 - [ ] 새 설치 때 quickshell 출처 결정 (DMS COPR 제거 후 업데이트 끊김. Fedora 공식은 0.2.1 스냅숏)
 - [x] 데스크톱 서비스: 알림(swaync), 클립보드 기록(cliphist), polkit, 스크린샷, 잠금/유휴, 미디어 키, 화면 공유 portal (4.5)
 - [x] 클립보드는 cliphist + cliphist-paste 모듈로 정리, fcitx5 클립보드 애드온 끔
-- [ ] 새 설치 전: DMS/niri 흔적 제외한 앱 목록 작성
+- [x] 백업을 git으로: 저장소 만들기, 옛 `.bak` 12개를 날짜 맞춘 커밋으로 옮기고 삭제, 모듈을 `modules/`로 (0장)
+- [ ] snapper 설정 마무리 (4.6) — sudo 실행 대기
+- [ ] `snapm`/`boom`에 btrfs 지원이 들어오면 snapper 대신 검토 (Fedora 공식 방향)
+- [~] 새 설치용 앱 목록: 셸/WM 관련 초안 완료([docs/apps.md](docs/apps.md)). 애매한 항목 결정, 나머지 앱은 나중에
 - [ ] 둥근 모서리 다시 켜기: scenefx PR #208(NVIDIA 셰이더 정밀도 수정)이 병합 → scenefx 새 버전 → Fedora `scenefx` + Terra `mangowm` 갱신 후 `border_radius=6` 시험. 관련: https://github.com/wlrfx/scenefx/pull/208 , https://github.com/mangowm/mango/issues/1196 (2026-12-06 기준 PR은 리뷰 없음·충돌 상태)
 
 ## 7. 참고 자료
