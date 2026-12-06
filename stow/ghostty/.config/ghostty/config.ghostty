@@ -1,0 +1,16 @@
+# Ghostty — desktop-baseline. Docs: ./README.md
+# Only what differs from Ghostty's defaults.
+
+font-family = CodexMono EA Nerd
+font-size = 12
+
+# Color theme (files in ./themes):
+#   plain     = no color overrides at all: Ghostty's own built-in default colors
+#   baseline  = desktop-baseline palette (dark gray + NixOS blue accent)
+# Switch: change the line below, then Ctrl+Shift+, (reload) in any Ghostty window.
+theme = plain
+
+# Square look to match the desktop
+window-decoration = none
+window-padding-x = 8
+window-padding-y = 6

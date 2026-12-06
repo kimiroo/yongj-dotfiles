@@ -424,8 +424,13 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
     터미널/IDE는 다크. 팔레트는 무채색 + 강조색 1개 = NixOS 로고 파랑(다크 `#7ebae4`, 라이트 GTK `#5277c3`).
     터미널(ghostty)은 팔레트에서 제외: 검정 배경 + 기본 16색 그대로(사용자 선호)
   - 글꼴: Sans = Pretendard, Mono = Codex Mono(한글 지원). 사용자가 직접 설치. 분석/계획은 [docs/fonts.md](docs/fonts.md)
-  - [ ] fontconfig 사용자 설정(stow 패키지)
-  - [ ] GTK 라이트/다크 토글
+  - [x] fontconfig 사용자 설정 (`stow/fontconfig`)
+  - [x] 공통 팔레트 `stow/theme/.config/theme/colors.css` — CSS 앱은 @import, fuzzel/Mango는 값 복사(주석 표시)
+  - [x] GTK 라이트/다크 토글 `stow/gtk-mode` (Waybar 해/달 버튼 + Super+Shift+D, 처음 한 번 `gtk-mode init`), GTK 강조색 `stow/gtk`
+  - [x] Waybar, fuzzel, swaync, Mango 테두리(2px)·간격(8px)
+  - [x] gtklock (`stow/gtklock`, 테마는 항상 adw-gtk3-dark)
+  - [x] ghostty (`stow/ghostty`): 테마 `plain`(색 덮어쓰기 없음, 기본) / `baseline`(팔레트)
+  - [ ] 로그인 화면: greetd + gtkgreet (sudo 필요, 별도 단계)
   - [ ] fuzzel (런처 + 클립보드 목록)
   - [ ] Waybar
   - [ ] swaync (알림 패널)
