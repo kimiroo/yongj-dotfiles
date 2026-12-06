@@ -60,7 +60,6 @@ tooltip label { color: @bl_fg; }
 /* Glyph sizes tuned so every icon is ~13-14px tall on screen (FA sun is drawn larger than the bell) */
 #custom-gtk-mode { font-size: 13px; }
 #custom-notification { font-size: 14px; }
-#custom-gtk-mode:hover, #custom-notification:hover, #pulseaudio:hover, #clock:hover { background: @bl_surface2; color: @bl_fg; }
 #custom-notification.notification, #custom-notification.dnd-notification { color: @bl_accent; }
 
 #tray > .needs-attention { background: @bl_urgent; }
@@ -73,3 +72,7 @@ menu, #tray menu { background: @bl_surface; color: @bl_fg; border: 1px solid @bl
 
 /* Network: muted when disconnected */
 #network.disconnected, #network.disabled { color: @bl_muted; }
+
+/* Now playing (mpris), next to the layout */
+#mpris { color: @bl_muted; padding: 0 10px; }
+#mpris.playing { color: @bl_fg; }

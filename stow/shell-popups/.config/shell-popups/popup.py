@@ -5,8 +5,10 @@ A popup is a full-screen transparent overlay (below the bar) holding one panel i
 - opening another popup closes the current one (one popup at a time)
 Palette: ~/.config/theme/colors.css. Square, flat.
 """
+import json
 import os
 import signal
+import subprocess
 
 import gi
 
@@ -72,6 +74,23 @@ def load_css(extra=""):
         Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
 
 
+def cursor():
+    """Pointer position relative to the monitor under it: (gdk_monitor, local_x) or (None, None)."""
+    try:
+        c = json.loads(subprocess.run(["mmsg", "get", "cursorpos"], capture_output=True, text=True).stdout)
+        m = json.loads(subprocess.run(["mmsg", "get", "monitor", c["monitor"]],
+                                      capture_output=True, text=True).stdout)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, None
+    display = Gdk.Display.get_default()
+    for i in range(display.get_n_monitors()):
+        mon = display.get_monitor(i)
+        g = mon.get_geometry()
+        if g.x == m.get("x") and g.y == m.get("y"):
+            return mon, c["x"] - g.x
+    return None, None
+
+
 def label(text="", *classes, xalign=0.0):
     w = Gtk.Label(label=text, xalign=xalign)
     for c in classes:
@@ -80,7 +99,8 @@ def label(text="", *classes, xalign=0.0):
 
 
 class Popup:
-    """Overlay window with `panel` placed at the top-left or top-right corner."""
+    """Overlay window with `panel` at the top: corner="left"/"right", or "cursor" =
+    horizontally centered under the mouse (i.e. under the bar item that was clicked)."""
 
     def __init__(self, name, panel, corner="right", css=""):
         self.name = name
@@ -108,9 +128,19 @@ class Popup:
         frame.get_style_context().add_class("panel")
         frame.add(panel)
         holder.add(frame)
-        holder.set_halign(Gtk.Align.START if corner == "left" else Gtk.Align.END)
+        holder.set_halign(Gtk.Align.END if corner == "right" else Gtk.Align.START)
         holder.set_valign(Gtk.Align.START)
-        holder.set_margin_end(0 if corner == "left" else 6)
+        holder.set_margin_end(6 if corner == "right" else 0)
+        if corner == "cursor":
+            mon, x = cursor()
+            if mon is not None:
+                GtkLayerShell.set_monitor(win, mon)
+                width = mon.get_geometry().width
+
+                def place(*_):
+                    w = frame.get_allocated_width()
+                    holder.set_margin_start(int(max(6, min(x - w / 2, width - w - 6))))
+                frame.connect("size-allocate", lambda *_: GLib.idle_add(place) and False)
         backdrop.add(holder)
         win.add(backdrop)
 

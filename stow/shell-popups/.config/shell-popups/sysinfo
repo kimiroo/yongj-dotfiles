@@ -208,7 +208,7 @@ def main():
     if kind == "cpu":
         cpu_usage()  # prime the delta
     panel = Panel(title())
-    p = popup.Popup(f"sysinfo-{kind}", panel.box, corner="right")
+    p = popup.Popup(f"sysinfo-{kind}", panel.box, corner="cursor")
 
     def tick():
         panel.set(sections())

@@ -294,7 +294,7 @@ def main():
     if not popup.claim("network"):
         return
     panel = Panel()
-    p = popup.Popup("network", panel.box, corner="right", css=CSS)
+    p = popup.Popup("network", panel.box, corner="cursor", css=CSS)
     p.run()
 
 

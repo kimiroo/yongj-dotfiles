@@ -1,6 +1,6 @@
 // -*- mode: jsonc -*-
 // Waybar for Mango.
-//   left:   user-name launcher (dropdown app menu) | tags | layout
+//   left:   user-name launcher (dropdown app menu) | tags | layout | now playing
 //   center: focused window title
 //   right:  tray | gtk light/dark, bluetooth | numbers: cpu | gpu | memory | network | volume (monospace) | clock | notifications
 // Style: style.css (palette: ~/.config/theme/colors.css).
@@ -10,7 +10,7 @@
     "height": 30,
     "spacing": 0,
 
-    "modules-left": ["custom/launcher", "mango/workspaces", "mango/layout"],
+    "modules-left": ["custom/launcher", "mango/workspaces", "mango/layout", "mpris"],
     "modules-center": ["mango/window"],
     "modules-right": ["tray", "custom/gtk-mode", "bluetooth", "custom/sep#0",
                       "cpu", "custom/sep#1", "custom/gpu", "custom/sep#2", "memory", "custom/sep#3",
@@ -51,6 +51,19 @@
         "format-F": "fair",
         "format-VF": "v-fair",
         "on-click": "mmsg dispatch switch_layout"
+    },
+
+    // Now playing (any MPRIS player: browser, Spotify, mpv ...). Click = play/pause,
+    // right-click = next, middle-click = previous. Hidden when nothing is playing/paused.
+    "mpris": {
+        "format": "<span font_family='Font Awesome 7 Free'>{status_icon}</span> {dynamic}",
+        "dynamic-order": ["title", "artist"],
+        "dynamic-len": 50,
+        "status-icons": { "playing": "\uf04b", "paused": "\uf04c", "stopped": "\uf04d" },
+        "tooltip-format": "{player}: {title} — {artist}",
+        "on-click": "play-pause",
+        "on-click-right": "next",
+        "on-click-middle": "previous"
     },
 
     // Title of the focused window.
@@ -147,7 +160,7 @@
     },
 
     "clock": {
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+        "tooltip": false,
         "format-alt": "{:%Y-%m-%d}"
     },
 

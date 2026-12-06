@@ -130,7 +130,7 @@ def rebuild():
 def main():
     if not popup.claim("volume"):
         return
-    p = popup.Popup("volume", holder, corner="right", css=CSS)
+    p = popup.Popup("volume", holder, corner="cursor", css=CSS)
     rebuild()
     p.run()
 
