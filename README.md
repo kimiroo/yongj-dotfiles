@@ -419,7 +419,12 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [x] Vicinae/rofi/DMS 흔적 정리 (3장 정리 기록)
 - [x] ~~클립보드: fcitx5 애드온으로 결정~~ → 나중에 cliphist로 바꿈 (아래)
 - [x] Waybar: `mango/workspaces`·`mango/layout`·`mango/window`, 볼륨/트레이/시계로 정리 (4.2)
-- [ ] 꾸미기 (한 번에 색·글꼴을 맞출 것)
+- [ ] 꾸미기 (한 번에 색·글꼴을 맞출 것). 방향(2026-12-06): 직각 모서리라 **미니멀 + 모던 한 방울**.
+  - 색: 셸 UI(바, 런처, 알림, 잠금/로그인)는 **다크**, GTK 앱은 **라이트 기본 + 다크 토글**(웹은 라이트가 편함),
+    터미널/IDE는 다크. 팔레트는 무채색 + 강조색 1개(강조색은 미정)
+  - 글꼴: Sans = Pretendard, Mono = Codex Mono(한글 지원). 사용자가 직접 설치. 분석/계획은 [docs/fonts.md](docs/fonts.md)
+  - [ ] fontconfig 사용자 설정(stow 패키지)
+  - [ ] GTK 라이트/다크 토글
   - [ ] fuzzel (런처 + 클립보드 목록)
   - [ ] Waybar
   - [ ] swaync (알림 패널)
