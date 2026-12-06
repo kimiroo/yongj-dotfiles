@@ -453,6 +453,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지 결정(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)
 - [ ] (선택) Firefox 탭·주소창도 직각으로: `userChrome.css` 모듈
 - [ ] (선택) Hibernate: 디스크 스왑파일 + resume 설정(지금 zram만, `stow/power/.config/power/README.md`)
+- [ ] VS Code 설치 시 `"editor.selectionClipboard": false` (가운데 드래그 = 세로 블록 선택, 윈도우처럼). 시스템 쪽 가운데 클릭 붙여넣기는 Mango `disable_middle_paste=1`로 끔
 - [ ] 새 설치용 앱 목록: 셸/WM 초안 완료([docs/apps.md](docs/apps.md)), 애매한 항목 결정·나머지 앱
 - [ ] NVIDIA 드라이버 업데이트
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
