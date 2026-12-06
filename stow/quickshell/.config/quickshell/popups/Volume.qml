@@ -19,9 +19,10 @@ ColumnLayout {
     property int panelWidth: 340
 
     readonly property var sink: Pipewire.defaultAudioSink
+    // Quickshell: an app's playback stream is isStream AND isSink (it feeds a sink); devices are not streams.
+    // (media.class is not in `properties` until a node is tracked, so it cannot be used to filter.)
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.audio && n.isSink && !n.isStream)
-    // playback streams (apps) output audio: isStream and not isSink
-    readonly property var streams: Pipewire.nodes.values.filter(n => n.audio && n.isStream && !n.isSink)
+    readonly property var streams: Pipewire.nodes.values.filter(n => n.audio && n.isSink && n.isStream)
     PwObjectTracker { objects: p.sinks.concat(p.streams) }
 
     readonly property string audio: Quickshell.env("HOME") + "/.config/quickshell/scripts/audio"

@@ -190,7 +190,7 @@ PanelWindow {
             Layout.leftMargin: 7; Layout.rightMargin: 13
             spacing: 8
             Repeater {
-                // Fcitx's own tray item is left out (its icon is not in Qt's icon theme, and Waybar did not show it either)
+                // Fcitx is drawn as the 한/EN badge below instead (its keyboard icon is not in Qt's icon theme)
                 model: SystemTray.items.values.filter(i => i.id !== "Fcitx")
                 IconImage {
                     id: ti
@@ -212,6 +212,17 @@ PanelWindow {
             }
         }
 
+        // input method (fcitx5): 한 / EN, from Fcitx's tray item (its icon is "fcitx-hangul" while Korean is on).
+        // Click = switch, like the Hangul key
+        Seg {
+            readonly property var fx: SystemTray.items.values.find(i => i.id === "Fcitx") ?? null
+            readonly property bool ko: String(fx?.icon ?? "").includes("hangul")
+            visible: fx !== null
+            label: ko ? "한" : "EN"
+            tint: ko ? Theme.accent : Theme.fg
+            padL: 4; padR: 9
+            onClicked: fx.activate()
+        }
         Seg {
             readonly property var c: BarData.caffeine
             readonly property bool on: ["timer", "until", "indefinite"].includes(c?.class ?? "")

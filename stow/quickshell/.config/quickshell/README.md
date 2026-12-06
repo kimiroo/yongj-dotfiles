@@ -39,6 +39,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 
 주의(겪은 것)
 - `popups/` 파일을 Loader `source`로 읽으면 `qs.*` import를 못 찾음 → `shell.qml`에 Component로 선언
+- Pipewire: 앱 재생 스트림은 `isStream && isSink`(싱크로 들어가는 쪽). `media.class`는 추적 전엔 `properties`에 없음
 - 호버 순서: 다음 줄 "들어감"이 이전 줄 "나감"보다 먼저 올 수 있음 → 나갈 때는 자기 줄 것만 취소
 - Item 기본 속성과 같은 이름 금지: `right`, `enabled`, `data` 등(덮어쓰면 오류나 내용이 통째로 사라짐)
 - 앱 목록(`DesktopEntries`)은 처음 쓸 때부터 비동기로 채워짐 → 셸 시작 때 미리 읽음. `categories`는 문자열이 아니라 목록
@@ -60,5 +61,6 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
   wine-sni-bridge는 감시자가 바뀌면 아이콘을 다시 등록함
 - 카페인 스크립트는 바뀔 때 `qs ipc call bar refresh`와 Waybar 신호를 둘 다 보냄(어느 바든)
 - 되돌리기: Mango 설정에 `exec_once=waybar`를 다시 넣고 `shell.qml`의 `Bar` Variants를 지움
-- 트레이에서 Fcitx 자체 항목은 뺌(아이콘이 Qt 테마에 없어 깨짐, Waybar도 안 보였음)
+- 한/EN: Fcitx 트레이 항목 대신 글자 배지(Fcitx 아이콘 이름이 한글일 때 `fcitx-hangul` → "한", 아니면 "EN"). 클릭 = 전환.
+  Fcitx 원래 아이콘(`input-keyboard-symbolic`)은 Qt 아이콘 테마에 없어 깨진 격자로 나왔음
 - 아직 없음: 툴팁, 알림 패널(swaync 그대로)
