@@ -23,6 +23,7 @@ CSS = """
 entry { background: @bl_surface; color: @bl_fg; border: 1px solid @bl_border; padding: 4px 8px; }
 entry:focus { border-color: @bl_accent; }
 .error { color: @bl_urgent; }
+.icon { font-family: "Font Awesome 7 Free"; font-weight: 900; font-size: 11px; }
 """
 MAX_NETWORKS = 12
 
@@ -88,7 +89,7 @@ class Panel:
         GLib.timeout_add(1000, self.sample_rates)
 
     # ---------- helpers ----------
-    def row_button(self, left, right, connected, on_click, muted=False):
+    def row_button(self, left, right, connected, on_click, muted=False, lock=False):
         b = Gtk.Button()
         b.get_style_context().add_class("net")
         if connected:
@@ -97,7 +98,10 @@ class Panel:
         lab = label(left, "muted" if muted else "")
         lab.set_ellipsize(3)
         lab.set_max_width_chars(28)
-        r.pack_start(lab, True, True, 0)
+        r.pack_start(lab, False, False, 0)
+        if lock:
+            r.pack_start(label("\uf023", "icon", "muted"), False, False, 0)
+        r.pack_start(Gtk.Box(), True, True, 0)
         r.pack_end(label(right, "mono", xalign=1.0), False, False, 0)
         b.add(r)
         b.connect("clicked", lambda *_: on_click())
@@ -261,10 +265,10 @@ class Panel:
             self.body.pack_start(label("찾은 네트워크 없음", "muted"), False, False, 0)
         for in_use, ssid, sig, sec in nets[:MAX_NETWORKS]:
             right = self.busy.get(ssid) or f"{'연결됨  ' if in_use else ''}{bars(sig)}"
-            name = ("• " if ssid in saved and not in_use else "") + ssid + ("" if sec in ("", "--") else "  ")
+            name = ("• " if ssid in saved and not in_use else "") + ssid
             b = self.row_button(name, right, in_use,
                                 lambda s=ssid, c=sec, u=in_use: self.wifi_click(s, c, u, saved, dev),
-                                muted=not in_use)
+                                muted=not in_use, lock=sec not in ("", "--"))
             if sec not in ("", "--"):
                 b.set_tooltip_text(sec)
             self.body.pack_start(b, False, False, 0)

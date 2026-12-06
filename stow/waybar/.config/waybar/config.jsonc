@@ -2,7 +2,7 @@
 // Waybar for Mango.
 //   left:   user-name launcher (dropdown app menu) | tags | layout
 //   center: focused window title
-//   right:  tray | gtk light/dark, network, bluetooth | numbers (cpu, gpu, memory, volume; monospace) | clock | notifications
+//   right:  tray | gtk light/dark, bluetooth | numbers: cpu | gpu | memory | network | volume (monospace) | clock | notifications
 // Style: style.css (palette: ~/.config/theme/colors.css).
 // Icons: wrapped in <span font_family='Font Awesome 7 Free'> because Pretendard has its own
 // glyphs on some of the same code points (e.g. U+F026-F028) and would otherwise draw those.
@@ -12,7 +12,10 @@
 
     "modules-left": ["custom/launcher", "mango/workspaces", "mango/layout"],
     "modules-center": ["mango/window"],
-    "modules-right": ["tray", "custom/gtk-mode", "network", "bluetooth", "cpu", "custom/gpu", "memory", "pulseaudio", "clock", "custom/notification"],
+    "modules-right": ["tray", "custom/gtk-mode", "bluetooth",
+                      "cpu", "custom/sep#1", "custom/gpu", "custom/sep#2", "memory", "custom/sep#3",
+                      "network", "custom/sep#4", "pulseaudio",
+                      "clock", "custom/notification"],
 
     // "/<user>": click opens the dropdown app menu (~/.config/shell-popups/app-menu).
     "custom/launcher": {
@@ -63,7 +66,7 @@
 
     "cpu": {
         "interval": 3,
-        "format": "<span font_family='Font Awesome 7 Free'></span>  {usage:>2}%",
+        "format": "<span font_family='Font Awesome 7 Free'></span>{usage:>3}%",
         "tooltip": false,
         "on-click": "$HOME/.config/shell-popups/sysinfo cpu"
     },
@@ -73,14 +76,14 @@
         "exec": "$HOME/.config/waybar/scripts/gpu",
         "return-type": "json",
         "interval": 3,
-        "format": "<span font_family='Font Awesome 7 Free'></span>  {:>2}%",
+        "format": "<span font_family='Font Awesome 7 Free'></span>{:>3}%",
         "tooltip": false,
         "on-click": "$HOME/.config/shell-popups/sysinfo gpu"
     },
 
     "memory": {
         "interval": 5,
-        "format": "<span font_family='Font Awesome 7 Free'></span>  {percentage:>2}%",
+        "format": "<span font_family='Font Awesome 7 Free'></span>{percentage:>3}%",
         "tooltip": false,
         "on-click": "$HOME/.config/shell-popups/sysinfo mem"
     },
@@ -94,10 +97,11 @@
         "on-click": "$HOME/.config/gtk-mode/gtk-mode toggle"
     },
 
-    // Network: wired / Wi-Fi (+ SSID) / disconnected icon. Click = network panel (ethernet + Wi-Fi).
+    // Network: wired / Wi-Fi icon + live down/up rate (SSID in tooltip). Click = network panel (ethernet + Wi-Fi).
     "network": {
-        "format-ethernet": "<span font_family='Font Awesome 7 Free'></span>",
-        "format-wifi": "<span font_family='Font Awesome 7 Free'></span>  {essid}",
+        "interval": 2,
+        "format-ethernet": "<span font_family='Font Awesome 7 Free'></span>↓{bandwidthDownBytesCompact:>5} ↑{bandwidthUpBytesCompact:>5}",
+        "format-wifi": "<span font_family='Font Awesome 7 Free'></span>↓{bandwidthDownBytesCompact:>5} ↑{bandwidthUpBytesCompact:>5}",
         "format-linked": "<span font_family='Font Awesome 7 Free'></span>",
         "format-disconnected": "<span font_family='Font Awesome 7 Free'></span>",
         "format-disabled": "<span font_family='Font Awesome 7 Free'></span>",
@@ -106,6 +110,12 @@
         "tooltip-format-disconnected": "연결 안 됨",
         "on-click": "$HOME/.config/shell-popups/network"
     },
+
+    // Separators inside the number group
+    "custom/sep#1": { "format": "|", "tooltip": false },
+    "custom/sep#2": { "format": "|", "tooltip": false },
+    "custom/sep#3": { "format": "|", "tooltip": false },
+    "custom/sep#4": { "format": "|", "tooltip": false },
 
     // Bluetooth: icon (+ device name when connected). Click = panel, right-click = power on/off.
     "bluetooth": {
@@ -123,8 +133,8 @@
 
     // Click = volume panel (output volume, device, per-app). Right-click = mute. Scroll = volume.
     "pulseaudio": {
-        "format": "<span font_family='Font Awesome 7 Free'>{icon}</span>  {volume:>2}%",
-        "format-muted": "<span font_family='Font Awesome 7 Free'></span>  mute",
+        "format": "<span font_family='Font Awesome 7 Free'>{icon}</span>{volume:>3}%",
+        "format-muted": "<span font_family='Font Awesome 7 Free'></span> mute",
         "format-icons": {
             "headphone": "",
             "default": ["", "", ""]
