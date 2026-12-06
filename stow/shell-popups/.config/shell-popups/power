@@ -19,11 +19,10 @@ from popup import Gtk, label  # noqa: E402
 POWER = os.path.expanduser("~/.config/power/power")
 
 CSS = """
-.prow { background: transparent; border: none; padding: 6px 10px; }
-.prow:hover { background: @bl_surface2; }
-.prow .icon { font-family: "Font Awesome 7 Free"; font-weight: 900; min-width: 22px; }
-.prow.danger:hover .icon { color: @bl_urgent; }
-separator { background: @bl_border; min-height: 1px; margin: 4px 0; }
+.prow .icon { font-family: "Font Awesome 7 Free"; font-weight: 900; color: @bl_muted; min-width: 18px; }
+.prow.hover .icon { color: @bl_fg; }
+.prow.danger.hover .icon { color: @bl_urgent; }
+.powermenu separator { background: @bl_border; min-height: 1px; margin: 0; }
 """
 
 # (action, label, Font Awesome icon, logind capability or None, danger)
@@ -51,7 +50,8 @@ def run(action):
 
 
 def create(_arg=None):
-    box = popup.pad(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0), 8, 6)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    box.get_style_context().add_class("powermenu")
     box.set_size_request(180, -1)
     rows = [r for r in ROWS if r is None or r[3] is None or can(r[3])]
     # drop separators that would end up doubled or at the edges
@@ -62,21 +62,16 @@ def create(_arg=None):
             box.pack_start(Gtk.Separator(), False, False, 0)
             continue
         action, text, icon, _cap, danger = r
-        b = Gtk.Button()
-        # No keyboard focus: the popup grabs the keyboard when it opens, so a stray Enter/Space
-        # typed at that moment must not lock or power off. Mouse only (Esc still closes).
-        b.set_can_focus(False)
-        ctx = b.get_style_context()
+        # menu_row is mouse-only (no keyboard focus): a stray Enter/Space typed while the popup
+        # grabs the keyboard can't lock or power off. Esc still closes.
+        row = popup.menu_row(text, label(icon, "icon", xalign=0.5),
+                             on_click=lambda _w, a=action: run(a))
+        ctx = row.get_style_context()
         ctx.add_class("prow")
         if danger:
             ctx.add_class("danger")
-        inner = Gtk.Box(spacing=8)
-        inner.pack_start(label(icon, "icon", xalign=0.5), False, False, 0)
-        inner.pack_start(label(text), True, True, 0)
-        b.add(inner)
-        b.connect("clicked", lambda _b, a=action: run(a))
-        box.pack_start(b, False, False, 0)
-    return box, "cursor", CSS
+        box.pack_start(row, False, False, 0)
+    return box, "right", CSS
 
 
 if __name__ == "__main__":

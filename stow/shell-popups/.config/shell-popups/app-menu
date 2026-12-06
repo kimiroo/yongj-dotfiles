@@ -25,10 +25,7 @@ OTHER = ("Other", "Other")
 
 CSS = """
 .pane + .pane { border-left: 1px solid @bl_border; }
-.row { color: @bl_fg; background: transparent; }
 .row .arrow { color: @bl_muted; font-size: 9px; }
-.row.hover, .row.active { background: @bl_surface2; }
-.row.active { box-shadow: inset 2px 0 @bl_accent; }
 .row.active .arrow { color: @bl_accent; }
 """
 
@@ -52,30 +49,14 @@ def group_apps():
 
 
 def row(text, arrow=False, icon=None):
-    ev = Gtk.EventBox()
-    ev.get_style_context().add_class("row")
-    box = Gtk.Box(spacing=32)
-    # GTK3 event boxes ignore CSS padding: use margins
-    box.set_margin_top(7)
-    box.set_margin_bottom(7)
-    box.set_margin_start(14)
-    box.set_margin_end(12)
+    lead = trail = None
     if icon is not None:  # app rows only (categories have no icon)
-        img = Gtk.Image.new_from_gicon(icon, Gtk.IconSize.MENU)
-        img.set_pixel_size(18)
-        box.pack_start(img, False, False, 0)
-        box.set_spacing(10)
-    box.pack_start(Gtk.Label(label=text, xalign=0), True, True, 0)
+        lead = Gtk.Image.new_from_gicon(icon, Gtk.IconSize.MENU)
+        lead.set_pixel_size(18)
     if arrow:
-        a = Gtk.Label(label="▶")
-        a.get_style_context().add_class("arrow")
-        box.pack_end(a, False, False, 0)
-    ev.add(box)
-    # GtkEventBox never gets the CSS :hover state: track the pointer ourselves
-    ctx = ev.get_style_context()
-    ev.connect("enter-notify-event", lambda *_: ctx.add_class("hover"))
-    ev.connect("leave-notify-event", lambda _w, e: e.detail != Gdk.NotifyType.INFERIOR and ctx.remove_class("hover"))
-    return ev
+        trail = Gtk.Label(label="▶")
+        trail.get_style_context().add_class("arrow")
+    return popup.menu_row(text, lead, trail)
 
 
 def build(on_launch):

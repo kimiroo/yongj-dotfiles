@@ -41,6 +41,11 @@ levelbar.hot block.filled { background: @bl_urgent; }
 scale trough { background: @bl_surface2; min-height: 4px; border: none; }
 scale highlight { background: @bl_accent; border: none; }
 scale slider { background: @bl_fg; min-width: 12px; min-height: 12px; margin: -5px 0; border: none; }
+/* menu rows (app menu, power menu): see menu_row() */
+.row { color: @bl_fg; background: transparent; }
+.row.hover, .row.active { background: @bl_surface2; }
+.row.active { box-shadow: inset 2px 0 @bl_accent; }
+.row.disabled label { color: @bl_muted; }
 button { background: @bl_surface; color: @bl_fg; border: 1px solid @bl_border; padding: 2px 10px; }
 button:hover { border-color: @bl_accent; }
 button:checked { background: @bl_accent2; color: #ffffff; border-color: @bl_accent2; }
@@ -146,7 +151,6 @@ class Popup:
         holder.add(frame)
         holder.set_halign(Gtk.Align.END if corner == "right" else Gtk.Align.START)
         holder.set_valign(Gtk.Align.START)
-        holder.set_margin_end(6 if corner == "right" else 0)
         if corner == "cursor":
             mon, x = cursor()
             if mon is not None:
@@ -216,6 +220,33 @@ def standalone(name, create, arg=None):
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, p.close)
     p.show()
     Gtk.main()
+
+
+def menu_row(text, lead=None, trail=None, on_click=None):
+    """One menu line in the app-menu look: [lead widget] text [trail widget], hover highlight.
+    Mouse only (an EventBox takes no keyboard focus). on_click(row) runs on a left click."""
+    ev = Gtk.EventBox()
+    ctx = ev.get_style_context()
+    ctx.add_class("row")
+    box = Gtk.Box(spacing=32)
+    # GTK3 event boxes ignore CSS padding: use margins
+    box.set_margin_top(7)
+    box.set_margin_bottom(7)
+    box.set_margin_start(14)
+    box.set_margin_end(12)
+    if lead is not None:
+        box.pack_start(lead, False, False, 0)
+        box.set_spacing(10)
+    box.pack_start(Gtk.Label(label=text, xalign=0), True, True, 0)
+    if trail is not None:
+        box.pack_end(trail, False, False, 0)
+    ev.add(box)
+    # GtkEventBox never gets the CSS :hover state: track the pointer ourselves
+    ev.connect("enter-notify-event", lambda *_: ctx.add_class("hover"))
+    ev.connect("leave-notify-event", lambda _w, e: e.detail != Gdk.NotifyType.INFERIOR and ctx.remove_class("hover"))
+    if on_click:
+        ev.connect("button-release-event", lambda w, e: e.button == 1 and (on_click(w) or True))
+    return ev
 
 
 def pad(widget, top=12, side=14):
