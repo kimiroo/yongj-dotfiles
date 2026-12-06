@@ -112,7 +112,8 @@
         "on-click": "$HOME/.config/gtk-mode/gtk-mode toggle"
     },
 
-    // Network: wired / Wi-Fi icon + live down/up rate (SSID in tooltip). Click = network panel (ethernet + Wi-Fi).
+    // Network: wired / Wi-Fi icon + live down/up rate (SSID in tooltip). Click = network panel (ethernet + Wi-Fi),
+    // right-click = IP / link speed instead of the rate.
     "network": {
         "interval": 2,
         "format-ethernet": "<span font_family='Font Awesome 7 Free'></span> ↓{bandwidthDownBytesCompact:>5} ↑{bandwidthUpBytesCompact:>5}",
@@ -123,6 +124,9 @@
         "tooltip-format-ethernet": "{ifname}  {ipaddr}",
         "tooltip-format-wifi": "{essid} ({signalStrength}%)  {ipaddr}",
         "tooltip-format-disconnected": "Disconnected",
+        // Right-click: switch between live rate and IP / link speed (format-alt)
+        "format-alt": "<span font_family='Font Awesome 7 Free'>\uf796</span> {ipaddr}/{cidr} {linkSpeed}",
+        "format-alt-click": "click-right",
         "on-click": "$HOME/.config/shell-popups/open network"
     },
 
