@@ -1,0 +1,22 @@
+# shell-popups
+
+Waybar에서 클릭하면 뜨는 작은 패널들. Python + GTK3 + gtk-layer-shell(새 패키지 없음).
+
+| 실행 파일 | 바에서 | 내용 |
+|---|---|---|
+| `app-menu` | `/사용자` (맨 왼쪽) | 앱 메뉴. 왼쪽 분류(▶)에 마우스를 올리면 오른쪽에 앱 목록, 클릭하면 실행 |
+| `sysinfo cpu` | CPU 수치 | 스레드별 부하·클럭, 온도(Tctl·Tccd: Ryzen은 코어별 온도 없음), load average |
+| `sysinfo gpu` | GPU 수치 | NVIDIA(nvidia-smi): 사용률, VRAM, 온도, 전력, 팬, 클럭, VRAM 쓰는 프로세스 |
+| `sysinfo mem` | 메모리 수치 | 사용/가용/캐시, 스왑, 메모리 많이 쓰는 프로세스 |
+| `volume` | 볼륨 (우클릭 = 음소거) | 출력 볼륨·음소거, 출력 장치 바꾸기, 앱별 볼륨 (pactl) |
+
+- 공통(`popup.py`): 팔레트 `~/.config/theme/colors.css`, 직각. 화면 전체에 투명한 판을 깔고 그 위에
+  패널을 띄움 → **바깥 클릭, Esc, 같은 버튼 다시 누르기**로 닫힘. 다른 팝업을 열면 이전 것은 닫힘.
+- sysinfo는 2초마다 갱신. Mango에서 애니메이션 끔(`layer_rule ... layer_name:shell-popup`).
+
+## 의존성
+python3-gobject, gtk3, gtk-layer-shell, pactl(pulseaudio-utils), nvidia-smi(GPU 패널만)
+
+## 왜 직접 만들었나
+Wayland용 드롭다운 앱 메뉴·볼륨 패널 패키지가 Fedora 저장소에 마땅히 없음(jgmenu는 X11 전용,
+pavucontrol은 일반 창). 팝업이 더 늘면 quickshell 같은 위젯 프레임워크로 옮기는 것도 고려.

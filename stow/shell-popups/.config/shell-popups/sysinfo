@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""sysinfo cpu|gpu|mem: detail panel for the bar's number modules (top-right). Refreshes every 2 s.
+
+cpu: per-thread load + clock, package/CCD temperatures (k10temp / coretemp), load average
+gpu: NVIDIA via nvidia-smi: usage, VRAM, temperature, power, fan, clocks, processes
+mem: used/available/cache, swap, top processes by memory
+"""
+import glob
+import os
+import re
+import subprocess
+import sys
+import warnings
+
+sys.dont_write_bytecode = True  # keep the repo free of __pycache__
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+warnings.filterwarnings("ignore", category=DeprecationWarning)
+import popup  # noqa: E402
+from popup import GLib, Gtk, label  # noqa: E402
+
+REFRESH_MS = 2000
+
+
+def bar(frac, hot=False):
+    lb = Gtk.LevelBar(min_value=0, max_value=1)
+    lb.set_mode(Gtk.LevelBarMode.CONTINUOUS)
+    for off in ("low", "high", "full"):
+        lb.remove_offset_value(off)
+    lb.set_value(max(0.0, min(1.0, frac)))
+    lb.set_size_request(140, -1)
+    lb.set_valign(Gtk.Align.CENTER)
+    if hot:
+        lb.get_style_context().add_class("hot")
+    return lb
+
+
+class Panel:
+    """Grid that is rebuilt on every refresh."""
+
+    def __init__(self, title):
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        popup.pad(self.box)
+        self.box.pack_start(label(title, "big"), False, False, 0)
+        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.box.pack_start(self.body, False, False, 0)
+
+    def set(self, sections):
+        """sections: list of (heading or None, rows); a row is a list of widgets/strings."""
+        for c in self.body.get_children():
+            self.body.remove(c)
+        for heading, rows in sections:
+            if heading:
+                self.body.pack_start(label(heading, "heading"), False, False, 4)
+            grid = Gtk.Grid(column_spacing=14, row_spacing=4)
+            for y, cells in enumerate(rows):
+                for x, cell in enumerate(cells):
+                    if isinstance(cell, str):
+                        # names (first column) in the UI font, numbers in monospace
+                        cell = label(cell, xalign=0.0) if x == 0 else label(cell, "mono", xalign=1.0)
+                    grid.attach(cell, x, y, 1, 1)
+            self.body.pack_start(grid, False, False, 0)
+        self.body.show_all()
+
+
+# ---------- CPU ----------
+_prev = {}
+
+
+def cpu_times():
+    out = {}
+    with open("/proc/stat") as f:
+        for line in f:
+            if line.startswith("cpu"):
+                name, *v = line.split()
+                v = list(map(int, v))
+                idle = v[3] + v[4]
+                out[name] = (sum(v), idle)
+    return out
+
+
+def cpu_usage():
+    global _prev
+    now = cpu_times()
+    res = {}
+    for k, (tot, idle) in now.items():
+        pt, pi = _prev.get(k, (0, 0))
+        dt = tot - pt
+        res[k] = 0.0 if dt <= 0 else 1 - (idle - pi) / dt
+    _prev = now
+    return res
+
+
+def cpu_temps():
+    temps = []
+    for hw in glob.glob("/sys/class/hwmon/hwmon*"):
+        try:
+            name = open(f"{hw}/name").read().strip()
+        except OSError:
+            continue
+        if name not in ("k10temp", "coretemp", "zenpower"):
+            continue
+        for lab in sorted(glob.glob(f"{hw}/temp*_label")):
+            try:
+                temps.append((open(lab).read().strip(), int(open(lab.replace("_label", "_input")).read()) / 1000))
+            except (OSError, ValueError):
+                pass
+    return temps
+
+
+def cpu_model():
+    with open("/proc/cpuinfo") as f:
+        for line in f:
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    return "CPU"
+
+
+def cpu_sections():
+    u = cpu_usage()
+    rows = [["all", bar(u.get("cpu", 0)), f"{u.get('cpu', 0) * 100:3.0f}%", ""]]
+    n = sum(1 for k in u if k != "cpu")
+    for i in range(n):
+        try:
+            mhz = int(open(f"/sys/devices/system/cpu/cpu{i}/cpufreq/scaling_cur_freq").read()) / 1e6
+            clk = f"{mhz:.2f} GHz"
+        except (OSError, ValueError):
+            clk = ""
+        v = u.get(f"cpu{i}", 0)
+        rows.append([f"cpu{i}", bar(v, v > 0.9), f"{v * 100:3.0f}%", clk])
+    temps = [[name, f"{t:.0f}°C"] for name, t in cpu_temps()] or [["(no sensor)", ""]]
+    la = open("/proc/loadavg").read().split()[:3]
+    return [("온도", temps), ("부하 (스레드별)", rows), ("load average", [[" ".join(la)]])]
+
+
+# ---------- GPU ----------
+GPU_Q = ("name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit,"
+         "fan.speed,clocks.gr,clocks.mem")
+
+
+def gpu_sections():
+    try:
+        q = subprocess.run(["nvidia-smi", f"--query-gpu={GPU_Q}", "--format=csv,noheader,nounits"],
+                           capture_output=True, text=True, timeout=3).stdout.strip().split("\n")[0]
+        name, util, mu, mt, temp, pw, pl, fan, cg, cm = [x.strip() for x in q.split(",")]
+    except Exception as e:  # noqa: BLE001
+        return [(None, [[f"nvidia-smi 실패: {e}"]])]
+    f = lambda x: float(x) if re.match(r"^[\d.]+$", x) else 0.0  # noqa: E731
+    rows = [
+        ["사용률", bar(f(util) / 100), f"{f(util):3.0f}%"],
+        ["VRAM", bar(f(mu) / max(f(mt), 1)), f"{f(mu) / 1024:.1f} / {f(mt) / 1024:.1f} GiB"],
+        ["온도", "", f"{f(temp):.0f}°C"],
+        ["전력", "", f"{f(pw):.0f} / {f(pl):.0f} W"],
+        ["팬", "", f"{fan}%" if fan.replace(".", "").isdigit() else fan],
+        ["클럭", "", f"{cg} / {cm} MHz"],
+    ]
+    procs = []
+    out = subprocess.run(["nvidia-smi"], capture_output=True, text=True, timeout=3).stdout
+    for line in out.split("Processes:")[-1].splitlines():
+        m = re.match(r"\|\s+\d+\s+\S+\s+\S+\s+(\d+)\s+(\S+)\s+(.+?)\s+(\d+)MiB\s*\|", line)
+        if m:
+            procs.append((int(m.group(4)), os.path.basename(m.group(3))))
+    procs.sort(reverse=True)
+    prow = [[n, f"{mib} MiB"] for mib, n in procs[:8]] or [["(없음)", ""]]
+    return [(name, rows), ("프로세스 (VRAM)", prow)]
+
+
+# ---------- Memory ----------
+def meminfo():
+    d = {}
+    with open("/proc/meminfo") as f:
+        for line in f:
+            k, v = line.split(":")
+            d[k] = int(v.split()[0]) * 1024
+    return d
+
+
+def gib(b):
+    return f"{b / 2**30:.1f} GiB"
+
+
+def mem_sections():
+    m = meminfo()
+    used = m["MemTotal"] - m["MemAvailable"]
+    sw = m["SwapTotal"] - m["SwapFree"]
+    rows = [
+        ["사용", bar(used / m["MemTotal"]), f"{gib(used)} / {gib(m['MemTotal'])}"],
+        ["가용", "", gib(m["MemAvailable"])],
+        ["캐시", "", gib(m.get("Cached", 0) + m.get("Buffers", 0))],
+        ["스왑", bar(sw / m["SwapTotal"]) if m["SwapTotal"] else "", f"{gib(sw)} / {gib(m['SwapTotal'])}"],
+    ]
+    ps = subprocess.run(["ps", "-eo", "rss=,comm=", "--sort=-rss"], capture_output=True, text=True).stdout
+    top = []
+    for line in ps.splitlines()[:8]:
+        rss, comm = line.split(None, 1)
+        top.append([comm, f"{int(rss) / 1024:.0f} MiB"])
+    return [(None, rows), ("프로세스 (메모리)", top)]
+
+
+KINDS = {"cpu": (cpu_model, cpu_sections), "gpu": (lambda: "GPU", gpu_sections),
+         "mem": (lambda: "메모리", mem_sections)}
+
+
+def main():
+    kind = sys.argv[1] if len(sys.argv) > 1 else "cpu"
+    if kind not in KINDS or not popup.claim(f"sysinfo-{kind}"):
+        return
+    title, sections = KINDS[kind]
+    if kind == "cpu":
+        cpu_usage()  # prime the delta
+    panel = Panel(title())
+    p = popup.Popup(f"sysinfo-{kind}", panel.box, corner="right")
+
+    def tick():
+        panel.set(sections())
+        return True
+
+    GLib.timeout_add(300 if kind == "cpu" else 0, lambda: tick() and False)
+    GLib.timeout_add(REFRESH_MS, tick)
+    p.run()
+
+
+if __name__ == "__main__":
+    main()
