@@ -44,7 +44,7 @@ tooltip label { color: @bl_fg; }
 
 #window { color: @bl_muted; }
 
-#pulseaudio, #tray, #cpu, #custom-gpu, #memory, #clock, #custom-gtk-mode, #custom-notification { padding: 0 7px; }
+#pulseaudio, #tray, #bluetooth, #cpu, #custom-gpu, #memory, #clock, #custom-gtk-mode, #custom-notification { padding: 0 7px; }
 #tray { margin-right: 6px; }
 /* Number group: monospace so values don't jiggle */
 #cpu, #custom-gpu, #memory, #pulseaudio { color: @bl_fg; font-family: "CodexMono EA Nerd"; }
@@ -63,3 +63,8 @@ tooltip label { color: @bl_fg; }
 
 #tray > .needs-attention { background: @bl_urgent; }
 menu, #tray menu { background: @bl_surface; color: @bl_fg; border: 1px solid @bl_border; }
+
+/* Bluetooth: full color when on, muted when off; accent when a device is connected */
+#bluetooth { color: @bl_fg; font-size: 14px; }
+#bluetooth.off, #bluetooth.disabled { color: @bl_muted; }
+#bluetooth.connected { color: @bl_accent; }

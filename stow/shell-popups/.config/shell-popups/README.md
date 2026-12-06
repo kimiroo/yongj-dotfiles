@@ -9,13 +9,14 @@ Waybar에서 클릭하면 뜨는 작은 패널들. Python + GTK3 + gtk-layer-she
 | `sysinfo gpu` | GPU 수치 | NVIDIA(nvidia-smi): 사용률, VRAM, 온도, 전력, 팬, 클럭, VRAM 쓰는 프로세스 |
 | `sysinfo mem` | 메모리 수치 | 사용/가용/캐시, 스왑, 메모리 많이 쓰는 프로세스 |
 | `volume` | 볼륨 (우클릭 = 음소거) | 출력 볼륨·음소거, 출력 장치 바꾸기, 앱별 볼륨 (pactl) |
+| `bluetooth` | 블루투스 아이콘 (우클릭 = 켜기/끄기) | 켜기/끄기, 등록된 기기(누르면 연결/끊기, 배터리), 새 기기 찾기(10초) → 누르면 등록·신뢰·연결 (bluetoothctl). PIN/암호 입력이 필요한 기기(일부 키보드)는 터미널의 `bluetoothctl`로 |
 
 - 공통(`popup.py`): 팔레트 `~/.config/theme/colors.css`, 직각. 화면 전체에 투명한 판을 깔고 그 위에
   패널을 띄움 → **바깥 클릭, Esc, 같은 버튼 다시 누르기**로 닫힘. 다른 팝업을 열면 이전 것은 닫힘.
 - sysinfo는 2초마다 갱신. Mango에서 애니메이션 끔(`layer_rule ... layer_name:shell-popup`).
 
 ## 의존성
-python3-gobject, gtk3, gtk-layer-shell, pactl(pulseaudio-utils), nvidia-smi(GPU 패널만)
+python3-gobject, gtk3, gtk-layer-shell, pactl(pulseaudio-utils), bluetoothctl(bluez), nvidia-smi(GPU 패널만)
 
 ## 왜 직접 만들었나
 Wayland용 드롭다운 앱 메뉴·볼륨 패널 패키지가 Fedora 저장소에 마땅히 없음(jgmenu는 X11 전용,

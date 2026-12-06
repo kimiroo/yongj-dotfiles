@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""bluetooth: adapter power, paired devices (click = connect/disconnect), scan + pair new (top-right).
+
+Uses bluetoothctl (bluez). Pairing works for devices that need no PIN/passkey
+(headphones, speakers, most mice); keyboards asking for a passkey need `bluetoothctl` in a terminal.
+"""
+import os
+import re
+import subprocess
+import sys
+import warnings
+
+sys.dont_write_bytecode = True  # keep the repo free of __pycache__
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+warnings.filterwarnings("ignore", category=DeprecationWarning)
+import popup  # noqa: E402
+from popup import GLib, Gtk, label  # noqa: E402
+
+CSS = """
+.device { background: transparent; border: none; padding: 6px 8px; }
+.device:hover { background: @bl_surface2; }
+.device.connected { box-shadow: inset 2px 0 @bl_accent; }
+"""
+SCAN_SECONDS = 10
+
+
+def btctl(*args, timeout=5):
+    try:
+        return subprocess.run(["bluetoothctl", *args], capture_output=True, text=True, timeout=timeout).stdout
+    except subprocess.TimeoutExpired:
+        return ""
+
+
+def run_async(cmd, done):
+    """Run a shell command without blocking the UI; call done() when it exits."""
+    proc = subprocess.Popen(["sh", "-c", cmd], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    GLib.child_watch_add(GLib.PRIORITY_DEFAULT, proc.pid, lambda *_: done())
+    return proc
+
+
+def powered():
+    return "Powered: yes" in btctl("show")
+
+
+def devices(which=None):
+    out = btctl("devices", which) if which else btctl("devices")
+    return [(m.group(1), m.group(2)) for m in re.finditer(r"^Device (\S+) (.*)$", out, re.M)]
+
+
+def info(mac):
+    out = btctl("info", mac)
+    batt = re.search(r"Battery Percentage: \S+ \((\d+)\)", out)
+    return {"connected": "Connected: yes" in out, "battery": batt.group(1) if batt else None}
+
+
+class Panel:
+    def __init__(self):
+        self.busy = {}       # mac -> status text while an action runs
+        self.scanning = False
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        popup.pad(self.box)
+        self.box.set_size_request(340, -1)
+        head = Gtk.Box(spacing=10)
+        head.pack_start(label("블루투스", "big"), True, True, 0)
+        self.power = Gtk.ToggleButton(label="켜짐")
+        self.power.connect("toggled", self.on_power)
+        head.pack_start(self.power, False, False, 0)
+        self.box.pack_start(head, False, False, 0)
+        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.box.pack_start(self.body, False, False, 0)
+        self._sync_power = True
+        self.refresh()
+
+    # --- actions ---
+    def on_power(self, b):
+        if self._sync_power:
+            return
+        run_async(f"bluetoothctl power {'on' if b.get_active() else 'off'}", self.refresh)
+
+    def toggle_connect(self, mac, connected):
+        self.busy[mac] = "끊는 중…" if connected else "연결 중…"
+        run_async(f"bluetoothctl {'disconnect' if connected else 'connect'} {mac}", lambda: self.done(mac))
+        self.refresh()
+
+    def pair(self, mac):
+        self.busy[mac] = "등록 중…"
+        run_async(f"bluetoothctl --timeout 20 pair {mac} && bluetoothctl trust {mac} && bluetoothctl connect {mac}",
+                  lambda: self.done(mac))
+        self.refresh()
+
+    def done(self, mac):
+        self.busy.pop(mac, None)
+        self.refresh()
+
+    def scan(self, _b):
+        self.scanning = True
+        run_async(f"bluetoothctl --timeout {SCAN_SECONDS} scan on", self.scan_done)
+        GLib.timeout_add(1500, self.scan_tick)
+        self.refresh()
+
+    def scan_tick(self):
+        if self.scanning:
+            self.refresh()
+        return self.scanning
+
+    def scan_done(self):
+        self.scanning = False
+        self.refresh()
+
+    # --- view ---
+    def device_button(self, mac, name, status, connected, on_click):
+        b = Gtk.Button()
+        b.get_style_context().add_class("device")
+        if connected:
+            b.get_style_context().add_class("connected")
+        row = Gtk.Box(spacing=12)
+        n = label(name, "" if connected else "muted")
+        n.set_ellipsize(3)
+        n.set_max_width_chars(28)
+        row.pack_start(n, True, True, 0)
+        row.pack_end(label(status, "muted", xalign=1.0), False, False, 0)
+        b.add(row)
+        b.connect("clicked", lambda *_: on_click())
+        return b
+
+    def refresh(self):
+        on = powered()
+        self._sync_power = True
+        self.power.set_active(on)
+        self.power.set_label("켜짐" if on else "꺼짐")
+        self._sync_power = False
+        for c in self.body.get_children():
+            self.body.remove(c)
+        if not on:
+            self.body.pack_start(label("꺼져 있음", "muted"), False, False, 0)
+            self.body.show_all()
+            return False
+
+        paired = devices("Paired")
+        self.body.pack_start(label("등록된 기기", "heading"), False, False, 4)
+        if not paired:
+            self.body.pack_start(label("없음", "muted"), False, False, 0)
+        for mac, name in paired:
+            i = info(mac)
+            status = self.busy.get(mac) or ("연결됨" if i["connected"] else "")
+            if i["battery"] and i["connected"] and mac not in self.busy:
+                status += f"  {i['battery']}%"
+            self.body.pack_start(self.device_button(
+                mac, name, status, i["connected"],
+                lambda m=mac, c=i["connected"]: self.toggle_connect(m, c)), False, False, 0)
+
+        known = {m for m, _ in paired}
+        found = [(m, n) for m, n in devices() if m not in known
+                 and n.replace("-", ":") != m]  # skip nameless devices (name == address)
+        head = Gtk.Box(spacing=10)
+        head.pack_start(label("새 기기", "heading"), True, True, 0)
+        sb = Gtk.Button(label=f"찾는 중… ({SCAN_SECONDS}초)" if self.scanning else "찾기")
+        sb.set_sensitive(not self.scanning)
+        sb.connect("clicked", self.scan)
+        head.pack_end(sb, False, False, 0)
+        self.body.pack_start(head, False, False, 6)
+        for mac, name in found:
+            self.body.pack_start(self.device_button(
+                mac, name, self.busy.get(mac, "등록"), False,
+                lambda m=mac: self.pair(m)), False, False, 0)
+        self.body.show_all()
+        return False
+
+
+def main():
+    if not popup.claim("bluetooth"):
+        return
+    panel = Panel()
+    p = popup.Popup("bluetooth", panel.box, corner="right", css=CSS)
+    p.run()
+
+
+if __name__ == "__main__":
+    main()
