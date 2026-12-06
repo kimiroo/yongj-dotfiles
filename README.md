@@ -424,8 +424,10 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   - [ ] Waybar
   - [ ] swaync (알림 패널)
   - [ ] 잠금 화면: gtklock (CSS)
-  - [ ] 로그인 화면: 지금은 GDM. GDM은 꾸밀 수 있는 범위가 좁음 → 그대로 둘지, greetd 계열(예: ReGreet,
-        tuigreet)로 바꿀지 결정
+  - [ ] 로그인 화면: **GDM 대신 다른 greeter를 설치해 나머지와 모양을 통일하기로 함**(2026-12-06).
+        Fedora 공식 후보: `greetd` + `gtkgreet`(GTK, CSS로 꾸밈) / `tuigreet`(터미널 화면), `sddm`(Qt, 테마).
+        ReGreet·nwg-hello는 Fedora 공식/Terra에 없음. 바꿀 때 GDM 비활성화 → 새 greeter 활성화, 한글 입력·
+        Mango 세션 시작·키링 잠금 해제(PAM) 확인 필요
   - [ ] GTK 테마: GTK3/GTK4 앱 모양과 다크 모드. `adw-gtk3-theme`은 이미 설치돼 있음(앱 목록의 애매한 항목과 연결)
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
 - [x] Mango 백업 파일 정리 (최초 상태만 snapshots로)
