@@ -1,0 +1,21 @@
+#!/bin/sh
+# After a popup closes: give keyboard focus back to the window under the mouse (or the one focused before).
+# Mango only refocuses on pointer motion, so after clicking outside a popup the clicked window would stay
+# unfocused until the mouse moved. Called by shell.qml when the popup closes.
+sleep 0.05   # let the popup layer unmap first
+pos=$(mmsg get cursorpos) || exit 0
+clients=$(mmsg get all-clients) || exit 0
+prev=$(mmsg get focusing-client 2>/dev/null)
+id=$(python3 -I -c '
+import json, sys
+p = json.loads(sys.argv[1]); cl = json.loads(sys.argv[2])["clients"]
+try: prev = json.loads(sys.argv[3]).get("id")
+except Exception: prev = None
+x, y = p["x"], p["y"]
+hit = [c for c in cl if c["is_visible"] and not c["is_minimized"]
+       and c["x"] <= x < c["x"] + c["width"] and c["y"] <= y < c["y"] + c["height"]]
+# topmost guess: fullscreen, then floating, then tiled
+hit.sort(key=lambda c: (not c["is_fullscreen"], not c["is_floating"]))
+print(hit[0]["id"] if hit else (prev if prev is not None else ""))
+' "$pos" "$clients" "$prev") || exit 0
+[ -n "$id" ] && mmsg dispatch "focusid,$id" >/dev/null

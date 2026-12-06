@@ -40,6 +40,8 @@ ShellRoot {
     property real cursorX: 0        // pointer x on that screen
     property string pending: ""
     property int serial: 0          // +1 per open request: the window on `screen` loads it
+    // closed -> keyboard focus back to the window under the mouse (Mango would wait for pointer motion)
+    onCurrentChanged: if (current === "") Quickshell.execDetached([Quickshell.env("HOME") + "/.config/quickshell/scripts/refocus"])
     // the app list fills in asynchronously on first use: start it at shell startup
     readonly property int appCount: DesktopEntries.applications.values.length
     // CPU/GPU/memory popups open with the last numbers: get a first set now

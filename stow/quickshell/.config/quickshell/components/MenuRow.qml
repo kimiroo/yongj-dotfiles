@@ -9,6 +9,7 @@ Item {
     id: row
     property string text: ""
     property string glyph: ""          // Font Awesome lead icon
+    property string glyphFont: Theme.icons   // or Theme.mono for a Nerd Font glyph
     property bool glyphSlot: glyph !== ""   // keep the icon space even when glyph is empty (checkmarks)
     property string iconSource: ""     // image lead icon (apps)
     property bool iconSlot: iconSource !== ""   // keep the 18px icon space even without an icon
@@ -44,7 +45,7 @@ Item {
             text: row.glyph
             Layout.preferredWidth: 18
             horizontalAlignment: Text.AlignHCenter
-            font.family: Theme.icons; font.weight: 900; font.pixelSize: Theme.size
+            font.family: row.glyphFont; font.weight: row.glyphFont === Theme.icons ? 900 : 400; font.pixelSize: Theme.size
             color: row.danger && mouse.containsMouse ? Theme.urgent : row.hot ? Theme.fg : Theme.muted
         }
         IconImage {

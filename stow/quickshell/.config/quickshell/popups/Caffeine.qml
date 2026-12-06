@@ -55,7 +55,7 @@ ColumnLayout {
         font.family: Theme.font; font.pixelSize: Theme.size; color: Theme.muted
     }
     MenuRow {
-        text: "Disabled"; glyph: "\uf28b"
+        text: "Disabled"; glyph: "\u{f04b2}"; glyphFont: Theme.mono   // Nerd Font md-sleep (zzz)
         current: !p.st.state
         onClicked: p.st.state ? p.act(["stop"]) : p.done()
     }

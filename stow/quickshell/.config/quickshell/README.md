@@ -16,7 +16,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 | media | `popups/Media.qml` | 앨범 아트, 제목·가수·앨범, 탐색 막대, 이전/재생/다음 — MPRIS |
 | sysinfo | `popups/SysInfo.qml` | 인자 cpu / gpu / mem — `scripts/sysinfo`, 2초마다 |
 | power | `popups/Power.qml` | 잠금·로그아웃·절전·최대 절전·재시작·끄기(가능한 것만, `~/.config/power`). 마우스 전용 |
-| caffeine | `popups/Caffeine.qml` | Disabled(끄기)·무기한·프리셋·직접 입력·화면 켜 두기(체크) (`~/.config/caffeine`) |
+| caffeine | `popups/Caffeine.qml` | Disabled(끄기, zzz 아이콘: Nerd Font md-sleep)·무기한·프리셋·직접 입력·화면 켜 두기(체크) (`~/.config/caffeine`) |
 | screenshot | `popups/Screenshot.qml` | Region/Window/Monitor/All, R W M A (`~/.config/screenshot`) |
 
 구조
@@ -30,6 +30,8 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
   만들어지고, 다 되면(데이터 `loaded` + 한 프레임 뒤 레이아웃, 최대 1.5초) 옛 팝업과 한 번에 바뀜.
   → 작은 상자, 떴다 사라졌다 다시 뜨는 깜빡임이 구조적으로 안 생김
 - 새 팝업을 누르면 기존 팝업은 바로 닫히고, 새 것은 다 만들어진 뒤 뜸
+- 닫히면 `scripts/refocus`: 마우스 아래 창(없으면 전에 포커스된 창)에 `mmsg dispatch focusid`. Mango는 포인터가
+  움직여야 포커스를 다시 주므로, 바깥 클릭으로 닫은 뒤 그 창에 키 입력이 안 가던 것 해결
 - 데이터를 받아 오는 팝업(network·caffeine·power)은 `property bool loaded`를 둠(첫 데이터가 오면 true)
 - CPU/GPU/메모리는 틀이 정해져 있어 기다리지 않음: `SysCache.qml`(싱글턴)이 마지막 값을 들고 있다가
   자리 표시로 바로 보여 주고, 새 값이 같은 자리에 덮어씀. 셸 시작 때 한 번 미리 채움(`SysCache.warm()`)
