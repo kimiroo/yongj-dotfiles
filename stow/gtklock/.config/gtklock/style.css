@@ -1,0 +1,36 @@
+/* gtklock — desktop-baseline palette (~/.config/theme/colors.css). Square, flat, one accent. */
+@import url("../theme/colors.css");
+
+* { font-family: "Pretendard JP Variable", sans-serif; }
+
+window { background: @bl_bg; background-image: none; }
+
+#clock-label { font-family: "CodexMono EA Nerd"; font-weight: 300; color: @bl_fg; }
+#date-label  { color: @bl_muted; }
+
+/* "Password:" text label: hidden, the field speaks for itself */
+#input-label { font-size: 0; color: transparent; min-width: 0; }
+
+#input-field {
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 0;
+    border: 1px solid @bl_border;
+    background: @bl_surface;
+    color: @bl_fg;
+    box-shadow: none;
+}
+#input-field:focus { border-color: @bl_accent; }
+
+#unlock-button {
+    border-radius: 0;
+    border: none;
+    padding: 6px 18px;
+    background: @bl_accent2;
+    color: #ffffff;
+    box-shadow: none;
+}
+#unlock-button:hover { background: @bl_accent; color: @bl_bg; }
+
+#warning-label { color: @bl_muted; }
+#error-label   { color: @bl_urgent; }
