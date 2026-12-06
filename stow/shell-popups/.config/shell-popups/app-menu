@@ -91,6 +91,8 @@ def build(on_launch):
             r.get_style_context().remove_class("active")
         cat_row.get_style_context().add_class("active")
         stack.set_visible_child_name(key)
+        # right starts hidden via no_show_all; show_all() is a no-op while that flag is set
+        right.set_no_show_all(False)
         right.show_all()
 
     for key, text in CATEGORIES + [OTHER]:
