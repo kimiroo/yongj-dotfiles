@@ -508,7 +508,10 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   배경화면 모듈(`stow/wallpaper`)은 적용됨, 지금 이미지는 임시(Fedora 45 기본, 밤) → 마음에 드는 이미지 고르기
   설정은 모듈로, 실패 시 되돌리기(Ctrl+Alt+F3 → `systemctl disable greetd && systemctl enable gdm`)를 문서에.
   확인: Mango 세션 시작·한글 입력·키링 잠금 해제(PAM). 선택 근거·후보 비교는 아래 "결정 기록"
-- [ ] 업데이트(커널 7.3.7 등 17개): NVIDIA 드라이버는 이미 RPM Fusion 최신(620.73.04, 12-07 확인). 커널이 바뀌면 akmods가 새 커널용으로 다시 빌드 → 빌드 끝난 뒤 다시 시작
+- [ ] 업데이트(커널 7.3.7 등 17개): NVIDIA 드라이버는 이미 RPM Fusion 최신(620.73.04, 12-07 확인).
+  NVIDIA 모듈 빌드는 자동: 커널 설치 후크(`/usr/lib/kernel/install.d/95-akmodsposttrans.install`)가 백그라운드 빌드 시작,
+  못 끝내면 부팅 때 `akmods.service`(로그인 화면 전). 추가로 `sudo systemctl enable --now akmods-shutdown.service`
+  = 종료·재부팅 때 덜 끝난 빌드를 마치고 꺼짐(다음 부팅이 느려지지 않게). 그 뒤 `sudo dnf upgrade --refresh` → 재부팅
 - [ ] VS Code 설치 시 `"editor.selectionClipboard": false` (가운데 드래그 = 세로 블록 선택, 윈도우처럼). 시스템 쪽 가운데 클릭 붙여넣기는 Mango `disable_middle_paste=1`로 끔
 
 **그 밖에**
