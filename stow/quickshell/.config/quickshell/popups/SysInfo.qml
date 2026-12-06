@@ -8,21 +8,29 @@ import qs.components
 
 ColumnLayout {
     id: p
-    property string arg: "cpu"
+    property string arg: ""           // set by the host right after creation
     property string corner: "cursor"
     signal done()
     spacing: 8
-    property var info: ({ title: "", sections: [] })
-    property bool loaded: false   // the host shows the popup once the first numbers are in
+    // the last numbers (SysCache) are shown at once as a placeholder with the final layout;
+    // the fresh ones replace them in place
+    property var fresh: null
+    readonly property var info: fresh || SysCache.data[arg] || ({ title: "", sections: [] })
+    readonly property bool loaded: !!fresh || !!SysCache.data[arg]   // the host shows the popup when true
 
     Process {
         id: q
         command: [Quickshell.env("HOME") + "/.config/quickshell/scripts/sysinfo", p.arg || "cpu"]
-        stdout: StdioCollector { onStreamFinished: { try { p.info = JSON.parse(text); } catch (e) {} p.loaded = true; } }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try { const o = JSON.parse(text); p.fresh = o; SysCache.store(p.arg, o); }
+                catch (e) { p.fresh = p.fresh || ({ title: "No data", sections: [] }); }
+            }
+        }
     }
     // the host sets arg right after creating the popup: start once that is in (callLater = after
     // the command binding has caught up; several calls in a row run once)
-    function start() { q.running = true; }
+    function start() { if (p.arg !== "") q.running = true; }
     onArgChanged: Qt.callLater(start)
     Component.onCompleted: Qt.callLater(start)
     Timer { interval: 2000; repeat: true; running: true; onTriggered: p.start() }

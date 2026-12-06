@@ -42,6 +42,8 @@ ShellRoot {
     property int serial: 0          // +1 per open request: the window on `screen` loads it
     // the app list fills in asynchronously on first use: start it at shell startup
     readonly property int appCount: DesktopEntries.applications.values.length
+    // CPU/GPU/memory popups open with the last numbers: get a first set now
+    Component.onCompleted: SysCache.warm()
 
     function toggle(name, arg) {
         if (!(name in popups)) return false;
@@ -108,11 +110,10 @@ ShellRoot {
                 function onSerialChanged() {
                     if (!win.mine) { win.clearAll(); return; }
                     const back = win.front === 0 ? 1 : 0;
-                    // build in the spare slot; when complete show it and drop the old one in the same step
-                    win.slots[back].load(root.name, root.arg, root.cursorX, () => {
-                        win.slots[win.front].clear();
-                        win.front = back;
-                    });
+                    // the old popup goes right away (a new request dismisses it first); the new one is
+                    // built hidden in the spare slot and shown once complete
+                    win.slots[win.front].clear();
+                    win.slots[back].load(root.name, root.arg, root.cursorX, () => win.front = back);
                 }
             }
         }

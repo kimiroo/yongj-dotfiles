@@ -7,6 +7,9 @@
 // Icons: wrapped in <span font_family='Font Awesome 7 Free'> because Pretendard has its own
 // glyphs on some of the same code points (e.g. U+F026-F028) and would otherwise draw those.
 {
+    // "top" layer: Waybar's default is "bottom", where the tray menus (Steam etc.) open under the windows.
+    // Fullscreen windows still cover the bar (Mango draws fullscreen above the top layer).
+    "layer": "top",
     "height": 30,
     "spacing": 0,
 

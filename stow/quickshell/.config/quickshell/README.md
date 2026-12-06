@@ -29,7 +29,10 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
   팝업을 바꿔도 창은 그대로. 창마다 팝업 칸 2개(`components/PopupSlot.qml`, 이중 버퍼): 새 팝업은 숨은 칸에서
   만들어지고, 다 되면(데이터 `loaded` + 한 프레임 뒤 레이아웃, 최대 1.5초) 옛 팝업과 한 번에 바뀜.
   → 작은 상자, 떴다 사라졌다 다시 뜨는 깜빡임이 구조적으로 안 생김
-- 데이터를 받아 오는 팝업(network·sysinfo·caffeine·power)은 `property bool loaded`를 둠(첫 데이터가 오면 true)
+- 새 팝업을 누르면 기존 팝업은 바로 닫히고, 새 것은 다 만들어진 뒤 뜸
+- 데이터를 받아 오는 팝업(network·caffeine·power)은 `property bool loaded`를 둠(첫 데이터가 오면 true)
+- CPU/GPU/메모리는 틀이 정해져 있어 기다리지 않음: `SysCache.qml`(싱글턴)이 마지막 값을 들고 있다가
+  자리 표시로 바로 보여 주고, 새 값이 같은 자리에 덮어씀. 셸 시작 때 한 번 미리 채움(`SysCache.warm()`)
 - 속성 이름을 `onXxx`로 짓지 말 것: QML이 시그널 처리기로 읽음
 
 주의(겪은 것)
