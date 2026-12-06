@@ -466,18 +466,20 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
         `Invalid stride`로 실패해 미리보기가 보이는 부분만 → Mango 수정 후가 나음
 
 **sudo·설치가 필요한 것**
-- [ ] **로그인 화면 GDM → greetd + gtkgreet** (sudo, 재부팅). 패키지 `greetd greetd-selinux gtkgreet cage`(전부 fedora).
+- [ ] **로그인 화면 GDM → greetd + gtkgreet** (sudo, 재부팅). 패키지 `greetd greetd-selinux gtkgreet cage` 설치됨(12-06), 서비스 전환 전. 배경화면도 같이.
   설정은 모듈로, 실패 시 되돌리기(Ctrl+Alt+F3 → `systemctl disable greetd && systemctl enable gdm`)를 문서에.
   확인: Mango 세션 시작·한글 입력·키링 잠금 해제(PAM). 선택 근거·후보 비교는 아래 "결정 기록"
-- [ ] **Wine/카카오톡 트레이**: snixembed 빌드 — 빌드 스크립트·문서는 준비됨(`stow/snixembed`).
-  `sudo dnf install vala gtk3-devel libdbusmenu-gtk3-devel` 후 빌드 + Mango 시작 명령 등록.
-  지금은 Wine이 트레이를 못 찾아 따로 흰 창을 띄움(Proton 게임 옆에 떠 있던 창)
+- [ ] **Wine/카카오톡 트레이** — 방법 결정 필요. snixembed는 방향이 반대(SNI → XEmbed)라 쓸모없음(12-06 빌드해 보고 확인, 삭제).
+  필요한 건 XEmbed → SNI(Waybar) 변환 = KDE `xembedsniproxy`인데 Fedora에선 `plasma-workspace`에만 들어 있음(KDE 덩어리).
+  후보: (a) Wine 트레이 창을 창 규칙으로 숨기기(아이콘은 없음) (b) plasma-workspace 설치 (c) 앱 설정에서 트레이 끄기.
+  snixembed 빌드 재료 정리: `sudo dnf remove vala gtk3-devel libdbusmenu-gtk3-devel`
 - [ ] NVIDIA 드라이버 업데이트
 - [ ] VS Code 설치 시 `"editor.selectionClipboard": false` (가운데 드래그 = 세로 블록 선택, 윈도우처럼). 시스템 쪽 가운데 클릭 붙여넣기는 Mango `disable_middle_paste=1`로 끔
 
 **그 밖에**
 - [ ] VPN/WireGuard: 팝업 섹션은 있음(가짜 목록으로 화면만 확인). 실제 설정을 가져와
   (`nmcli connection import type wireguard file …`) 연결·끊기·실패 안내 확인. 암호를 매번 묻는 VPN은 미지원
+- [ ] **zsh 설정**: 기본 셸을 zsh로, 플러그인·프롬프트·히스토리·자동완성 정하기(모듈 `stow/zsh`). 지금 셸 확인부터
 - [ ] 새 설치용 앱 목록: 셸/WM 초안 완료([docs/apps.md](docs/apps.md)), 애매한 항목 결정·나머지 앱
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
 - [ ] git 원격 저장소 정하기(지금은 로컬만, push 안 함)
