@@ -9,13 +9,22 @@
 
 ```
 desktop-baseline/
-├── README.md        이 문서 (변경 기록 + 원칙 + TODO)
+├── README.md        이 문서 (원칙 + 변경 기록 + TODO)
 ├── docs/apps.md     새 설치용 앱 목록 (셸/WM 관련)
-├── modules/         완성/시제품 기능. ~/.config/<이름> 은 여기로 가는 링크
-│   ├── fuzzel-spotlight/
-│   └── cliphist-paste/
-└── snapshots/       손대는 중인 설정의 복사본 (실제 파일은 ~/.config/... 가 기준)
+├── stow/            GNU stow 패키지. 홈 디렉터리 구조 그대로, ~/... 자리에 링크로 걸림
+│   ├── mango/.config/mango/config.conf
+│   ├── waybar/.config/waybar/config.jsonc
+│   ├── swayidle/.config/swayidle/config
+│   ├── fuzzel/.config/fuzzel/fuzzel.ini
+│   ├── fuzzel-spotlight/.config/fuzzel-spotlight/   (모듈, 폴더째 링크)
+│   └── cliphist-paste/.config/cliphist-paste/       (모듈, 폴더째 링크)
+├── snapshots/fcitx5/  링크로 못 쓰는 설정의 복사본 (fcitx5는 저장할 때 파일을 새로 만들어 링크가 끊김)
+├── system/          /etc 파일 사본 (fstab, updatedb.conf, snapper, dnf actions)
+└── archive/         안 쓰는 설정 보관 (rofi, Vicinae, Mango 최초 설정)
 ```
+
+**링크 걸기 (새 설치 포함)**: `stow -d ~/.config/desktop-baseline/stow -t ~ mango waybar swayidle fuzzel fuzzel-spotlight cliphist-paste`
+(`-n -v`를 붙이면 바꾸지 않고 미리 보기. 해제는 `-D`). 대상 자리에 일반 파일이 있으면 stow가 멈추므로 먼저 치울 것.
 
 마지막 갱신: 2026-12-06
 
@@ -30,18 +39,20 @@ desktop-baseline/
 
 **기록과 백업 (git)**
 - `.bak` 파일은 만들지 않는다. 대신 이 저장소에 커밋한다.
-  1. 설정을 고치기 전에 `snapshots/`의 사본이 실제 파일과 같은지 확인한다. 다르면 먼저 복사해서 커밋.
-  2. 고친 뒤 실제 파일을 `snapshots/`에 다시 복사하고 커밋한다.
+  - stow로 링크된 설정(`~/.config/mango/config.conf` 등)은 그 자체가 저장소 파일이다. 고치기 전 `git status`가
+    깨끗한지 보고(아니면 먼저 커밋), 고친 뒤 커밋한다.
+  - 링크로 못 쓰는 설정(fcitx5)은 고치기 전/후에 `snapshots/`로 복사해서 커밋한다.
+  - 새로 관리할 설정은 `stow/<앱>/.config/<앱>/`로 옮기고 stow로 링크한다.
 - 커밋 메시지: `대상: 무엇을 왜` 한 줄(예: `mango: Super+V를 cliphist-paste로`).
-- 되돌리기: `git log -- snapshots/mango/config.conf`로 찾고 `git show <커밋>:snapshots/mango/config.conf`로
-  옛 내용을 꺼낸다.
+- 되돌리기: `git log --follow -- stow/mango/.config/mango/config.conf`로 찾고 `git show <커밋>:<그때 경로>`로
+  옛 내용을 꺼낸다(2026-12-06 stow 전환 전 경로는 `snapshots/mango/config.conf`).
 - `/etc` 같은 시스템 파일을 고칠 때는 고치기 전 내용과 고친 뒤 내용을 `system/`에 두고 커밋한다.
 - 원격(GitHub) 연결과 push는 하지 않는다(사용자가 정할 때까지).
 - 2026-12-06 이전의 `.bak` 백업 12개는 날짜를 맞춘 커밋으로 옮긴 뒤 지웠다(`git log`의 첫 13개 커밋).
 
 **모듈**
-- 완성됐거나 시제품 수준인 기능은 `modules/<이름>/`에 README와 함께 둔다. `~/.config/<이름>`은 그 폴더로 가는
-  링크라서 단축키와 systemd 유닛의 경로(`$HOME/.config/<이름>/...`)는 그대로 쓴다.
+- 완성됐거나 시제품 수준인 기능은 `stow/<이름>/.config/<이름>/`에 README와 함께 둔다. `~/.config/<이름>`은 stow가
+  건 그 폴더로 가는 링크라서 단축키와 systemd 유닛의 경로(`$HOME/.config/<이름>/...`)는 그대로 쓴다.
 - 개발하는 동안은 여기 한곳에 모으고, 어느 정도 성숙하면 별도 저장소로 분리를 검토한다.
 
 **설정 규칙**
@@ -70,20 +81,20 @@ desktop-baseline/
 | 터미널 | ghostty 1.4.0 (COPR `scottames/ghostty`) |
 | 입력기 | fcitx5 5.1.23 + fcitx5-hangul (오른쪽 Alt = 한/영) |
 | 바 | Waybar 0.16.0 |
-| 런처 | fuzzel 1.15.0 + [fuzzel-spotlight 모듈](modules/fuzzel-spotlight/README.md) |
+| 런처 | fuzzel 1.15.0 + [fuzzel-spotlight 모듈](stow/fuzzel-spotlight/.config/fuzzel-spotlight/README.md) |
 | 알림 | SwayNotificationCenter (swaync) 0.12.6 — 기록 패널 |
-| 클립보드 | cliphist 0.7.0 + [cliphist-paste 모듈](modules/cliphist-paste/README.md) (Super+V → 고르면 바로 붙여넣기) |
+| 클립보드 | cliphist 0.7.0 + [cliphist-paste 모듈](stow/cliphist-paste/.config/cliphist-paste/README.md) (Super+V → 고르면 바로 붙여넣기) |
 | 잠금/유휴 | gtklock + swayidle, 모니터 끄기 wlopm (swaylock은 비상용으로 남김) |
 | 스크린샷 | grim + slurp |
 | 암호 창(polkit) | mate-polkit |
 | 화면 공유 | xdg-desktop-portal-wlr (Mango 기본 portal 설정이 요구) |
 
-## 2. 모듈 (`modules/`)
+## 2. 모듈 (`stow/<이름>/`)
 
 | 모듈 | 위치 | 상태 |
 |---|---|---|
-| fuzzel-spotlight | `modules/fuzzel-spotlight/` (링크 `~/.config/fuzzel-spotlight`) | 시제품. 앱 런처 + `f 검색어` 파일 검색(plocate 색인, systemd 타이머) |
-| cliphist-paste | `modules/cliphist-paste/` (링크 `~/.config/cliphist-paste`) | 시제품. 윈도우 Win+V처럼 클립보드 기록에서 골라 바로 붙여넣기(cliphist + fuzzel + wtype) |
+| fuzzel-spotlight | `stow/fuzzel-spotlight/` (링크 `~/.config/fuzzel-spotlight`) | 시제품. 앱 런처 + `f 검색어` 파일 검색(plocate 색인, systemd 타이머) |
+| cliphist-paste | `stow/cliphist-paste/` (링크 `~/.config/cliphist-paste`) | 시제품. 윈도우 Win+V처럼 클립보드 기록에서 골라 바로 붙여넣기(cliphist + fuzzel + wtype) |
 
 ---
 
@@ -125,7 +136,7 @@ desktop-baseline/
 - 지운 설정/데이터 폴더: `~/.config/{dms,rofi,vicinae}`, `~/.local/share/vicinae`,
   `~/.local/state/{dms,vicinae}`, `~/.cache/{dms,vicinae}`, `~/.config/niri/dms`,
   `~/.config/systemd/user/niri.service.wants/dms.service`.
-  rofi/Vicinae 설정 복사본은 `snapshots/`에 남김.
+  rofi/Vicinae 설정 복사본은 `archive/`에 남김.
 - DMS는 앞으로 **사용하지 않음**. 참고용으로만 봄.
 
 ### niri, quickshell 삭제 (2026-12-06)
@@ -169,7 +180,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 
 ### 4.1 Mango — `~/.config/mango/config.conf`
 
-스냅샷: `snapshots/mango/config.conf`. 원본은 Mango 기본 설정(`/etc/mango/config.conf`)에서 시작.
+저장소: `stow/mango/.config/mango/config.conf`(링크). 원본은 Mango 기본 설정(`/etc/mango/config.conf`)에서 시작.
 
 문법 메모: 최근 버전은 키워드가 snake_case(`exec_once`). man 페이지가 없어서 기본 설정 파일과
 바이너리로 확인함. 고친 뒤 항상 `mango -c ~/.config/mango/config.conf -p`로 검사,
@@ -194,12 +205,12 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 - 한글 입력 줄: `xkb_rules_options=korean:ralt_hangul`, `env=XMODIFIERS,@im=fcitx`,
   `env=QT_IM_MODULES,wayland;fcitx`
 
-백업: 작업 전 최초 상태는 `snapshots/mango/config.conf.original`로 옮겨 보관. 중간 백업 7개
-(`config.conf.bak-20261206-*`)는 2026-12-06에 삭제. 그 뒤의 단계별 상태는 git 기록에 있음(`git log -- snapshots/mango/config.conf`).
+백업: 작업 전 최초 상태는 `archive/mango/config.conf.original`. 중간 백업 7개
+(`config.conf.bak-20261206-*`)는 2026-12-06에 삭제. 그 뒤의 단계별 상태는 git 기록에 있음(`git log --follow -- stow/mango/.config/mango/config.conf`).
 
 ### 4.2 Waybar — `~/.config/waybar/config.jsonc` (새로 만듦)
 
-스냅샷: `snapshots/waybar/config.jsonc`.
+저장소: `stow/waybar/.config/waybar/config.jsonc`(링크).
 
 2026-12-06 두 번째 정리(첫 설정은 git 기록 `waybar: 첫 설정`)로 필요한 모듈만 남기고 새로 씀.
 옵션은 `man waybar-mango-workspaces` 등 설치된 man 페이지 기준.
@@ -222,7 +233,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 
 ### 4.3 fuzzel — `~/.config/fuzzel/fuzzel.ini` (새로 만듦)
 
-스냅샷: `snapshots/fuzzel/fuzzel.ini`. 내용은 `terminal=ghostty -e` 한 줄
+저장소: `stow/fuzzel/.config/fuzzel/fuzzel.ini`(링크). 내용은 `terminal=ghostty -e` 한 줄
 (터미널 앱을 ghostty로 열기). 모양은 기본값.
 
 꾸밀 수 있는 범위: 글꼴, 색(배경/글자/일치/선택/테두리), 테두리 두께·둥근 모서리, 여백, 줄 간격,
@@ -257,7 +268,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 | 키 | 동작 | 명령 |
 |---|---|---|
 | Super+Shift+N | 알림 패널 열기/닫기 | `swaync-client -t -sw` |
-| Super+V | 클립보드 기록 → fuzzel로 선택 → **바로 붙여넣기** | `~/.config/cliphist-paste/cliphist-paste`(→ `modules/`) (모듈 README 참고. 처음엔 클립보드에 넣기만 하는 한 줄 명령이었음) |
+| Super+V | 클립보드 기록 → fuzzel로 선택 → **바로 붙여넣기** | `~/.config/cliphist-paste/cliphist-paste`(→ `stow/`) (모듈 README 참고. 처음엔 클립보드에 넣기만 하는 한 줄 명령이었음) |
 | Print | 영역 선택 캡처 | `slurp` → `grim` → `~/Pictures/Screenshots/날짜_시간.png` + 클립보드 + 알림. Esc=취소 |
 | Shift+Print | 전체 화면(두 모니터) 캡처 | 위와 같음, 영역 선택 없이 |
 | Super+Esc | 지금 잠금 | `gtklock -d` |
@@ -268,7 +279,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 - 미디어 키는 수정키 없이 `bind=NONE,XF86AudioRaiseVolume,...`. `mango -p`는 모르는 키 이름을 오류로
   잡아 줌(확인함).
 - Mango는 `bind=` 값을 쉼표로 나누므로 셸 명령 안에 쉼표를 쓰지 않음.
-- **자동 잠금** `~/.config/swayidle/config` (스냅샷 `snapshots/swayidle/config`): 10분 → 잠금, 15분 → 모니터
+- **자동 잠금** `~/.config/swayidle/config` (저장소 `stow/swayidle/`, 링크): 10분 → 잠금, 15분 → 모니터
   끔(`wlopm --off "*"`), 입력 시 켬, 절전 직전 잠금. 잠금은 `gtklock -d`(처음엔 `swaylock -f -c 000000`).
   잠금이 안 풀리면: Ctrl+Alt+F3 → 로그인 → `pkill -x gtklock`.
 - **cliphist**: 기본값(최대 750개, `~/.cache/cliphist/db`). 비밀번호 관리자 등이 "민감"으로 표시한 복사는
@@ -384,7 +395,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 ### 5.4 Vicinae 메모
 
 - 설치: `dnf copr enable quadratech188/vicinae && dnf install vicinae` (공식 문서 안내 COPR, F45 빌드 활발)
-- 설정 `~/.config/vicinae/settings.json` (지금은 삭제됨, `snapshots/vicinae/`에만 있음). 바꾼 것:
+- 설정 `~/.config/vicinae/settings.json` (지금은 삭제됨, `archive/vicinae/`에만 있음). 바꾼 것:
   `search_files_in_root: true`, `consider_preedit: true`(한글 조합 중 검색),
   `telemetry.system_info: false`, `input_server.enabled: false`
 - **주의**: 입력 서버(`vicinae-input-server`)는 `cap_dac_override` 권한으로 모든 키보드/마우스
@@ -395,7 +406,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 
 ### 5.5 rofi 메모
 
-- 설정 `~/.config/rofi/config.rasi` (지금은 삭제됨, `snapshots/rofi/`에만 있음): `combi`(drun + recursivebrowser),
+- 설정 `~/.config/rofi/config.rasi` (지금은 삭제됨, `archive/rofi/`에만 있음): `combi`(drun + recursivebrowser),
   아이콘, 터미널 ghostty, 숨김/Windows 시스템 폴더 필터.
 - 입력기 연동 기능(text-input-v3)은 들어 있지만 실제로 한글 입력이 사실상 안 됨.
 - **2026-12-06 삭제함** (패키지, 설정, Mango 줄).
@@ -415,7 +426,8 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [x] ~~새 설치 때 quickshell 출처 결정~~ → 안 써서 삭제 (3장)
 - [x] 데스크톱 서비스: 알림(swaync), 클립보드 기록(cliphist), polkit, 스크린샷, 잠금/유휴, 미디어 키, 화면 공유 portal (4.5)
 - [x] 클립보드는 cliphist + cliphist-paste 모듈로 정리, fcitx5 클립보드 애드온 끔
-- [x] 백업을 git으로: 저장소 만들기, 옛 `.bak` 12개를 날짜 맞춘 커밋으로 옮기고 삭제, 모듈을 `modules/`로 (0장)
+- [x] 백업을 git으로: 저장소 만들기, 옛 `.bak` 12개를 날짜 맞춘 커밋으로 옮기고 삭제, 모듈을 한곳에 (0장)
+- [x] 설정 복원을 GNU stow 링크 방식으로 (fcitx5만 복사본) (0장)
 - [x] snapper: root는 dnf 전후 자동 스냅샷, home은 시간별 (4.6)
 - [ ] `snapm`/`boom`에 btrfs 지원이 들어오면 snapper 대신 검토 (Fedora 공식 방향)
 - [~] 새 설치용 앱 목록: 셸/WM 관련 초안 완료([docs/apps.md](docs/apps.md)). 애매한 항목 결정, 나머지 앱은 나중에

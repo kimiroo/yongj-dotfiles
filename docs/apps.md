@@ -44,6 +44,7 @@ sudo dnf copr enable scottames/ghostty
 | mate-polkit | 관리자 암호 창 | |
 | xdg-desktop-portal-wlr | 화면 공유/스크린샷 portal (Mango 기본 portal 설정이 요구) | |
 | plocate, python3, glib2, xdg-utils | fuzzel-spotlight 모듈 | Workstation 기본 |
+| stow | dotfiles 링크 (`desktop-baseline/stow/`) | |
 | snapper, libdnf5-plugin-actions | 시스템 스냅샷 (README 4.6) | |
 
 ```sh
@@ -54,7 +55,7 @@ sudo dnf install mangowm ghostty \
   grim slurp gtklock swayidle wlopm swaylock playerctl \
   mate-polkit xdg-desktop-portal-wlr \
   plocate python3 glib2 xdg-utils \
-  snapper libdnf5-plugin-actions
+  snapper libdnf5-plugin-actions stow
 ```
 
 ## 3. 애매한 것 (골라야 함)
@@ -68,7 +69,8 @@ sudo dnf install mangowm ghostty \
 
 ## 4. 설치 후
 
-- `~/.config/desktop-baseline`을 복원하고 모듈 링크: `ln -s desktop-baseline/modules/<이름> ~/.config/<이름>`
-- 설정 파일을 `snapshots/`에서 제자리로 복사(mango, waybar, swayidle, fuzzel, fcitx5)
+- `~/.config/desktop-baseline`을 복원(git clone 등)
+- 링크: `stow -d ~/.config/desktop-baseline/stow -t ~ mango waybar swayidle fuzzel fuzzel-spotlight cliphist-paste`
+- fcitx5: fcitx5를 끈 상태에서 `snapshots/fcitx5/`를 `~/.config/fcitx5/`로 복사
 - 모듈 설치: `~/.config/fuzzel-spotlight/install.sh`
 - snapper 설정: README 4.6 (`system/`의 파일 사용)
