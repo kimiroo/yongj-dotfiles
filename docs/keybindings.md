@@ -1,0 +1,30 @@
+# 단축키 — 초안 (집에서 써 보며 다듬기)
+
+방향(2026-12-06): **i3 위주 + 윈도우 습관 + Super 중심**을 섞음. 창 관리는 Super로 모으고 Ctrl/Alt 조합은 앱에 돌려줌.
+적용은 `stow/mango/.config/mango/config.conf`의 `bind=` 줄. 바꾸면 이 표도 같이 고칠 것.
+
+## 이미 적용
+| 키 | 동작 |
+|---|---|
+| Super+T, Super+Enter | 터미널 (Ghostty) — Super+T는 Hyprland 때 습관 |
+| (마우스 가운데 클릭) | 앱에 돌려줌 (예전: 창 최대화) |
+
+## 초안 (아직 미적용)
+**실행·시스템**: Super+Space/Super+D 런처 · Super+E 파일 · Super+V 클립보드 · Super+N 알림 센터 ·
+Super+L 잠금 · Super+Escape 전원 메뉴 · Super+Shift+S/Print 영역 스크린샷 · Shift+Print 전체 ·
+Super+Shift+C 설정 다시 읽기 · Super+Shift+D GTK 라이트/다크
+
+**창**: Super+Q·Alt+F4 닫기 · Super+방향키/HJK(L) 포커스 · Super+Shift+방향 창 위치 · Super+Ctrl+방향 크기 ·
+Super+F 전체 화면 · Super+Up 최대화 · Super+Down 최소화 · Super+Shift+Space 띄우기/타일 ·
+Super+W 레이아웃 바꾸기 · Super+−/Super+Shift+− 스크래치패드 · Alt+Tab 창 전환 · Super+Tab 오버뷰
+
+**태그·모니터**: Super+1~9 가기 · Super+Shift+1~9 창 보내기 · Super+Ctrl+←/→ 이전/다음 태그 ·
+Super+,/. 모니터 포커스 · Super+Shift+,/. 창을 옆 모니터로
+
+**앱에 돌려줄 것(지금 Mango가 가로챔)**: Ctrl+1~9, Ctrl+←/→, Alt+1~9, Alt+방향키, Alt+Q/F/A/Z/X/E/\\, Alt+Enter
+
+## 정할 것
+1. Super+L: 잠금(윈도우) vs 오른쪽 포커스(i3 HJKL). 추천: 잠금, 포커스는 방향키 위주
+2. Super+D: 런처(i3) vs 바탕화면 보기(윈도우). 추천: 런처
+3. Super+Up/Down: 최대화/최소화(윈도우) vs 포커스 이동(i3)
+4. 지금 쓰는 키 중 남길 것 (Alt+Enter 터미널, Alt+방향 포커스 등)

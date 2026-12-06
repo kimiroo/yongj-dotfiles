@@ -417,56 +417,63 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 
 ## 6. TODO
 
-- [x] `bind=SUPER,m,quit` 삭제
-- [x] Vicinae/rofi/DMS 흔적 정리 (3장 정리 기록)
-- [x] ~~클립보드: fcitx5 애드온으로 결정~~ → 나중에 cliphist로 바꿈 (아래)
-- [x] Waybar: `mango/workspaces`·`mango/layout`·`mango/window`, 볼륨/트레이/시계로 정리 (4.2)
-- [ ] 꾸미기 (한 번에 색·글꼴을 맞출 것). 방향(2026-12-06): 직각 모서리라 **미니멀 + 모던 한 방울**.
-  - 색: 셸 UI(바, 런처, 알림, 잠금/로그인)는 **다크**, GTK 앱은 **라이트 기본 + 다크 토글**(웹은 라이트가 편함),
-    터미널/IDE는 다크. 팔레트는 무채색 + 강조색 1개 = NixOS 로고 파랑(다크 `#7ebae4`, 라이트 GTK `#5277c3`).
-    터미널(ghostty)은 팔레트에서 제외: 검정 배경 + 기본 16색 그대로(사용자 선호)
-  - 글꼴: Sans = Pretendard, Mono = Codex Mono(한글 지원). 사용자가 직접 설치. 분석/계획은 [docs/fonts.md](docs/fonts.md)
-  - [x] fontconfig 사용자 설정 (`stow/fontconfig`)
-  - [x] 공통 팔레트 `stow/theme/.config/theme/colors.css` — CSS 앱은 @import, fuzzel/Mango는 값 복사(주석 표시)
-  - [x] GTK 라이트/다크 토글 `stow/gtk-mode` (Waybar 해/달 버튼 + Super+Shift+D, 처음 한 번 `gtk-mode init`), GTK 강조색 `stow/gtk`
-  - [x] Waybar, fuzzel, swaync, Mango 테두리(2px)·간격(8px)
-  - [x] gtklock (`stow/gtklock`, 테마는 항상 Baseline-dark)
-  - [x] ghostty (`stow/ghostty`): 테마 `plain`(색 덮어쓰기 없음, 기본) / `baseline`(팔레트)
-  - [ ] 로그인 화면: greetd + gtkgreet (sudo 필요, 별도 단계)
-- [ ] VPN/WireGuard: 네트워크 팝업에 섹션은 만들어 둠(NetworkManager 연결 켜기/끄기, 가짜 목록으로 화면만 확인).
-  실제 설정 파일을 가져와(`nmcli connection import type wireguard file …`) 연결·끊기·실패 안내 확인 필요.
-  암호를 매번 묻는 VPN은 팝업 입력 미지원.
-- [ ] (선택) Hibernate: 디스크 스왑파일 + resume 설정 필요(지금 zram만, `stow/power/.config/power/README.md`)
-- [x] Mango 창 이름표에서 "…"로 잘린 한글이 자모로 쪼개짐(ㅊㅚㅅㅗ) → 재로그인으로 해결(12-06 확인, 248자 한글 제목).
-  원인: Mango가 Pretendard 설치 전부터 떠 있어 글꼴 정보가 낡았음. 새 글꼴을 깔면 재로그인할 것.
-- [ ] (조건부) Wine 트레이 아이콘: Wine은 X11 방식(XEmbed) 트레이라 Waybar(SNI)에 안 들어가고 따로 창을 띄움.
-  변환기 snixembed는 Fedora에 패키지 없음(직접 빌드), xembedsniproxy는 plasma-workspace(KDE) 안에만 있어 무거움.
-  Wine을 쓰게 되면 snixembed 빌드 검토.
-  - [ ] fuzzel (런처 + 클립보드 목록)
-  - [ ] Waybar
-  - [ ] swaync (알림 패널)
-  - [ ] 잠금 화면: gtklock (CSS)
-  - [ ] 로그인 화면: **GDM → greetd + gtkgreet로 결정**(2026-12-06). gtklock이 gtkgreet를 바탕으로 만든 잠금
-        화면이라(작성자는 다름) 구조가 같고 둘 다 GTK + CSS로 꾸밈 → 잠금/로그인 모양 통일. 모두 Fedora 공식
-        (`greetd`, `gtkgreet` 0.8, 띄울 컴포지터는 `cage` 또는 Mango). Fedora 패키지에 예시 CSS
-        `/etc/gtkgreet/gtkgreet.css` 있음. 바꿀 때 GDM 비활성화 → greetd 활성화, Mango 세션 시작·한글 입력·
-        키링 잠금 해제(PAM) 확인. 후보였던 것: tuigreet(터미널 화면), sddm(Qt), ReGreet·nwg-hello(Fedora/Terra에 없음)
-        SDDM과 비교: 타일링 WM 쪽에서 가장 흔하고 완성 테마가 많음(설치해도 Qt6 기본은 이미 있어 패키지 ~10개).
-        하지만 테마가 QML이라 CSS로 꾸미는 나머지(Waybar, swaync, gtklock)와 따로 놂 → 통일성 우선으로 gtkgreet.
-        꾸며 보고 너무 단순하면 SDDM으로 바꿀 수 있음(둘 다 GDM 끄고 켜는 방식).
-  - [x] GTK 테마: Baseline / Baseline-dark(adw-gtk3 + 팔레트), GTK4는 사용자 CSS, 전부 직각 (`stow/gtk/README.md`)
+### 6.1 집에서 직접 확인할 것 (원격으로 못 본 것)
+- [ ] 단축키 초안을 써 보며 다듬기 → [docs/keybindings.md](docs/keybindings.md) (정할 것 4개)
+- [ ] 팝업 전체: 줄 호버(배경 + 왼쪽 파란 띠), 현재 항목(띠만), 클릭 동작
+  - [ ] `/yongj` 앱 메뉴: 분류 호버 → 앱 목록·아이콘, 앱 실행(12-06 클릭 삼킴 버그 수정 후)
+  - [ ] 볼륨: 슬라이더·출력 장치 바꾸기·앱별 볼륨 / 미디어: 재생 제어·탐색 막대
+  - [ ] 블루투스: 기기 연결·페어링 / 네트워크: Wi-Fi 암호 입력·연결, 저장된 Wi-Fi가 Wi-Fi/Other networks로 나뉘는지
+- [ ] 전원 메뉴: 모양, Lock 실행 (Log out은 지금 GDM으로 돌아감)
+- [ ] 카페인: 패널, 우클릭 토글, `1m` 타이머 끝 알림, 켠 채 10분 넘겨도 안 잠기는지
+- [ ] GTK 테마: 라이트/다크 전환 시 GTK3·GTK4 앱 색과 직각, Firefox(재시작 후) 색
+- [ ] Alt+Tab 이름표: 두 줄(제목 + 앱 ID)이 다 보이는지(높이 52)
+- [ ] 잠금 화면(gtklock, Baseline-dark) 모양
+- [ ] 모니터 절전에서 깨어난 뒤 배치 유지(kanshi 프로필)
+- [ ] 로그인 직후 `power init` 실행됨(fuzzel에 전원 항목 5개)
+- [ ] Steam/Proton 게임 창(Star Rail 등)이 혼자 떠 있는지 — 트레이 창 문제(아래 Wine 트레이) 해결 후 다시 보기
+
+### 6.2 남은 할 일
+- [ ] **단축키 전체 정리** (초안: docs/keybindings.md) — 지금은 가운데 클릭 제거, Super+T/Enter 터미널만 적용
+- [ ] **로그인 화면 GDM → greetd + gtkgreet** (sudo, 재부팅). 패키지 `greetd greetd-selinux gtkgreet cage`(전부 fedora).
+  설정은 모듈로, 실패 시 되돌리기(Ctrl+Alt+F3 → `systemctl disable greetd && systemctl enable gdm`)를 문서에.
+  확인: Mango 세션 시작·한글 입력·키링 잠금 해제(PAM). 선택 근거·후보 비교는 아래 "결정 기록"
+- [ ] **Wine/카카오톡 트레이**: snixembed 빌드 — 빌드 스크립트·문서는 준비됨(`stow/snixembed`).
+  `sudo dnf install vala gtk3-devel libdbusmenu-gtk3-devel` 후 빌드 + Mango 시작 명령 등록.
+  지금은 Wine이 트레이를 못 찾아 따로 흰 창을 띄움(Proton 게임 옆에 떠 있던 창)
+- [ ] VPN/WireGuard: 팝업 섹션은 있음(가짜 목록으로 화면만 확인). 실제 설정을 가져와
+  (`nmcli connection import type wireguard file …`) 연결·끊기·실패 안내 확인. 암호를 매번 묻는 VPN은 미지원
+- [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지 결정(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)
+- [ ] (선택) Firefox 탭·주소창도 직각으로: `userChrome.css` 모듈
+- [ ] (선택) Hibernate: 디스크 스왑파일 + resume 설정(지금 zram만, `stow/power/.config/power/README.md`)
+- [ ] 새 설치용 앱 목록: 셸/WM 초안 완료([docs/apps.md](docs/apps.md)), 애매한 항목 결정·나머지 앱
+- [ ] NVIDIA 드라이버 업데이트
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
-- [x] Mango 백업 파일 정리 (최초 상태만 snapshots로)
-- [x] ghostty 출처를 COPR `scottames/ghostty`로 이전, Terra `includepkgs`를 `/etc/dnf/repos.override.d/`로 이동, DMS COPR 제거 (3장)
-- [x] ~~새 설치 때 quickshell 출처 결정~~ → 안 써서 삭제 (3장)
-- [x] 데스크톱 서비스: 알림(swaync), 클립보드 기록(cliphist), polkit, 스크린샷, 잠금/유휴, 미디어 키, 화면 공유 portal (4.5)
-- [x] 클립보드는 cliphist + cliphist-paste 모듈로 정리, fcitx5 클립보드 애드온 끔
-- [x] 백업을 git으로: 저장소 만들기, 옛 `.bak` 12개를 날짜 맞춘 커밋으로 옮기고 삭제, 모듈을 한곳에 (0장)
-- [x] 설정 복원을 GNU stow 링크 방식으로 (fcitx5만 복사본) (0장)
+- [ ] git 원격 저장소 정하기(지금은 로컬만, push 안 함)
+- [ ] 기다리는 것
+  - [ ] 둥근 모서리 다시 켜기: scenefx PR #208(NVIDIA 셰이더 정밀도) 병합 → scenefx·`mangowm` 갱신 후 `border_radius=6` 시험.
+    https://github.com/wlrfx/scenefx/pull/208 , https://github.com/mangowm/mango/issues/1196 (12-06 기준 리뷰 없음·충돌)
+  - [ ] `snapm`/`boom`에 btrfs 지원이 들어오면 snapper 대신 검토(Fedora 공식 방향)
+
+### 6.3 결정 기록
+- 로그인 화면: **GDM → greetd + gtkgreet**(2026-12-06). gtklock이 gtkgreet를 바탕으로 만든 잠금 화면이라 구조가 같고
+  둘 다 GTK + CSS → 잠금/로그인 모양 통일. Fedora 패키지에 예시 CSS `/etc/gtkgreet/gtkgreet.css`. 후보였던 것:
+  tuigreet(터미널 화면), sddm(Qt, QML 테마라 나머지 CSS와 따로 놂), ReGreet·nwg-hello(Fedora/Terra에 없음).
+  꾸며 보고 너무 단순하면 SDDM으로 바꿀 수 있음(둘 다 GDM 끄고 켜는 방식)
+- 꾸미기 방향: 직각 모서리, 미니멀 + 모던 한 방울. 셸 UI 다크, GTK 앱 라이트 기본 + 다크 토글, 터미널은 팔레트 제외
+  (`plain` 기본). 무채색 + 강조색 NixOS 파랑(다크 `#7ebae4`, 라이트/채움 `#5277c3`). 글꼴 Pretendard / CodexMono([docs/fonts.md](docs/fonts.md))
+- Mango 이름표 한글 자모 분리(ㅊㅚㅅㅗ): Mango가 글꼴 설치 전부터 떠 있던 탓 → 재로그인으로 해결. 새 글꼴을 깔면 재로그인
+
+### 6.4 완료
+- [x] 꾸미기: fontconfig, 공통 팔레트(`stow/theme`), GTK 라이트/다크 토글(`stow/gtk-mode`), GTK 테마 Baseline(-dark)(`stow/gtk`),
+  Waybar·fuzzel·swaync·Mango 테두리/간격, gtklock, ghostty(`plain`/`baseline`), Mango 이름표(탭·Alt+Tab·그룹)
+- [x] 셸 팝업(`stow/shell-popups`, 상주 데몬): 앱 메뉴·CPU/GPU/메모리·볼륨·블루투스·네트워크·미디어·전원·카페인, 한 모양으로 통일
+- [x] 전원 메뉴(`stow/power`), 카페인(`stow/caffeine`), 모니터 배치(kanshi + `monitor-save`)
+- [x] `bind=SUPER,m,quit` 삭제, Vicinae/rofi/DMS 흔적 정리 (3장)
+- [x] Waybar 모듈 정리 (4.2), 데스크톱 서비스: 알림·클립보드 기록·polkit·스크린샷·잠금/유휴·미디어 키·화면 공유 portal (4.5)
+- [x] 클립보드는 cliphist + cliphist-paste 모듈, fcitx5 클립보드 애드온 끔
+- [x] 백업을 git으로, 설정 복원을 GNU stow 링크 방식으로 (0장), Mango 백업 파일 정리
+- [x] ghostty 출처 COPR `scottames/ghostty`, Terra `includepkgs` 이동, DMS COPR 제거, quickshell 삭제 (3장)
 - [x] snapper: root는 dnf 전후 자동 스냅샷, home은 시간별 (4.6)
-- [ ] `snapm`/`boom`에 btrfs 지원이 들어오면 snapper 대신 검토 (Fedora 공식 방향)
-- [~] 새 설치용 앱 목록: 셸/WM 관련 초안 완료([docs/apps.md](docs/apps.md)). 애매한 항목 결정, 나머지 앱은 나중에
-- [ ] 둥근 모서리 다시 켜기: scenefx PR #208(NVIDIA 셰이더 정밀도 수정)이 병합 → scenefx 새 버전 → Fedora `scenefx` + Terra `mangowm` 갱신 후 `border_radius=6` 시험. 관련: https://github.com/wlrfx/scenefx/pull/208 , https://github.com/mangowm/mango/issues/1196 (2026-12-06 기준 PR은 리뷰 없음·충돌 상태)
 
 ## 7. 참고 자료
 
