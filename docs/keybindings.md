@@ -12,7 +12,7 @@
 | Super+PrtScr / PrtScr | 현재 모니터 저장+복사 / 복사만 |
 | Super+Shift+PrtScr / Shift+PrtScr | 전체 화면 저장+복사 / 복사만 |
 | Super+Shift+Escape | 전원 메뉴 (바 전원 버튼과 같은 패널) |
-| Alt+Tab / Alt+Shift+Tab | 윈도우식 창 전환: 가운데 작은 썸네일 패널(지금 태그), Alt 떼면 선택 (예전 overcircle 대체) |
+| Alt+Tab / Alt+Shift+Tab | 윈도우식 창 전환: 가운데 작은 썸네일 패널(모든 모니터·태그), Alt 떼면 선택 (예전 overcircle 대체) |
 | Super+Backspace | 직전 창으로 왕복 (focuslast) |
 | Super+` | 드롭다운 터미널 (Ghostty, 화면 위 가운데, 어느 태그에서든 같은 창) |
 | Super+,/. / Super+Shift+,/. | 왼쪽/오른쪽 모니터 포커스 / 창 보내기 (Alt+Shift·Super+Alt+←/→ 대체) |
@@ -51,5 +51,5 @@ Super+W 레이아웃 바꾸기 · Super+−/Super+Shift+− 스크래치패드 �
   - 키 후보: Super+Ctrl+H/J/K/L 묶기, Super+W 묶음 안 전환, Super+Ctrl+U 빼기 (써 보고 결정)
 - `view_insert,prev|next`: 지금 태그 옆에 빈 태그 끼워 넣고 이동
 - `focus_window_or_workspace,dir`: 그 방향에 창이 없으면 옆 태그로 넘어가는 포커스 (HJKL에 써 볼 만함)
-- Alt+Tab 범위 바꾸기: `switcher,all_tag_next`(이 모니터 모든 태그) / `all_next`(모든 모니터·태그). 예전 반쯤 오버뷰는 `overcircle,next`
+- Alt+Tab 범위 바꾸기: 지금 `all_next`(모든 모니터·태그). `next`(지금 태그) / `all_tag_next`(이 모니터 모든 태그). 예전 반쯤 오버뷰는 `overcircle,next`
 - `toggle_special_tag` / `tag_special_tag`: 타일 배치되는 스크래치패드(오버레이 태그)
