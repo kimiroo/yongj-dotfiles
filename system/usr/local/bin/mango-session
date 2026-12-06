@@ -5,4 +5,6 @@
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=mango
 export XDG_SESSION_DESKTOP=mango
-exec mango
+# systemd-cat: Mango's log goes to the journal (journalctl -t mango) instead of flashing on the console
+# before the first frame (it runs as mango itself, same process)
+exec systemd-cat -t mango mango

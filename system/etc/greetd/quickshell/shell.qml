@@ -53,16 +53,19 @@ ShellRoot {
         if (!user || busy) return;
         if (!Greetd.available) { message = "greetd is not running (preview)"; return; }
         message = "";
+        failed = false;
         busy = true;
         pending = password;
         Greetd.createSession(user);
     }
 
+    // greetd ends the session itself after a wrong password: cancelling it again only got back
+    // "unable to send message: Connection refused", which replaced "Wrong password"
+    property bool failed: false
     function fail(text) {
         message = text;
         busy = false;
         pending = "";
-        if (Greetd.state !== GreetdState.Inactive) Greetd.cancelSession();
     }
 
     Connections {
@@ -76,8 +79,12 @@ ShellRoot {
                 Greetd.respond("");
             }
         }
-        function onAuthFailure(text) { root.fail("Wrong password"); }
-        function onError(text) { root.fail(text); }
+        function onAuthFailure(text) { root.failed = true; root.fail("Wrong password"); }
+        function onError(text) {
+            if (root.failed) return;      // the leftover of a wrong password: keep "Wrong password"
+            root.fail(text);
+            if (Greetd.state !== GreetdState.Inactive) Greetd.cancelSession();
+        }
         function onReadyToLaunch() { Greetd.launch([root.sessionCmd]); }
     }
 

@@ -14,6 +14,8 @@
 - 처음엔 gtkgreet였는데 꾸밀 수 있는 범위가 좁아 바꿈(`gtkgreet.css`·`environments`는 되돌리기용으로 남김)
 
 - `config.toml`: 로그인 화면 = `cage -s -- /usr/local/bin/greeter` (사용자 `greetd`). 원래 내용은 git 기록
+- 로그는 화면 대신 저널로(`systemd-cat`): 로그인 화면 전·Mango 첫 화면 전에 콘솔 글자가 번쩍이던 것. 보기: `journalctl -b -t greeter`, `journalctl -b -t mango`
+- 비밀번호가 틀리면 greetd가 세션을 스스로 끝냄 → 그리터가 다시 취소하지 않음(했더니 "Connection refused"가 "Wrong password"를 덮었음)
 - `environments`: gtkgreet 세션 목록 = `/usr/local/bin/mango-session`
 - `../../usr/local/bin/mango-session`: GDM이 넣어 주던 `XDG_SESSION_TYPE=wayland`·`XDG_CURRENT_DESKTOP=mango`·
   `XDG_SESSION_DESKTOP=mango`를 넣고 `mango` 실행(포털·Quickshell 등 사용자 서비스가 이 값을 씀)
