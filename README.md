@@ -424,6 +424,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] Super+1~9 태그 가기 / Super+Shift+1~9 창 보내기 / Super+Ctrl+←/→ 태그 전환 / Super+Ctrl+Shift+←/→ 창 들고 이동
 - [ ] Super+H/J/K/L·Super+방향 포커스, Super+Shift+(HJKL/방향) 창 자리 바꾸기
 - [ ] Super+,/. 모니터 포커스, Super+Shift+,/. 창을 옆 모니터로
+- [ ] Steam 게임이 5번 태그에 열리는지, 열 때 5번으로 따라가는지(안 따라가면 Super+5), Alt+Tab으로 다른 창 고르면 게임이 뒤로 빠지는지
 - [ ] Alt+Tab 썸네일 패널: 양쪽 모니터 창이 다 나오는지, 한 번 톡 치면 직전 창(최근 사용 순)인지, 제목 막대 두 줄
 - [ ] Super+Backspace 직전 창 왕복
 - [ ] Super+` 드롭다운 터미널: 위쪽 가운데 70%×50%, 다시 누르면 숨김, 다른 태그에서도 같은 창

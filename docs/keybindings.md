@@ -14,6 +14,7 @@
 | Super+Shift+Escape | 전원 메뉴 (바 전원 버튼과 같은 패널) |
 | Alt+Tab / Alt+Shift+Tab | 윈도우식 창 전환: 가운데 작은 썸네일 패널(모든 모니터·태그), Alt 떼면 선택 (예전 overcircle 대체) |
 | Super+Backspace | 직전 창으로 왕복 (focuslast) |
+| (창 규칙) | Steam 게임(`steam_app_*`)은 5번 태그로 — 전체 화면 게임이 같은 태그 창을 덮는 문제 회피 |
 | Super+` | 드롭다운 터미널 (Ghostty, 화면 위 가운데, 어느 태그에서든 같은 창) |
 | Super+,/. / Super+Shift+,/. | 왼쪽/오른쪽 모니터 포커스 / 창 보내기 (Alt+Shift·Super+Alt+←/→ 대체) |
 | Super+H/J/K/L, Super+방향키 | 포커스 이동 (같은 동작. vim 키는 nvim 연습 겸) |
