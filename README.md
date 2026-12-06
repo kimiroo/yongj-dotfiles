@@ -488,6 +488,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [x] 4a 바 교체: Waybar → Quickshell 바(트레이 + 우리 스타일 트레이 메뉴), 12-07. 툴팁은 아직 없음
 - [ ] 4b swaync(알림) 대체, 다 되면 Waybar·popupd·shell-popups·fuzzel 정리
 - [ ] 바 툴팁(네트워크 SSID/IP, 블루투스 기기, 카페인 남은 시간 등 Waybar에 있던 것)
+- [ ] CPU·GPU·메모리 팝업(`popups/SysInfo.qml`) 레이아웃 더 보기 좋게: 지금은 표 + 막대만 늘어놓은 모양
 - [ ] Mango 전용 Quickshell 연동은 없음(태그·창 정보는 `mmsg`로). Mango 쪽 IPC가 굳으면 생길 수 있음 — 지켜보기
 
 **시도해 볼 것** (자세한 건 [docs/keybindings.md](docs/keybindings.md) "Good to know")
