@@ -419,7 +419,14 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [x] Vicinae/rofi/DMS 흔적 정리 (3장 정리 기록)
 - [x] ~~클립보드: fcitx5 애드온으로 결정~~ → 나중에 cliphist로 바꿈 (아래)
 - [x] Waybar: `mango/workspaces`·`mango/layout`·`mango/window`, 볼륨/트레이/시계로 정리 (4.2)
-- [ ] fuzzel / Waybar 꾸미기
+- [ ] 꾸미기 (한 번에 색·글꼴을 맞출 것)
+  - [ ] fuzzel (런처 + 클립보드 목록)
+  - [ ] Waybar
+  - [ ] swaync (알림 패널)
+  - [ ] 잠금 화면: gtklock (CSS)
+  - [ ] 로그인 화면: 지금은 GDM. GDM은 꾸밀 수 있는 범위가 좁음 → 그대로 둘지, greetd 계열(예: ReGreet,
+        tuigreet)로 바꿀지 결정
+  - [ ] GTK 테마: GTK3/GTK4 앱 모양과 다크 모드. `adw-gtk3-theme`은 이미 설치돼 있음(앱 목록의 애매한 항목과 연결)
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
 - [x] Mango 백업 파일 정리 (최초 상태만 snapshots로)
 - [x] ghostty 출처를 COPR `scottames/ghostty`로 이전, Terra `includepkgs`를 `/etc/dnf/repos.override.d/`로 이동, DMS COPR 제거 (3장)
