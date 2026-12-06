@@ -83,3 +83,18 @@
 .widget-dnd switch { background: @bl_surface2; border-radius: 0; border: none; }
 .widget-dnd switch:checked { background: @bl_accent2; }
 .widget-dnd switch slider { background: @bl_fg; border-radius: 0; }
+
+/* Square every button (stock uses circles for close/collapse) */
+.control-center button,
+.control-center button.circular,
+.floating-notifications button,
+.floating-notifications button.circular,
+.notification-group .notification-group-close-button .close-button,
+.notification-group .notification-group-buttons button,
+.notification-row .notification-background .close-button {
+  border-radius: 0;
+}
+.notification-group .notification-group-buttons button {
+  background: transparent; border: 1px solid @bl_border; box-shadow: none; color: @bl_muted;
+}
+.notification-group .notification-group-buttons button:hover { color: @bl_fg; border-color: @bl_accent; }
