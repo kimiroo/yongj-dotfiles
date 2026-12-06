@@ -278,6 +278,8 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 | Print | 영역 선택 캡처 | `slurp` → `grim` → `~/Pictures/Screenshots/날짜_시간.png` + 클립보드 + 알림. Esc=취소 |
 | Shift+Print | 전체 화면(두 모니터) 캡처 | 위와 같음, 영역 선택 없이 |
 | Super+Esc | 지금 잠금 | `~/.config/quickshell/scripts/lock` |
+| Super+Q, Alt+F4 (Alt+Q도 아직) | 창 닫기 | `killclient` |
+| Super+E | 파일 관리자 | `nautilus --new-window` |
 | 볼륨 올림/내림 | 5%씩, 최대 100% | `wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+` |
 | 음소거 / 마이크 음소거 | 토글 | `wpctl set-mute @DEFAULT_AUDIO_SINK@/SOURCE@ toggle` |
 | 재생/다음/이전 | 재생 중인 앱 제어 | `playerctl play-pause/next/previous` |

@@ -25,11 +25,11 @@
 | (마우스 가운데 클릭) | 앱에 돌려줌 (예전: 창 최대화) |
 
 ## 초안 (아직 미적용)
-**실행·시스템**: Super+Space 런처 · Super+E 파일 · Super+V 클립보드 · Super+N 알림 센터 ·
+**실행·시스템**: Super+Space 런처 · Super+E 파일(적용, Nautilus) · Super+V 클립보드 · Super+N 알림 센터 ·
 Super+Escape 잠금 · Super+Shift+Escape 전원 메뉴(적용) · 캡처(위 "이미 적용") ·
 Super+Shift+C 설정 다시 읽기 · Super+Shift+D GTK 라이트/다크
 
-**창**: Super+Q·Alt+F4 닫기 · Super+방향키 포커스(HJKL과 같은 동작) · Super+Shift+방향 창 위치 · Super+Ctrl+방향 크기 ·
+**창**: Super+Q·Alt+F4 닫기(적용, Alt+Q도 아직 남김) · Super+방향키 포커스(HJKL과 같은 동작) · Super+Shift+방향 창 위치 · Super+Ctrl+방향 크기 ·
 Super+Up/Down 위아래 포커스(방향키 체계) · Super+Shift+Space 띄우기/타일 ·
 Super+W 레이아웃 바꾸기 · Super+−/Super+Shift+− 스크래치패드 · Alt+Tab 창 전환 · Super+Tab 오버뷰
 
