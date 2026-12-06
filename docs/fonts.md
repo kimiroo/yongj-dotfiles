@@ -42,6 +42,21 @@ Fedora는 이걸 세 겹으로 막아 둔다.
   - 위 한글 사이트 글꼴 이름들 → Pretendard
   - serif는 Noto Serif / Noto Serif CJK KR 그대로
 
+## 직접 설치한 글꼴 (2026-12-06, `/usr/local/share/fonts/`, 패키지 관리 밖)
+
+| 글꼴 | 파일 | 출처 | 비고 |
+|---|---|---|---|
+| Pretendard JP Variable | `PretendardJPVariable.ttf` | https://github.com/orioncactus/pretendard/releases/latest (v1.3.9, `PretendardJP-1.3.9.zip`) | 한글·가나·한자, 가변 굵기 |
+| CodexMono EA Nerd | `CodexMono-EA-Nerd.ttf` | https://github.com/kimiroo/yongj-custom-fonts (`dst/codexmono`) | 고정폭, 한글 포함, Nerd 아이콘, 0에 빗금·합자 끔(사용자 변환) |
+| Monoplex KR Nerd | `MonoplexKRNerd-*.ttf` (16개) | 같은 저장소 (`dst/monoplex_kr`) | 고정폭 후보 |
+
+- 사용자 저장소(yongj-custom-fonts)는 나중에 라이선스 파일 추가, 깨진 글자 수정 예정.
+- 확인용 SHA-256(설치 시점):
+  - `CodexMono-EA-Nerd.ttf` 52031f977940f109489e9407fe960260663502cee1c3f705164f451757c7b44e
+  - `PretendardJPVariable.ttf` bc1d77db0f3cb9c20986b8939aa8a28d5216552d777d082955da22f420535cbb
+- 새 설치: 위 파일을 `/usr/local/share/fonts/`(또는 사용자만 `~/.local/share/fonts/`)에 넣고 `fc-cache -f`.
+  Nix에서는 nixpkgs `pretendard`(JP판 포함 여부 확인) + 사용자 저장소를 직접 패키징.
+
 ## 다른 배포판/Nix로 옮길 때 챙길 목록
 
 Nix 패키지 이름은 nixpkgs 기준 **추정** — 옮길 때 확인할 것.
