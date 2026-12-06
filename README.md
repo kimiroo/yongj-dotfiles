@@ -431,8 +431,9 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   - [x] gtklock (`stow/gtklock`, 테마는 항상 adw-gtk3-dark)
   - [x] ghostty (`stow/ghostty`): 테마 `plain`(색 덮어쓰기 없음, 기본) / `baseline`(팔레트)
   - [ ] 로그인 화면: greetd + gtkgreet (sudo 필요, 별도 단계)
-- [ ] (업스트림 버그) Mango 창 이름표(deck 탭 등)에서 제목이 길어 "…"로 잘릴 때 한글이 자모로 쪼개짐(ㅊㅚㅅㅗ).
-  글꼴 문제 아님(Pretendard·Noto 둘 다, 잘리지 않으면 정상). Mango 이슈 확인/제보 필요.
+- [ ] Mango 창 이름표(deck 탭·Alt+Tab)에서 "…"로 잘린 한글이 자모로 쪼개짐(ㅊㅚㅅㅗ).
+  Mango와 같은 Pango 코드로 따로 그리면 정상 → Mango 버그 아님. 의심: Mango가 Pretendard 설치(12-06 17:46)
+  이전(15:44)부터 떠 있어 글꼴 정보가 낡음. 재로그인 후 재현되는지 확인.
 - [ ] (조건부) Wine 트레이 아이콘: Wine은 X11 방식(XEmbed) 트레이라 Waybar(SNI)에 안 들어가고 따로 창을 띄움.
   변환기 snixembed는 Fedora에 패키지 없음(직접 빌드), xembedsniproxy는 plasma-workspace(KDE) 안에만 있어 무거움.
   Wine을 쓰게 되면 snixembed 빌드 검토.
