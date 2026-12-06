@@ -419,7 +419,23 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 ## 6. TODO
 
 ### 6.1 집에서 직접 확인할 것 (원격으로 못 본 것)
-- [ ] 단축키 초안을 써 보며 다듬기 → [docs/keybindings.md](docs/keybindings.md) (정할 것 4개)
+**단축키** (전체 표: [docs/keybindings.md](docs/keybindings.md))
+- [ ] Super+1~9 태그 가기 / Super+Shift+1~9 창 보내기 / Super+Ctrl+←/→ 태그 전환 / Super+Ctrl+Shift+←/→ 창 들고 이동
+- [ ] Super+H/J/K/L·Super+방향 포커스, Super+Shift+(HJKL/방향) 창 자리 바꾸기
+- [ ] Super+,/. 모니터 포커스, Super+Shift+,/. 창을 옆 모니터로
+- [ ] Alt+Tab 썸네일 패널: 양쪽 모니터 창이 다 나오는지, 한 번 톡 치면 직전 창(최근 사용 순)인지, 제목 막대 두 줄
+- [ ] Super+Backspace 직전 창 왕복
+- [ ] Super+` 드롭다운 터미널: 위쪽 가운데 70%×50%, 다시 누르면 숨김, 다른 태그에서도 같은 창
+- [ ] Super+F 전체 화면, Super+T/Enter 터미널, Super+Shift+Escape 전원 메뉴(마우스 있는 모니터에 뜨는지)
+- [ ] 앱에 돌려준 키: 브라우저 Ctrl+1~9 탭, 글 입력 중 Ctrl+←/→ 단어 이동
+- [ ] 가운데 클릭: 선택한 글자가 붙여넣어지지 않음, 링크 가운데 클릭 = 새 탭
+
+**캡처**
+- [ ] Super+Shift+S 선택 창: Region 드래그, Window 클릭(터미널은 가려져도 온전히, Firefox는 보이는 영역), R W M A 키
+- [ ] PrtScr / Shift+PrtScr 클립보드(모니터 / 두 모니터 한 장), Super+(Shift+)PrtScr 저장, 알림 Open 버튼
+- [ ] 카카오톡·Steam 등 XWayland 창을 Window로 찍기
+
+**팝업·셸**
 - [ ] 팝업 전체: 줄 호버(배경 + 왼쪽 파란 띠), 현재 항목(띠만), 클릭 동작
   - [ ] `/yongj` 앱 메뉴: 분류 호버 → 앱 목록·아이콘, 앱 실행(12-06 클릭 삼킴 버그 수정 후)
   - [ ] 볼륨: 슬라이더·출력 장치 바꾸기·앱별 볼륨 / 미디어: 재생 제어·탐색 막대
@@ -427,41 +443,51 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 전원 메뉴: 모양, Lock 실행 (Log out은 지금 GDM으로 돌아감)
 - [ ] 카페인: 패널, 우클릭 토글, `1m` 타이머 끝 알림, 켠 채 10분 넘겨도 안 잠기는지
 - [ ] GTK 테마: 라이트/다크 전환 시 GTK3·GTK4 앱 색과 직각, Firefox(재시작 후) 색
-- [ ] Alt+Tab 이름표: 두 줄(제목 + 앱 ID)이 다 보이는지(높이 52)
-- [ ] 캡처: Super+Shift+S 선택 창 4가지(자유 선택 드래그·창 클릭), 알림 Open 버튼, PrtScr 클립보드
 - [ ] 잠금 화면(gtklock, Baseline-dark) 모양
 - [ ] 모니터 절전에서 깨어난 뒤 배치 유지(kanshi 프로필)
 - [ ] 로그인 직후 `power init` 실행됨(fuzzel에 전원 항목 5개)
 - [ ] Steam/Proton 게임 창(Star Rail 등)이 혼자 떠 있는지 — 트레이 창 문제(아래 Wine 트레이) 해결 후 다시 보기
 
 ### 6.2 남은 할 일
-- [ ] **단축키 전체 정리** (초안: docs/keybindings.md) — 지금은 가운데 클릭 제거, Super+T/Enter 터미널, Super+F 전체 화면, Super+(Shift+)HJKL 포커스/이동, Super+Shift+Escape 전원 메뉴, 캡처, 태그(Super+숫자·Super+Ctrl+방향)·포커스(Super+방향/HJKL) 적용. 남은 것: Alt 조합 정리
+**정할 것**
+- [ ] 남은 Alt 키 정리: Alt+Q 창 닫기, Alt+F/A/Z/X/E/\\, Alt+Enter 터미널, Ctrl+Alt+방향(크기), Ctrl+Shift+방향(이동) —
+  써 보고 Super 쪽으로 옮길 것 / 남길 것 결정(초안: docs/keybindings.md)
+- [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)
+
+**시도해 볼 것** (자세한 건 [docs/keybindings.md](docs/keybindings.md) "Good to know")
+- [ ] 창 묶기(그룹, 탭 막대): 창을 많이 여는 습관용. 키 후보 Super+Ctrl+HJKL 묶기 · Super+W 전환 · Super+Ctrl+U 빼기
+- [ ] `focus_window_or_workspace`: 그 방향에 창이 없으면 옆 태그로 넘어가는 HJKL
+- [ ] `view_insert`(빈 태그 끼워 넣기), `toggle_special_tag`(타일 스크래치패드)
+- [ ] 캡처 개선 (`stow/screenshot`):
+  - [ ] "누른 순간 고정": Super+Shift+S 누르는 즉시 전체를 찍어 모니터마다 덮어(화면 멈춤) 그 위에서 메뉴·드래그·창 클릭,
+        Region/Monitor/All은 그 사진에서 자름. Window는 (a) 멈춘 사진에서 자르기(시점 정확, 가려진 부분은 그대로)
+        vs (b) 지금처럼 창 단위 캡처(가려져도 온전, 고른 순간 내용) 중 선택
+  - [ ] GNOME식 창 고르기: 창마다 `grim -T` 미리보기를 격자로 펼쳐 고르기. Firefox는 Mango 0.19에서 창 단위 캡처가
+        `Invalid stride`로 실패해 미리보기가 보이는 부분만 → Mango 수정 후가 나음
+
+**sudo·설치가 필요한 것**
 - [ ] **로그인 화면 GDM → greetd + gtkgreet** (sudo, 재부팅). 패키지 `greetd greetd-selinux gtkgreet cage`(전부 fedora).
   설정은 모듈로, 실패 시 되돌리기(Ctrl+Alt+F3 → `systemctl disable greetd && systemctl enable gdm`)를 문서에.
   확인: Mango 세션 시작·한글 입력·키링 잠금 해제(PAM). 선택 근거·후보 비교는 아래 "결정 기록"
 - [ ] **Wine/카카오톡 트레이**: snixembed 빌드 — 빌드 스크립트·문서는 준비됨(`stow/snixembed`).
   `sudo dnf install vala gtk3-devel libdbusmenu-gtk3-devel` 후 빌드 + Mango 시작 명령 등록.
   지금은 Wine이 트레이를 못 찾아 따로 흰 창을 띄움(Proton 게임 옆에 떠 있던 창)
-- [ ] 캡처 개선 (집에서 둘 다 시도, `stow/screenshot`):
-  - [ ] "누른 순간 고정": Super+Shift+S 누르는 즉시 전체를 찍어 모니터마다 덮어(화면 멈춤) 그 위에서 메뉴·드래그·창 클릭,
-        Region/Monitor/All은 그 사진에서 자름. Window는 (a) 멈춘 사진에서 자르기(시점 정확, 가려진 부분은 그대로)
-        vs (b) 지금처럼 창 단위 캡처(가려져도 온전, 고른 순간 내용) 중 선택
-  - [ ] GNOME식 창 고르기: 창마다 `grim -T` 미리보기를 격자로 펼쳐 고르기. Firefox는 Mango 0.19에서 창 단위 캡처가
-        `Invalid stride`로 실패해 미리보기가 보이는 부분만 → Mango 수정 후가 나음
+- [ ] NVIDIA 드라이버 업데이트
+- [ ] VS Code 설치 시 `"editor.selectionClipboard": false` (가운데 드래그 = 세로 블록 선택, 윈도우처럼). 시스템 쪽 가운데 클릭 붙여넣기는 Mango `disable_middle_paste=1`로 끔
+
+**그 밖에**
 - [ ] VPN/WireGuard: 팝업 섹션은 있음(가짜 목록으로 화면만 확인). 실제 설정을 가져와
   (`nmcli connection import type wireguard file …`) 연결·끊기·실패 안내 확인. 암호를 매번 묻는 VPN은 미지원
-- [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지 결정(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)
-- [ ] (선택) Firefox 탭·주소창도 직각으로: `userChrome.css` 모듈
-- [ ] (선택) Hibernate: 디스크 스왑파일 + resume 설정(지금 zram만, `stow/power/.config/power/README.md`)
-- [ ] VS Code 설치 시 `"editor.selectionClipboard": false` (가운데 드래그 = 세로 블록 선택, 윈도우처럼). 시스템 쪽 가운데 클릭 붙여넣기는 Mango `disable_middle_paste=1`로 끔
 - [ ] 새 설치용 앱 목록: 셸/WM 초안 완료([docs/apps.md](docs/apps.md)), 애매한 항목 결정·나머지 앱
-- [ ] NVIDIA 드라이버 업데이트
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
 - [ ] git 원격 저장소 정하기(지금은 로컬만, push 안 함)
+- [ ] (선택) Firefox 탭·주소창도 직각으로: `userChrome.css` 모듈
+- [ ] (선택) Hibernate: 디스크 스왑파일 + resume 설정(지금 zram만, `stow/power/.config/power/README.md`)
 - [ ] 기다리는 것
   - [ ] 둥근 모서리 다시 켜기: scenefx PR #208(NVIDIA 셰이더 정밀도) 병합 → scenefx·`mangowm` 갱신 후 `border_radius=6` 시험.
     https://github.com/wlrfx/scenefx/pull/208 , https://github.com/mangowm/mango/issues/1196 (12-06 기준 리뷰 없음·충돌)
   - [ ] `snapm`/`boom`에 btrfs 지원이 들어오면 snapper 대신 검토(Fedora 공식 방향)
+  - [ ] Mango가 Firefox 창 단위 캡처(`Invalid stride`)를 고치면 캡처 Window·GNOME식 창 고르기 다시 보기
 
 ### 6.3 결정 기록
 - 로그인 화면: **GDM → greetd + gtkgreet**(2026-12-06). gtklock이 gtkgreet를 바탕으로 만든 잠금 화면이라 구조가 같고
@@ -473,6 +499,8 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - Mango 이름표 한글 자모 분리(ㅊㅚㅅㅗ): Mango가 글꼴 설치 전부터 떠 있던 탓 → 재로그인으로 해결. 새 글꼴을 깔면 재로그인
 
 ### 6.4 완료
+- [x] 단축키 1차 정리(12-06): Super 중심(i3 + 윈도우 습관), 태그·포커스·모니터·Alt+Tab 썸네일 패널·드롭다운 터미널·캡처, 앱 키 돌려줌
+- [x] 캡처 새로 만듦(`stow/screenshot`): 자유 선택/창/모니터/전체, 선택 창 팝업
 - [x] 꾸미기: fontconfig, 공통 팔레트(`stow/theme`), GTK 라이트/다크 토글(`stow/gtk-mode`), GTK 테마 Baseline(-dark)(`stow/gtk`),
   Waybar·fuzzel·swaync·Mango 테두리/간격, gtklock, ghostty(`plain`/`baseline`), Mango 이름표(탭·Alt+Tab·그룹)
 - [x] 셸 팝업(`stow/shell-popups`, 상주 데몬): 앱 메뉴·CPU/GPU/메모리·볼륨·블루투스·네트워크·미디어·전원·카페인, 한 모양으로 통일

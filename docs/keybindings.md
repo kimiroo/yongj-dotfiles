@@ -41,7 +41,7 @@ Super+W 레이아웃 바꾸기 · Super+−/Super+Shift+− 스크래치패드 �
 1. ~~Super+L~~ → HJKL 포커스(오른쪽). 잠금은 Super+Escape 유지(12-06)
 2. ~~Super+D~~ → 안 씀(바탕화면 보기 스크립트 만들었다가 삭제, 12-06)
 3. ~~Super+Up/Down~~ → 포커스 이동(i3)으로. 최소화는 작업 표시줄이 없어 되살리기 불편 → 안 씀. 전체 화면은 Super+F(적용, 12-06)
-4. 지금 쓰는 키 중 남길 것 (Alt+Enter 터미널, Alt+방향 포커스 등)
+4. 남은 Alt 키(Alt+Q/F/A/Z/X/E/\\, Alt+Enter, Ctrl+Alt·Ctrl+Shift+방향) 정리 — 집에서 써 보고. (Alt+방향 포커스는 12-06 Super로 옮김)
 
 ## Good to know (나중에 시도)
 
