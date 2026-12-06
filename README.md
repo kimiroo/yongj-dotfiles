@@ -406,7 +406,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 
 - [x] `bind=SUPER,m,quit` 삭제
 - [x] Vicinae/rofi/DMS 흔적 정리 (3장 정리 기록)
-- [x] 클립보드: fcitx5 애드온으로 결정, 기록 20개 + 비밀번호 제외 (4.4)
+- [x] ~~클립보드: fcitx5 애드온으로 결정~~ → 나중에 cliphist로 바꿈 (아래)
 - [x] Waybar: `mango/workspaces`·`mango/layout`·`mango/window`, 볼륨/트레이/시계로 정리 (4.2)
 - [ ] fuzzel / Waybar 꾸미기
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
