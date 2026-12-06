@@ -258,10 +258,13 @@ def menu_row(text, lead=None, trail=None, on_click=None, *, after=None, muted=Fa
     if max_chars:
         text_label.set_ellipsize(3)  # END
         text_label.set_max_width_chars(max_chars)
-    box.pack_start(text_label, after is None, True, 0)
-    if after is not None:
-        box.pack_start(after, False, False, 0)
-        box.pack_start(Gtk.Box(), True, True, 0)
+    if after is None:
+        box.pack_start(text_label, True, True, 0)
+    else:  # small widget right after the text (e.g. Wi-Fi lock), not pushed to the far side
+        tight = Gtk.Box(spacing=6)
+        tight.pack_start(text_label, False, False, 0)
+        tight.pack_start(after, False, False, 0)
+        box.pack_start(tight, True, True, 0)
     if isinstance(trail, str):
         trail = label(trail, "muted", xalign=1.0)
     if trail is not None:

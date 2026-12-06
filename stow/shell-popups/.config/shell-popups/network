@@ -54,9 +54,8 @@ def human(bps):
         bps /= 1000
 
 
-def bars(signal):
-    n = 4 if signal >= 75 else 3 if signal >= 50 else 2 if signal >= 25 else 1
-    return "▂▄▆█"[:n] + " " * (4 - n)
+def strength(signal):
+    return f"{signal:3d}%"
 
 
 class Panel:
@@ -231,20 +230,32 @@ class Panel:
         nets.sort(key=lambda n: (not n[0], -n[2]))
         if not nets:
             self.body.pack_start(popup.note("No networks found"), False, False, 0)
-        for in_use, ssid, sig, sec in nets[:MAX_NETWORKS]:
-            right = self.busy.get(ssid) or f"{'Connected  ' if in_use else ''}{bars(sig)}"
-            name = ("• " if ssid in saved and not in_use else "") + ssid
-            b = self.row_button(name, right, in_use,
-                                lambda s=ssid, c=sec, u=in_use: self.wifi_click(s, c, u, saved, dev),
-                                muted=not in_use, lock=sec not in ("", "--"))
-            if sec not in ("", "--"):
-                b.set_tooltip_text(sec)
-            self.body.pack_start(b, False, False, 0)
-            if self.ask == ssid:
-                self.body.pack_start(self.password_row(ssid, sec, dev), False, False, 0)
-            if ssid in self.errors:
-                self.body.pack_start(popup.note(self.errors[ssid], "error"), False, False, 0)
-        self.body.pack_start(popup.note("• saved network"), False, False, 0)
+        # connected + saved networks under "Wi-Fi", the rest under "Other networks" (like Wired)
+        nets = nets[:MAX_NETWORKS]
+        known = [n for n in nets if n[0] or n[1] in saved]
+        other = [n for n in nets if not (n[0] or n[1] in saved)]
+        for n in known:
+            self.wifi_row(n, saved, dev)
+        if other and known:  # with nothing saved, a second heading right under "Wi-Fi" is noise
+            self.body.pack_start(popup.heading("Other networks"), False, False, 0)
+        if other:
+            for n in other:
+                self.wifi_row(n, saved, dev)
+
+    def wifi_row(self, net, saved, dev):
+        in_use, ssid, sig, sec = net
+        right = self.busy.get(ssid) or f"{'Connected  ' if in_use else ''}{strength(sig)}"
+        name = ssid
+        b = self.row_button(name, right, in_use,
+                            lambda s=ssid, c=sec, u=in_use: self.wifi_click(s, c, u, saved, dev),
+                            muted=not in_use and ssid not in saved, lock=sec not in ("", "--"))
+        if sec not in ("", "--"):
+            b.set_tooltip_text(sec)
+        self.body.pack_start(b, False, False, 0)
+        if self.ask == ssid:
+            self.body.pack_start(self.password_row(ssid, sec, dev), False, False, 0)
+        if ssid in self.errors:
+            self.body.pack_start(popup.note(self.errors[ssid], "error"), False, False, 0)
 
     def refresh(self):
         for c in self.body.get_children():
