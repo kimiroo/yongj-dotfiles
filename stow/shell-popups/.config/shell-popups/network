@@ -97,7 +97,7 @@ class Panel:
 
     # ---------- ethernet ----------
     # Right-clicking a wired row only switches what it shows (never disconnects):
-    #   "ip"   -> IP address + link speed
+    #   "ip"   -> IP address
     #   "rate" -> live download/upload rate (updated every second)
     def eth_text(self, dev, up, state):
         if not up:
@@ -105,13 +105,7 @@ class Panel:
         if self.eth_mode.get(dev, "ip") == "rate":
             rx, tx = self.rates.get(dev, (0.0, 0.0))
             return f"\u2193 {human(rx)}  \u2191 {human(tx)}"
-        ip = nm("-g", "IP4.ADDRESS", "device", "show", dev).split("\n")[0].split("/")[0]
-        try:
-            speed = int(open(f"/sys/class/net/{dev}/speed").read())
-            link = f"{speed / 1000:g} Gb/s" if speed >= 1000 else f"{speed} Mb/s"
-        except (OSError, ValueError):
-            link = ""
-        return f"{ip}  {link}".strip()
+        return nm("-g", "IP4.ADDRESS", "device", "show", dev).split("\n")[0].split("/")[0]
 
     def eth_toggle(self, dev):
         self.eth_mode[dev] = "ip" if self.eth_mode.get(dev, "ip") == "rate" else "rate"
@@ -147,9 +141,41 @@ class Panel:
             # Right-click only (left click does nothing, so nothing happens by accident)
             b = popup.menu_row(conn or dev, trail=info, muted=not up, current=up,
                                on_right_click=lambda _w, d=dev: self.eth_toggle(d))
-            b.set_tooltip_text("Right-click: IP / link speed <-> live transfer rate")
+            b.set_tooltip_text("Right-click: IP <-> live transfer rate")
             self.eth_labels[dev] = (info, up, state)
             self.body.pack_start(b, False, False, 0)
+
+    # ---------- VPN / WireGuard ----------
+    # NetworkManager connections of type vpn (OpenVPN, OpenConnect plugins) or wireguard.
+    # Click = connect / disconnect. Shown only when at least one exists.
+    # Add one: nmcli connection import type wireguard file wg0.conf  (or type openvpn file x.ovpn)
+    def vpn(self):
+        vpns = []
+        for line in nm("-t", "-f", "NAME,TYPE,ACTIVE", "connection", "show").splitlines():
+            name, ctype, active = (fields(line) + ["", "", ""])[:3]
+            if ctype in ("vpn", "wireguard"):
+                vpns.append((name, ctype, active == "yes"))
+        if not vpns:
+            return
+        self.body.pack_start(popup.heading("VPN"), False, False, 0)
+        for name, ctype, active in vpns:
+            key = "vpn:" + name
+            kind = "WireGuard" if ctype == "wireguard" else "VPN"
+            right = self.busy.get(key) or ("Connected" if active else kind)
+
+            def click(_w, n=name, a=active, k=key):
+                self.errors.pop(k, None)
+                if a:
+                    self.act(k, "Disconnecting…", f"nmcli connection down id {sh_quote(n)}")
+                else:
+                    self.act(k, "Connecting…", f"nmcli connection up id {sh_quote(n)}",
+                             on_done=lambda ok: ok or self.errors.__setitem__(
+                                 k, "Connection failed (needs a password? try nmcli)"))
+            self.body.pack_start(popup.menu_row(name, trail=right, on_click=click,
+                                                muted=not active, current=active, max_chars=28),
+                                 False, False, 0)
+            if key in self.errors:
+                self.body.pack_start(popup.note(self.errors[key], "error"), False, False, 0)
 
     # ---------- wifi ----------
     def on_radio(self, b):
@@ -263,6 +289,7 @@ class Panel:
         devs = [fields(l)[:4] for l in nm("-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device").splitlines()]
         devs = [d + [""] * (4 - len(d)) for d in devs]
         self.ethernet(devs)
+        self.vpn()
         self.wifi(devs)
         self.body.show_all()
         return False
