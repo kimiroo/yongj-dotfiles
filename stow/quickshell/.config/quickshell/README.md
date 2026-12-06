@@ -35,6 +35,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 - 데이터를 받아 오는 팝업(network·caffeine·power)은 `property bool loaded`를 둠(첫 데이터가 오면 true)
 - CPU/GPU/메모리는 틀이 정해져 있어 기다리지 않음: `SysCache.qml`(싱글턴)이 마지막 값을 들고 있다가
   자리 표시로 바로 보여 주고, 새 값이 같은 자리에 덮어씀. 셸 시작 때 한 번 미리 채움(`SysCache.warm()`)
+- PAM 설정을 자기 폴더(`configDirectory`)에 두면 `include login`도 그 폴더에서 찾아 실패 → 모든 비밀번호가 틀렸다고 나옴(12-07). `/etc/pam.d`의 것을 씀
 - 속성 이름을 `onXxx`로 짓지 말 것: QML이 시그널 처리기로 읽음
 
 주의(겪은 것)
@@ -50,8 +51,7 @@ GTK 팝업(`stow/shell-popups`)을 옮겨 오는 중. 단계: 1 앱 메뉴 ✔ �
 
 | 파일 | 하는 일 |
 |---|---|
-| `lock/Lock.qml` | ext-session-lock(모든 모니터를 덮음) + PAM. 로그인 화면과 같은 모양: 처음엔 배경화면 + 시계, 클릭/키 = 어두워지며 비밀번호 칸(첫 글자도 들어감), Esc·30초 = 처음으로 |
-| `pam/lock` | PAM 설정(`auth include login`, gtklock과 같음). `PamContext.configDirectory`로 이 폴더를 읽음 → `/etc` 안 건드림 |
+| `lock/Lock.qml` | ext-session-lock(모든 모니터를 덮음) + PAM(`/etc/pam.d/login`, 글자 로그인과 같은 비밀번호 확인). 로그인 화면과 같은 모양: 처음엔 배경화면 + 시계, 클릭/키 = 어두워지며 비밀번호 칸(첫 글자도 들어감), Esc·30초 = 처음으로 |
 | `scripts/lock` | `qs ipc call lock lock` 후 화면이 다 덮일 때까지(`isLocked`, 최대 3초) 기다림. Quickshell이 없으면 gtklock |
 
 - 부르는 곳: Super+Esc, swayidle(10분, 절전 직전), `power lock`

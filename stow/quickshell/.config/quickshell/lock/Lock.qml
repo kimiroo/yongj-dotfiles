@@ -43,8 +43,9 @@ Scope {
 
     PamContext {
         id: pam
-        configDirectory: Quickshell.shellDir + "/pam"
-        config: "lock"
+        // /etc/pam.d/login (password like a text login). Not a config folder of our own: PAM resolves
+        // `include` inside that folder, so `auth include login` there found nothing and every password failed.
+        config: "login"
         onPamMessage: {
             if (responseRequired) { respond(root.pending); root.pending = ""; }
             else if (messageIsError) root.message = message;

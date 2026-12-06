@@ -1,3 +1,0 @@
-# PAM config for the Quickshell lock screen (lock/Lock.qml, PamContext configDirectory = this folder).
-# Same as gtklock's /etc/pam.d/gtklock: check the password like a text login does.
-auth include login
