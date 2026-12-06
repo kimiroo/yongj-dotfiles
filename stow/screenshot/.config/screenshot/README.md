@@ -1,0 +1,14 @@
+# screenshot — 캡처 (자유 선택 / 창 / 현재 모니터 / 전체 화면)
+
+| 키 | 동작 |
+|---|---|
+| Super+Shift+S | 선택 창(마우스 있는 모니터 위쪽 가운데): Region / Window / Monitor / All — 클릭 또는 R W M A. 복사 + 저장 |
+| Super+PrtScr | 현재 모니터(마우스 아래) → 저장 + 클립보드 |
+| PrtScr | 현재 모니터 → 클립보드만 |
+
+- 스크립트: `~/.config/screenshot/screenshot region|window|monitor|all [--save] [--delay 초]`
+- 항상 클립보드에 PNG 복사. `--save`면 `$(xdg-user-dir PICTURES)/Screenshots/날짜_시각.png`에도 저장하고
+  알림의 Open 버튼으로 열기. 저장 안 한 것은 `$XDG_RUNTIME_DIR`의 임시 파일(로그아웃하면 사라짐)
+- 창 선택: 지금 보이는 창 테두리 중 하나를 클릭(Mango `mmsg`로 창 위치를 받아 slurp에 넘김)
+- 선택 창은 셸 팝업 모듈 `~/.config/shell-popups/screenshot`(다른 팝업과 같은 모양)
+- 도구: grim, slurp, wl-clipboard, libnotify (전부 fedora). slurp 색은 팔레트

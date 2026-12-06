@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""screenshot: take a screenshot and copy it to the clipboard (optionally also save it).
+
+  screenshot region   [--save]   drag a free rectangle (Esc cancels)
+  screenshot window   [--save]   click one of the visible windows
+  screenshot monitor  [--save]   the monitor under the mouse
+  screenshot all      [--save]   every monitor
+  --delay <seconds>              wait first (the chooser uses it so its own panel is gone)
+
+Always copies the PNG to the clipboard; --save also writes it to
+$(xdg-user-dir PICTURES)/Screenshots/YYYYMMDD_HHMMSS.png. A notification shows the result
+(with an Open button when saved). Tools: grim, slurp, wl-copy, mmsg (Mango).
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.dont_write_bytecode = True
+
+# slurp colors = desktop-baseline palette (~/.config/theme/colors.css)
+SLURP = ["slurp", "-b", "#14161a80", "-c", "#7ebae4ff", "-s", "#7ebae41a", "-B", "#7ebae41a",
+         "-w", "2", "-F", "Pretendard JP Variable"]
+
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, capture_output=True, text=True, **kw)
+
+
+def mmsg(*args):
+    try:
+        return json.loads(run(["mmsg", *args]).stdout)
+    except ValueError:
+        return {}
+
+
+def pictures_dir():
+    d = run(["xdg-user-dir", "PICTURES"]).stdout.strip() or os.path.expanduser("~/Pictures")
+    return os.path.join(d, "Screenshots")
+
+
+def window_boxes():
+    """'x,y wxh' for every window visible now (on an active tag of its monitor)."""
+    mons = mmsg("get", "all-monitors")
+    mons = mons.get("monitors", mons) if isinstance(mons, dict) else mons
+    active = {m["name"]: {t["index"] for t in m.get("tags", []) if t["is_active"]} for m in mons}
+    clients = mmsg("get", "all-clients").get("clients", [])
+    boxes = []
+    for c in clients:
+        if c.get("is_minimized") or not set(c.get("tags", [])) & active.get(c.get("monitor"), set()):
+            continue
+        boxes.append(f"{c['x']},{c['y']} {c['width']}x{c['height']}")
+    return "\n".join(boxes)
+
+
+def grim_args(mode):
+    """Arguments for grim, or None when the user cancelled the selection."""
+    if mode == "all":
+        return []
+    if mode == "monitor":
+        mon = mmsg("get", "cursorpos").get("monitor")
+        return ["-o", mon] if mon else []
+    if mode == "region":
+        r = run(SLURP + ["-d"])
+    elif mode == "window":
+        r = run(SLURP + ["-r"], input=window_boxes())
+    else:
+        raise SystemExit(__doc__)
+    geom = r.stdout.strip()
+    return ["-g", geom] if r.returncode == 0 and geom else None
+
+
+def notify(path, saved):
+    title = "Screenshot copied" + (" and saved" if saved else "")
+    body = path if saved else "In the clipboard"
+    if saved:
+        # wait for the click in the background, so this command returns right away
+        subprocess.Popen(
+            ["sh", "-c", 'a=$(notify-send -a Screenshot -i "$1" -A open=Open "$2" "$3"); '
+                         '[ "$a" = open ] && xdg-open "$1"', "sh", path, title, body],
+            start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        run(["notify-send", "-a", "Screenshot", "-i", path, title, body])
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    mode, save = argv[0], "--save" in argv
+    if "--delay" in argv:
+        time.sleep(float(argv[argv.index("--delay") + 1]))
+    args = grim_args(mode)
+    if args is None:
+        return 1  # cancelled
+    if save:
+        d = pictures_dir()
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, time.strftime("%Y%m%d_%H%M%S") + ".png")
+    else:
+        fd, path = tempfile.mkstemp(prefix="screenshot-", suffix=".png",
+                                    dir=os.environ.get("XDG_RUNTIME_DIR"))
+        os.close(fd)
+    if run(["grim", *args, path]).returncode != 0:
+        run(["notify-send", "-u", "critical", "-a", "Screenshot", "Screenshot failed"])
+        return 1
+    with open(path, "rb") as f:
+        subprocess.run(["wl-copy", "--type", "image/png"], stdin=f)
+    notify(path, save)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -8,6 +8,8 @@
 |---|---|
 | Super+T, Super+Enter | 터미널 (Ghostty) — Super+T는 Hyprland 때 습관 |
 | Super+F | 전체 화면 토글 (i3) |
+| Super+Shift+S | 캡처 선택 창 (Region / Window / Monitor / All, 복사 + 저장) |
+| Super+PrtScr / PrtScr | 현재 모니터 저장+복사 / 복사만 |
 | Super+Shift+Escape | 전원 메뉴 (바 전원 버튼과 같은 패널) |
 | Super+H/J/K/L | 포커스 이동 (vim 키, nvim 연습 겸) |
 | Super+Shift+H/J/K/L | 창 위치 바꾸기 |
@@ -15,7 +17,7 @@
 
 ## 초안 (아직 미적용)
 **실행·시스템**: Super+Space 런처 · Super+E 파일 · Super+V 클립보드 · Super+N 알림 센터 ·
-Super+Escape 잠금 · Super+Shift+Escape 전원 메뉴(적용) · Super+Shift+S/Print 영역 스크린샷 · Shift+Print 전체 ·
+Super+Escape 잠금 · Super+Shift+Escape 전원 메뉴(적용) · 캡처(위 "이미 적용") ·
 Super+Shift+C 설정 다시 읽기 · Super+Shift+D GTK 라이트/다크
 
 **창**: Super+Q·Alt+F4 닫기 · Super+방향키 포커스(HJKL과 같은 동작) · Super+Shift+방향 창 위치 · Super+Ctrl+방향 크기 ·

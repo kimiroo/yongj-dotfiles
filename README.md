@@ -95,6 +95,7 @@ desktop-baseline/
 |---|---|---|
 | fuzzel-spotlight | `stow/fuzzel-spotlight/` (링크 `~/.config/fuzzel-spotlight`) | 시제품. 앱 런처 + `f 검색어` 파일 검색(plocate 색인, systemd 타이머) |
 | cliphist-paste | `stow/cliphist-paste/` (링크 `~/.config/cliphist-paste`) | 시제품. 윈도우 Win+V처럼 클립보드 기록에서 골라 바로 붙여넣기(cliphist + fuzzel + wtype) |
+| screenshot | `stow/screenshot/` (`~/.config/screenshot`) | 캡처: Super+Shift+S 선택 창(자유/창/모니터/전체), Super+PrtScr 모니터 저장+복사, PrtScr 모니터 복사 |
 | power | `stow/power/` (`~/.config/power`) | 잠금·로그아웃·절전·재부팅·종료. Waybar 전원 버튼 팝업 + fuzzel 항목(로그인 때 가능한 것만 생성) |
 | caffeine | `stow/caffeine/` (`~/.config/caffeine`) | 잠들지 않게(mugcup 리눅스판). 무기한/프리셋/직접 입력/시각까지, 화면도 켜두기. Waybar 컵 아이콘 + 팝업 + CLI |
 
@@ -427,13 +428,14 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 카페인: 패널, 우클릭 토글, `1m` 타이머 끝 알림, 켠 채 10분 넘겨도 안 잠기는지
 - [ ] GTK 테마: 라이트/다크 전환 시 GTK3·GTK4 앱 색과 직각, Firefox(재시작 후) 색
 - [ ] Alt+Tab 이름표: 두 줄(제목 + 앱 ID)이 다 보이는지(높이 52)
+- [ ] 캡처: Super+Shift+S 선택 창 4가지(자유 선택 드래그·창 클릭), 알림 Open 버튼, PrtScr 클립보드
 - [ ] 잠금 화면(gtklock, Baseline-dark) 모양
 - [ ] 모니터 절전에서 깨어난 뒤 배치 유지(kanshi 프로필)
 - [ ] 로그인 직후 `power init` 실행됨(fuzzel에 전원 항목 5개)
 - [ ] Steam/Proton 게임 창(Star Rail 등)이 혼자 떠 있는지 — 트레이 창 문제(아래 Wine 트레이) 해결 후 다시 보기
 
 ### 6.2 남은 할 일
-- [ ] **단축키 전체 정리** (초안: docs/keybindings.md) — 지금은 가운데 클릭 제거, Super+T/Enter 터미널, Super+F 전체 화면, Super+(Shift+)HJKL 포커스/이동, Super+Shift+Escape 전원 메뉴만 적용
+- [ ] **단축키 전체 정리** (초안: docs/keybindings.md) — 지금은 가운데 클릭 제거, Super+T/Enter 터미널, Super+F 전체 화면, Super+(Shift+)HJKL 포커스/이동, Super+Shift+Escape 전원 메뉴, 캡처(Super+Shift+S, (Super+)PrtScr)만 적용
 - [ ] **로그인 화면 GDM → greetd + gtkgreet** (sudo, 재부팅). 패키지 `greetd greetd-selinux gtkgreet cage`(전부 fedora).
   설정은 모듈로, 실패 시 되돌리기(Ctrl+Alt+F3 → `systemctl disable greetd && systemctl enable gdm`)를 문서에.
   확인: Mango 세션 시작·한글 입력·키링 잠금 해제(PAM). 선택 근거·후보 비교는 아래 "결정 기록"

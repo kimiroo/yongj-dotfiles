@@ -129,8 +129,9 @@ def label(text="", *classes, xalign=0.0):
 
 
 class Popup:
-    """Overlay window with `panel` at the top: corner="left"/"right", or "cursor" =
-    horizontally centered under the mouse (i.e. under the bar item that was clicked)."""
+    """Overlay window with `panel` at the top: corner="left"/"right", "cursor" =
+    horizontally centered under the mouse (i.e. under the bar item that was clicked),
+    or "top" = top center of the monitor under the mouse (e.g. the screenshot chooser)."""
 
     def __init__(self, name, panel, corner="right", css=""):
         global CURRENT
@@ -161,8 +162,13 @@ class Popup:
         frame.get_style_context().add_class("panel")
         frame.add(panel)
         holder.add(frame)
-        holder.set_halign(Gtk.Align.END if corner == "right" else Gtk.Align.START)
+        holder.set_halign({"right": Gtk.Align.END, "top": Gtk.Align.CENTER}.get(corner, Gtk.Align.START))
         holder.set_valign(Gtk.Align.START)
+        if corner == "top":
+            mon, _x = cursor()
+            if mon is not None:
+                GtkLayerShell.set_monitor(win, mon)
+            holder.set_margin_top(8)
         if corner == "cursor":
             mon, x = cursor()
             if mon is not None:
