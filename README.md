@@ -434,7 +434,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] Steam/Proton 게임 창(Star Rail 등)이 혼자 떠 있는지 — 트레이 창 문제(아래 Wine 트레이) 해결 후 다시 보기
 
 ### 6.2 남은 할 일
-- [ ] **단축키 전체 정리** (초안: docs/keybindings.md) — 지금은 가운데 클릭 제거, Super+T/Enter 터미널, Super+D 바탕화면 보기만 적용
+- [ ] **단축키 전체 정리** (초안: docs/keybindings.md) — 지금은 가운데 클릭 제거, Super+T/Enter 터미널, Super+D 바탕화면 보기, Super+F 전체 화면만 적용
 - [ ] **로그인 화면 GDM → greetd + gtkgreet** (sudo, 재부팅). 패키지 `greetd greetd-selinux gtkgreet cage`(전부 fedora).
   설정은 모듈로, 실패 시 되돌리기(Ctrl+Alt+F3 → `systemctl disable greetd && systemctl enable gdm`)를 문서에.
   확인: Mango 세션 시작·한글 입력·키링 잠금 해제(PAM). 선택 근거·후보 비교는 아래 "결정 기록"

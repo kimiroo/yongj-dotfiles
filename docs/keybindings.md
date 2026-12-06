@@ -7,6 +7,7 @@
 | 키 | 동작 |
 |---|---|
 | Super+T, Super+Enter | 터미널 (Ghostty) — Super+T는 Hyprland 때 습관 |
+| Super+F | 전체 화면 토글 (i3) |
 | Super+D | 바탕화면 보기 (윈도우식, 다시 누르면 복귀) — `stow/show-desktop` |
 | (마우스 가운데 클릭) | 앱에 돌려줌 (예전: 창 최대화) |
 
@@ -16,7 +17,7 @@ Super+L 잠금 · Super+Escape 전원 메뉴 · Super+Shift+S/Print 영역 스�
 Super+Shift+C 설정 다시 읽기 · Super+Shift+D GTK 라이트/다크
 
 **창**: Super+Q·Alt+F4 닫기 · Super+방향키/HJK(L) 포커스 · Super+Shift+방향 창 위치 · Super+Ctrl+방향 크기 ·
-Super+F 전체 화면 · Super+Up 최대화 · Super+Down 최소화 · Super+Shift+Space 띄우기/타일 ·
+Super+Up/Down 위아래 포커스(방향키 체계) · Super+Shift+Space 띄우기/타일 ·
 Super+W 레이아웃 바꾸기 · Super+−/Super+Shift+− 스크래치패드 · Alt+Tab 창 전환 · Super+Tab 오버뷰
 
 **태그·모니터**: Super+1~9 가기 · Super+Shift+1~9 창 보내기 · Super+Ctrl+←/→ 이전/다음 태그 ·
@@ -27,5 +28,5 @@ Super+,/. 모니터 포커스 · Super+Shift+,/. 창을 옆 모니터로
 ## 정할 것
 1. Super+L: 잠금(윈도우) vs 오른쪽 포커스(i3 HJKL). 추천: 잠금, 포커스는 방향키 위주
 2. ~~Super+D~~ → 바탕화면 보기로 결정·적용(12-06)
-3. Super+Up/Down: 최대화/최소화(윈도우) vs 포커스 이동(i3)
+3. ~~Super+Up/Down~~ → 포커스 이동(i3)으로. 최소화는 작업 표시줄이 없어 되살리기 불편 → 안 씀. 전체 화면은 Super+F(적용, 12-06)
 4. 지금 쓰는 키 중 남길 것 (Alt+Enter 터미널, Alt+방향 포커스 등)
