@@ -2,6 +2,8 @@
 // Enter = run. Apps you start often come first (counts in ~/.local/state/quickshell/launcher.json).
 // Files: start with "f " or "`" -> search the file indexes of ~/.config/fuzzel-spotlight (plocate, kept fresh by
 // its timers; `spotlight --search-typed`). Enter = open, Ctrl+Enter = open the folder it is in.
+// Power: Lock, Log out, Suspend, ... (PowerActions.qml, same icons as the power menu) are found like apps
+// ("reboot", "shutdown", "sleep"); not listed while the box is empty.
 // Calculator: a math expression ("12*3.5", "(1+2)^3", "2^10 % 7", "sqrt(2)", "=pi*2") -> its result as the first
 // row; Enter / click = copy the result. + - * / % ^ ( ), sqrt, pi, e; no eval (own parser, below).
 // Keys: Up/Down (also Ctrl+K/J, Tab/Shift+Tab), PageUp/PageDown, Enter, Esc (closes, shell.qml).
@@ -62,9 +64,14 @@ ColumnLayout {
         const q = query;
         const byUse = (a, b) => used(b) - used(a) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
         if (q === "") return apps.slice().sort(byUse).map(e => ({ kind: "app", entry: e }));
-        return apps.map(e => ({ e, r: rank(e, q) })).filter(x => x.r >= 0)
-            .sort((a, b) => a.r - b.r || byUse(a.e, b.e))
-            .map(x => ({ kind: "app", entry: x.e }));
+        // power actions ranked like apps (name = label, keywords = the search words); apps win ties
+        const power = PowerActions.available.map(a => ({ kind: "power", action: a, name: a.label,
+            r: rank({ name: a.label, genericName: "", keywords: [], id: PowerActions.text(a) }, q) }));
+        return apps.map(e => ({ kind: "app", entry: e, name: e.name, r: rank(e, q) }))
+            .filter(x => x.r >= 0)
+            .sort((a, b) => a.r - b.r || byUse(a.entry, b.entry))
+            .concat(power.filter(x => x.r >= 0))
+            .sort((a, b) => a.r - b.r);       // stable: within a rank, apps (by use) then power
     }
 
     // ---- files ----
@@ -143,7 +150,9 @@ ColumnLayout {
 
     function launch(r, folder) {
         if (!r) return;
-        if (r.kind === "calc") {
+        if (r.kind === "power") {
+            PowerActions.run(r.action.id);
+        } else if (r.kind === "calc") {
             Quickshell.execDetached(["wl-copy", "--", r.value]);
         } else if (r.kind === "app") {
             const e = r.entry;
@@ -199,12 +208,15 @@ ColumnLayout {
             required property var modelData
             required property int index
             width: list.width
-            text: modelData.kind === "app" ? modelData.entry.name : modelData.kind === "calc" ? "= " + modelData.value : modelData.name
+            text: modelData.kind === "app" ? modelData.entry.name : modelData.kind === "calc" ? "= " + modelData.value
+                  : modelData.kind === "power" ? modelData.action.label : modelData.name
             maxTextWidth: modelData.kind === "app" ? 300 : 280
             iconSource: modelData.kind === "app" ? Quickshell.iconPath(modelData.entry.icon, true) : ""
             iconSlot: modelData.kind === "app"
-            glyph: modelData.kind === "file" ? (modelData.dir ? "" : "") : modelData.kind === "calc" ? "\uf1ec" : ""
-            trail: modelData.kind === "file" ? modelData.where : modelData.kind === "calc" ? "Enter = copy"
+            danger: modelData.kind === "power" && modelData.action.danger
+            glyph: modelData.kind === "file" ? (modelData.dir ? "" : "") : modelData.kind === "calc" ? "\uf1ec"
+                 : modelData.kind === "power" ? modelData.action.glyph : ""
+            trail: modelData.kind === "file" ? modelData.where : modelData.kind === "calc" ? "Enter = copy" : modelData.kind === "power" ? "Power"
                    : modelData.entry.genericName !== modelData.entry.name ? (modelData.entry.genericName || "") : ""
             trailMaxWidth: 260
             keyHighlight: index === l.sel

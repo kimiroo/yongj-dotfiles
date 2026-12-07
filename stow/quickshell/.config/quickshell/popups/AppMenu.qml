@@ -1,7 +1,8 @@
 // App menu (top-left, under the bar), MATE / context-menu style: a menu of categories; hovering one
 // opens its apps as a separate menu right next to it (top aligned with that row). No animation.
 // Typing searches every app (the results replace the categories). Keys: Up/Down, Right/Enter = into the
-// submenu, Left = back, Enter = launch. `open app-menu <Category>` opens with that submenu shown.
+// submenu, Left = back, Enter = launch. The last row is "Power" (Lock ... Power off, PowerActions.qml - same
+// icons as the power menu); search finds those too. `open app-menu <Category>` opens with that submenu shown.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -59,8 +60,13 @@ Item {
     readonly property var mainItems: query !== ""
         ? apps.filter(e => (e.name + " " + e.genericName + " " + e.keywords).toLowerCase().includes(query))
               .map(e => ({ kind: "app", entry: e }))
+              .concat(PowerActions.available.filter(a => PowerActions.text(a).includes(query)).map(a => ({ kind: "power", action: a })))
         : categories.filter(c => groups[c[0]]).map(c => ({ kind: "cat", key: c[0], label: c[1] }))
-    readonly property var subItems: query === "" && openCat !== "" ? (groups[openCat] || []) : []
+              .concat([{ kind: "cat", key: "Power", label: "Power" }])
+    // submenu rows: { entry } for apps, { action } for power
+    readonly property var subItems: query === "" && openCat !== ""
+        ? (openCat === "Power" ? PowerActions.available.map(a => ({ action: a })) : (groups[openCat] || []).map(e => ({ entry: e })))
+        : []
 
     onQueryChanged: { openIndex = -1; inSub = false; mainSel = query !== "" ? 0 : -1; }
     onArgChanged: if (arg !== "") Qt.callLater(() => { const i = mainItems.findIndex(x => x.key === arg); if (i >= 0) openAt(i); })
@@ -72,7 +78,8 @@ Item {
         subSel = -1;
         subList.positionViewAtBeginning();
     }
-    function launch(entry) { entry.execute(); done(); }
+    // an app entry, or { action } for a power row
+    function launch(x) { if (x.action) PowerActions.run(x.action.id); else x.execute(); done(); }
     // app icon, or none (blank space) when Qt's icon theme has no such icon: a missing icon would be drawn
     // as a pink/black checker board (e.g. the power entries use Adwaita names that only exist as -symbolic)
     function icon(name) { return Quickshell.iconPath(name, true); }
@@ -97,8 +104,8 @@ Item {
                    && mainItems[mainSel]?.kind === "cat") {
             openAt(mainSel); inSub = true; subSel = 0;
         } else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) {
-            const it = inSub ? { entry: subItems[subSel] } : mainItems[mainSel];
-            if (it && it.entry) launch(it.entry);
+            const it = inSub ? subItems[subSel] : mainItems[mainSel];
+            if (it && (it.entry || it.action)) launch(it.entry || it);
         } else if (e.key === Qt.Key_Left && inSub) {
             inSub = false; subSel = -1;
         } else return;
@@ -134,9 +141,11 @@ Item {
                 MenuRow {
                     required property var modelData
                     required property int index
-                    text: modelData.kind === "app" ? modelData.entry.name : modelData.label
+                    text: modelData.kind === "app" ? modelData.entry.name : modelData.kind === "power" ? modelData.action.label : modelData.label
                     iconSource: modelData.kind === "app" ? menu.icon(modelData.entry.icon) : ""
                     iconSlot: modelData.kind === "app"
+                    glyph: modelData.kind === "power" ? modelData.action.glyph : ""
+                    danger: modelData.kind === "power" && modelData.action.danger
                     maxTextWidth: 180
                     trail: modelData.kind === "cat" ? "›" : ""
                     // the open category is lit only while no other row is hovered (the hovered row lights at once)
@@ -153,7 +162,8 @@ Item {
                         if (modelData.kind !== "cat") return;
                         menu.openAt(index);
                     }
-                    onClicked: modelData.kind === "app" ? menu.launch(modelData.entry) : menu.openAt(index)
+                    onClicked: modelData.kind === "app" ? menu.launch(modelData.entry)
+                             : modelData.kind === "power" ? menu.launch(modelData) : menu.openAt(index)
                 }
             }
             Note { visible: menu.mainItems.length === 0; text: "No apps found" }
@@ -187,13 +197,15 @@ Item {
                 required property var modelData
                 required property int index
                 width: subList.width
-                text: modelData.name
-                iconSource: menu.icon(modelData.icon)
-                iconSlot: true
+                text: modelData.entry ? modelData.entry.name : modelData.action.label
+                iconSource: modelData.entry ? menu.icon(modelData.entry.icon) : ""
+                iconSlot: !!modelData.entry
+                glyph: modelData.action ? modelData.action.glyph : ""
+                danger: !!modelData.action && modelData.action.danger
                 maxTextWidth: 200
                 keyHighlight: menu.inSub && index === menu.subSel
                 onHoveredChanged: if (hovered) { menu.inSub = true; menu.subSel = index; }
-                onClicked: menu.launch(modelData)
+                onClicked: menu.launch(modelData.entry || modelData)
             }
         }
     }

@@ -491,7 +491,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] GTK 테마: 라이트/다크 전환 시 GTK3·GTK4 앱 색과 직각, Firefox(재시작 후) 색
 - [ ] 잠금 화면(Quickshell, 12-07): Super+Esc → 클릭/키 → 비밀번호 틀림 "Wrong password" → 맞으면 풀림, 두 모니터 다 덮임, 10분 자동 잠금·절전 전 잠금
 - [ ] 모니터 절전에서 깨어난 뒤 배치 유지(kanshi 프로필)
-- [ ] 로그인 직후 `power init` 실행됨(런처에서 "reboot" 등 전원 항목이 찾아짐)
+- [ ] 로그인 직후 `power init` 실행됨(런처에서 "reboot" 등 전원 항목이 찾아짐, 앱 메뉴 맨 아래 Power)
 - [ ] Wine/Proton 트레이: 다리 프로그램 자기 창이 4번 태그에 깔리던 문제 → 특수 태그 0에 숨기는 규칙(12-06, 가짜 아이콘으로 확인).
   Alt+Tab 목록에 `wine-sni-bridge`가 끼는지 확인. 주의: 게임 실행 중에 다리를 재시작하면 Wine이 다시 붙지 않고 옛 작은 창을 띄움 → 게임 재시작
 - [ ] Wine/Proton 트레이(`stow/wine-sni-bridge`): 카카오톡·넥슨 NGS 아이콘이 따로 큰 창 대신 Waybar 트레이에 뜨는지, 좌/우클릭 동작, 아이콘 색
