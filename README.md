@@ -288,7 +288,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 | Shift+Print | 전체 화면(두 모니터) 캡처 | 위와 같음, 영역 선택 없이 |
 | Super+Esc | 지금 잠금 | `~/.config/quickshell/scripts/lock` |
 | Super+Q, Alt+F4 | 창 닫기 | `killclient` |
-| Super+E | 파일 관리자 | `nautilus --new-window` |
+| Super+E | 파일 관리자 | yazi(새 Ghostty 창, `stow/yazi`) |
 | 볼륨 올림/내림 | 5%씩, 최대 100% | `wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+` |
 | 음소거 / 마이크 음소거 | 토글 | `wpctl set-mute @DEFAULT_AUDIO_SINK@/SOURCE@ toggle` |
 | 재생/다음/이전 | 재생 중인 앱 제어 | `playerctl play-pause/next/previous` |
@@ -536,7 +536,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   암호를 매번 묻는 VPN은 미지원
 - [x] **zsh 설정**(12-07): 순수 zsh + Starship 설치·링크, 기본 셸 zsh(`chsh`), 시작 0.04초. [stow/zsh/README.md](stow/zsh/README.md)
 - [ ] 다시 로그인 후 새 Ghostty 창이 zsh로 열리는지(세션의 `$SHELL`이 로그인 때 정해짐), Tab 완성·Ctrl+R·제안·venv 자동
-- [ ] 새 설치용 앱 목록: 셸/WM 12-07 갱신([docs/apps.md](docs/apps.md)), 남은 결정: nautilus, 설치 이미지, android-tools·gcc-c++·cmake·python3-devel 용도
+- [ ] 새 설치용 앱 목록: 셸/WM 12-07 갱신([docs/apps.md](docs/apps.md)), 결정됨(12-07): 파일 관리자 yazi, 새 설치는 최소 설치 또는 NixOS, android-tools만 남김, MTP·SMB = gvfs
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
 - [x] git 원격 저장소(12-07): https://github.com/kimiroo/yongj-dotfiles (공개). 비밀(WireGuard 설정·키 등)은 절대 넣지 않음
 - [x] Hibernate 준비(12-07): 디스크 스왑파일 32G(`/swap`, btrfs 서브볼륨, SELinux swapfile_t) + dracut resume, `CanHibernate=yes`, 런처·메뉴에 Hibernate 생김

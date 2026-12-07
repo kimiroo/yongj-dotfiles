@@ -76,8 +76,10 @@ sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
 
 | 패키지 | 지금 상태 | 판단할 것 |
 |---|---|---|
-| nautilus | Workstation 기본 | 파일 관리자. 다른 걸 쓸지 |
-| 설치 이미지 | Fedora Workstation(GNOME)에서 시작 | 새 설치도 Workstation으로 할지, 최소 설치에서 시작할지 |
+| 설치 이미지 | Fedora Workstation(GNOME)에서 시작 | 새 설치는 **최소 설치 또는 NixOS** 예정(12-07). 최소 설치면 이 목록의 "Workstation 기본" 표시된 것도 직접 설치 |
+
+정한 것(12-07): 파일 관리자 = yazi(`stow/yazi`, nautilus 대신 — 지우기: `sudo dnf remove nautilus`).
+휴대폰·공유 폴더: `gvfs gvfs-mtp gvfs-smb`(yazi에서 `gio mount`로 연결한 폴더를 엶), SMB를 시스템에 붙일 때는 `cifs-utils`, `smbclient` 명령은 `samba-client`.
 
 지운 것(12-07): swaylock·gtklock(잠금은 Quickshell만, 죽으면 `scripts/lock`이 재시작), gtkgreet(그리터가 Quickshell로 바뀜). 안 쓰는 설정 파일도 저장소에서 지움(git 기록에 남음).
 
@@ -90,15 +92,17 @@ sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
 | steam | RPM Fusion nonfree steam (같은 "타사 저장소") | |
 | Bottles (`com.usebottles.bottles`) | Flathub | 카카오톡 등 Wine 앱 |
 | neovim, gh, htop, btop | Fedora | |
+| android-tools | Fedora | adb·fastboot(Android platform-tools)만 필요할 때 |
+| gvfs, gvfs-mtp, gvfs-smb, cifs-utils, samba-client | Fedora (Workstation 기본) | 휴대폰(MTP)·SMB 공유 폴더 (`stow/yazi` README) |
 | podman, toolbox | Fedora (Workstation 기본) | |
 
 ```sh
 sudo dnf config-manager setopt google-chrome.enabled=1 rpmfusion-nonfree-steam.enabled=1
-sudo dnf install google-chrome-stable steam neovim gh htop btop
+sudo dnf install google-chrome-stable steam neovim gh htop btop android-tools gvfs gvfs-mtp gvfs-smb cifs-utils samba-client
 flatpak install flathub com.usebottles.bottles
 ```
 
-용도 확인 필요: `android-tools python3-devel gcc-c++ cmake`(12-06 한 번에 설치, 무엇 때문이었는지 기록 없음).
+`python3-devel gcc-c++ cmake`는 12-06 기기 개조 작업용으로 잠깐 설치한 것 — 목록에서 뺌.
 
 
 ### Steam 게임: 포커스를 잃으면 다시 로딩하는 게임 (블루 아카이브, 12-07)
