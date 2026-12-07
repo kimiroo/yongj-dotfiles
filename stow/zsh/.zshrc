@@ -36,8 +36,16 @@ WORDCHARS=''
 ZCACHE="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 [[ -d $ZCACHE ]] || mkdir -p "$ZCACHE"
 autoload -Uz compinit
-# full check (compaudit) at most once a day, otherwise trust the dump: -C is the fast path
-if [[ -n $ZCACHE/zcompdump(#qN.mh+24) ]]; then compinit -d "$ZCACHE/zcompdump"; else compinit -C -d "$ZCACHE/zcompdump"; fi
+# full check (compaudit) at most once a day, otherwise trust the dump: -C is the fast path.
+# (#q...) = glob qualifier "modified over 24 h ago": needs extended_glob, hence the function with local options
+() {
+  emulate -L zsh -o extended_glob
+  if [[ ! -s $ZCACHE/zcompdump || -n $ZCACHE/zcompdump(#qN.mh+24) ]]; then
+    compinit -d "$ZCACHE/zcompdump"
+  else
+    compinit -C -d "$ZCACHE/zcompdump"
+  fi
+}
 zstyle ':completion:*' menu select                                  # Tab twice = pick from a list with arrows
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'   # ignore case, then partial words
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
@@ -48,6 +56,7 @@ zstyle ':completion:*' cache-path "$ZCACHE/compcache"
 
 # CLIs that print their own zsh completion: run them at most once a day (each run forks the CLI), source the copy
 _completion_cache() {
+  setopt local_options extended_glob
   local file="$ZCACHE/$1"; shift
   if [[ ! -s $file || -n $file(#qN.mh+24) ]]; then "$@" >| "$file" 2>/dev/null; fi
   [[ -s $file ]] && source "$file"

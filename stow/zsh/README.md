@@ -29,5 +29,5 @@ chsh -s /usr/bin/zsh        # 기본 셸 바꾸기(비밀번호 물음). 다시 
 되돌리기: `chsh -s /bin/bash`. `.bashrc`는 그대로 둠.
 
 ## 확인
-- 시작 시간: `time zsh -i -c exit` (순수 zsh + 플러그인이면 0.1초 안쪽 예상)
+- 시작 시간: `time zsh -i -c exit` → 0.04초(12-07 측정; 같은 구성에 캐시 검사가 안 먹으면 0.17초였음)
 - 자동완성 다시 만들기: `rm -rf ~/.cache/zsh` 후 새 터미널
