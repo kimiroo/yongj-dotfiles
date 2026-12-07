@@ -8,11 +8,11 @@ Order (12-07): title → **system** (OS, Kernel, Uptime) → **hardware** (CPU, 
 Blank lines between the groups, keys aligned. Left out of the default list: Host (only the board name),
 Packages (the count of everything installed says little), Theme, Cursor (fixed by this repo), Locale.
 
-Look (12-07): `user@host`, a blank line, then the groups in bold cyan (`user@host` cyan too) with their items indented two spaces as a
-tree (gray `├─` / `└─`), item names blue, values aligned, no icons. Tried and dropped: Nerd icons per line, a
-line down the left, tree lines from `user@host` (all busier). Bright colors only (`94` blue for items,
-`96` cyan for user@host and groups): with Ghostty's `bold-is-bright`, bold and plain blue were two different blues. The logo and the two-row color palette
-are fastfetch's own (kept: the iconic part).
+Look (12-07): `user@host`, a blank line, then the groups in bold bright blue (`94`, user@host too); items
+indented two spaces as a tree (`├─` / `└─`), item names and tree lines gray, values in the normal (white) text
+color; no icons. Tried and dropped: Nerd icons per line, a line down the left, tree lines from `user@host`,
+cyan group names, blue item names. `94`, not `34`: with Ghostty's `bold-is-bright`, bold `34` turns into a
+different blue. The logo and the two-row color palette are fastfetch's own (kept: the iconic part).
 
 Install: `stow -d ~/.config/desktop-baseline/stow -t ~ fastfetch`. Try changes: `fastfetch` (no restart).
 Modules: `fastfetch --list-modules`; format fields: `fastfetch -h <module>-format`.
