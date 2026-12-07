@@ -79,12 +79,12 @@ RowLayout {
             Layout.topMargin: 4
             spacing: 4
             Repeater {
-                model: [["", "prev", 14], [p.player?.isPlaying ? "" : "", "play", 18], ["", "next", 14]]
+                model: [["", "prev", 16], [p.player?.isPlaying ? "" : "", "play", 20], ["", "next", 16]]
                 Text {
                     required property var modelData
                     text: modelData[0]
                     leftPadding: 12; rightPadding: 12; topPadding: 6; bottomPadding: 6
-                    font.family: Theme.icons; font.weight: 900; font.pixelSize: modelData[2]
+                    font.family: Theme.icons; font.pixelSize: modelData[2]
                     color: ctl.containsMouse ? Theme.accent : Theme.fg
                     MouseArea {
                         id: ctl

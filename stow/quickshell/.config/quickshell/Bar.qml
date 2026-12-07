@@ -13,7 +13,6 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
 import Quickshell.Bluetooth
 import qs
-import qs.components as C
 
 PanelWindow {
     id: bar
@@ -35,8 +34,7 @@ PanelWindow {
         id: seg
         property string glyph: ""
         property string glyphFamily: Theme.icons
-        property int glyphSize: 14
-        property var glyphIcon: null      // a drawn icon (Icons.qml) instead of a font glyph, glyphSize tall
+        property int glyphSize: Theme.iconSize
         property string label: ""
         property bool mono: false
         property color tint: Theme.fg
@@ -56,19 +54,11 @@ PanelWindow {
             x: seg.padL
             anchors.verticalCenter: parent.verticalCenter
             spacing: seg.gap
-            C.PathIcon {
-                visible: seg.glyphIcon !== null
-                anchors.verticalCenter: parent.verticalCenter
-                icon: seg.glyphIcon
-                size: seg.glyphSize
-                color: seg.tint
-                cutColor: Theme.bg
-            }
             Text {
                 visible: seg.glyph !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 text: seg.glyph
-                font.family: seg.glyphFamily; font.weight: 900; font.pixelSize: seg.glyphSize
+                font.family: seg.glyphFamily; font.pixelSize: seg.glyphSize
                 color: seg.tint
             }
             Text {
@@ -166,8 +156,8 @@ PanelWindow {
             readonly property var players: Mpris.players.values.filter(x => !x.dbusName.includes("playerctld"))
             readonly property var player: players.find(x => x.isPlaying) || players[0] || null
             visible: player !== null
-            glyph: !player ? "" : player.isPlaying ? "" : player.playbackState === MprisPlaybackState.Paused ? "" : ""
-            glyphSize: 12
+            glyph: !player ? "" : player.isPlaying ? "" : player.playbackState === MprisPlaybackState.Paused ? "" : ""
+            glyphSize: 14
             gap: 11
             label: player ? bar.cut([player.trackTitle, player.trackArtist].filter(s => s).join(" - "), 30) : ""
             padL: 10; padR: 10
@@ -239,18 +229,18 @@ PanelWindow {
         Seg {
             readonly property var c: BarData.caffeine
             readonly property bool on: ["timer", "until", "indefinite"].includes(c?.class ?? "")
-            glyph: ""; label: c?.text ?? ""
+            glyph: ""; label: c?.text ?? ""
             tint: on ? Theme.accent : Theme.fg
             onClicked: bar.openPopup("caffeine", "")
             onRightClicked: Quickshell.execDetached([BarData.home + "/.config/caffeine/caffeine", "right-click"])
         }
         Seg {
-            glyph: BarData.dark ? "\uf186" : "\uf185"; glyphSize: 13   // moon / sun = GTK dark / light
+            glyph: BarData.dark ? "\ue330" : "\ue472"   // moon / sun = GTK dark / light
             onClicked: Quickshell.execDetached([BarData.home + "/.config/gtk-mode/gtk-mode", "toggle"])
         }
         // displays (like Twinkle Tray): brightness per monitor, turn off. Scroll = all monitors +-5
         Seg {
-            glyph: "\ue163"; glyphSize: 13   // monitor
+            glyph: "\ue32e"   // monitor
             onClicked: bar.openPopup("display", "")
             onWheel: d => Quickshell.execDetached([BarData.home + "/.config/quickshell/scripts/display", "step", d > 0 ? "+5" : "-5"])
         }
@@ -258,7 +248,7 @@ PanelWindow {
             readonly property var adapter: Bluetooth.defaultAdapter
             readonly property var conn: adapter ? adapter.devices.values.filter(x => x.connected) : []
             visible: adapter !== null
-            glyphIcon: Icons.bluetooth; glyphSize: 16; gap: 8   // drawn (Icons.qml): Font Awesome's cut-out B smudged
+            glyph: "\ue0da"; gap: 6
             label: conn.length ? conn[0].name : ""
             tint: !adapter?.enabled ? Theme.muted : conn.length ? Theme.accent : Theme.fg
             onClicked: bar.openPopup("bluetooth", "")
@@ -266,19 +256,19 @@ PanelWindow {
         }
         Sep {}
         Seg {
-            glyph: ""; label: bar.st ? bar.pad(bar.st.cpu, 3) + "%" : ""; mono: true; padL: 10; padR: 6
+            glyph: ""; label: bar.st ? bar.pad(bar.st.cpu, 3) + "%" : ""; mono: true; padL: 10; padR: 6
             onClicked: bar.openPopup("sysinfo", "cpu")
         }
         Sep {}
         Seg {
             visible: bar.st?.gpu !== null
-            glyphIcon: Icons.gpu; glyphSize: 14   // drawn (Icons.qml)
+            glyph: "\ue612"   // graphics card
             label: bar.st ? bar.pad(bar.st.gpu ?? "", 3) + "%" : ""; mono: true; padL: 6; padR: 6
             onClicked: bar.openPopup("sysinfo", "gpu")
         }
         Sep { visible: bar.st?.gpu !== null }
         Seg {
-            glyphIcon: Icons.ram; glyphSize: 14; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
+            glyph: "\ue9c4"; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
             onClicked: bar.openPopup("sysinfo", "mem")
         }
         Sep {}
@@ -288,10 +278,8 @@ PanelWindow {
             property bool showIp: false
             readonly property var n: bar.st?.net ?? null
             readonly property bool up: n && (n.kind === "ethernet" || n.kind === "wifi")
-            // wired (and the IP view) = drawn Ethernet socket (Icons.qml), Wi-Fi, or a broken link when down
-            glyphIcon: up && (showIp || n.kind !== "wifi") ? Icons.ethernet : null
-            glyph: glyphIcon ? "" : !n ? "" : n.kind === "wifi" ? "\uf1eb" : "\uf127"
-            glyphSize: 14
+            // wired (and the IP view) = network, Wi-Fi, or network-slash when down
+            glyph: !n ? "" : up && (showIp || n.kind !== "wifi") ? "\uedde" : n.kind === "wifi" ? "\ue4ea" : "\ueddc"
             gap: 7
             label: !up ? "" : showIp ? n.ip : "↓" + bar.pad(bar.rate(n.rx), 5) + " ↑" + bar.pad(bar.rate(n.tx), 5)
             mono: true; padL: 6; padR: 6
@@ -306,7 +294,7 @@ PanelWindow {
             readonly property real vol: sink?.audio?.volume ?? 0
             readonly property bool muted: sink?.audio?.muted ?? false
             PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
-            glyph: muted ? "" : vol < 0.34 ? "" : vol < 0.67 ? "" : ""
+            glyph: muted ? "" : vol < 0.34 ? "" : vol < 0.67 ? "" : ""
             label: muted ? " mute" : bar.pad(Math.round(vol * 100), 3) + "%"
             mono: true; padL: 6; padR: 10
             tint: muted ? Theme.urgent : Theme.fg
@@ -323,14 +311,14 @@ PanelWindow {
         }
         Seg {
             // notifications (Notifs.qml): count; slashed bell = Do not disturb. Right-click = DND on/off
-            glyph: Notifs.dnd ? "" : ""; gap: 5
+            glyph: Notifs.dnd ? "" : ""; gap: 5
             label: Notifs.count > 0 ? String(Notifs.count) : ""
             tint: Notifs.count > 0 ? Theme.accent : Theme.fg
             onClicked: bar.openPopup("notifications", "")
             onRightClicked: Notifs.setDnd(!Notifs.dnd)
         }
         Seg {
-            glyph: ""; tint: Theme.accent; padL: 12; padR: 12; hoverBg: true
+            glyph: ""; tint: Theme.accent; padL: 12; padR: 12; hoverBg: true
             onClicked: bar.openPopup("power", "")
         }
     }

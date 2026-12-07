@@ -32,7 +32,8 @@ sudo dnf copr enable scottames/ghostty
 | 패키지 | 용도 | 비고 |
 |---|---|---|
 | quickshell | 셸 UI: 바·팝업·런처·클립보드 창·알림·잠금 화면 (`stow/quickshell`) | 12-07부터. waybar·fuzzel·SwayNotificationCenter 대체 |
-| fontawesome-7-free-fonts | 바 아이콘 글꼴 | |
+| texlive-phosphoricons | 셸 아이콘 글꼴(Phosphor Fill; Quickshell이 파일을 직접 읽음, `Theme.qml`) | 12-07부터. TeX 패키지지만 TTF가 들어 있는 공식 패키지 |
+| fontawesome-7-free-fonts | 옛 바 아이콘 글꼴(12-07 Phosphor로 바꿈) | 확인 후 지워도 됨 |
 | wlrctl | 로그인 화면에서 마우스를 주 모니터 가운데로 | |
 | ddcutil | 모니터 밝기(DDC/CI, 바 디스플레이 팝업) | 선택 |
 | fcitx5, fcitx5-hangul, fcitx5-configtool, fcitx5-gtk, fcitx5-qt | 한글 입력 | |
@@ -49,7 +50,7 @@ sudo dnf copr enable scottames/ghostty
 
 ```sh
 sudo dnf install mangowm ghostty \
-  quickshell fontawesome-7-free-fonts wlrctl ddcutil \
+  quickshell texlive-phosphoricons wlrctl ddcutil \
   fcitx5 fcitx5-hangul fcitx5-configtool fcitx5-gtk fcitx5-qt \
   cliphist wl-clipboard wtype jq \
   grim slurp gtklock swayidle wlopm swaylock playerctl \

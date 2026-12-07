@@ -55,12 +55,12 @@ ColumnLayout {
         font.family: Theme.font; font.pixelSize: Theme.size; color: Theme.muted
     }
     MenuRow {
-        text: "Disabled"; glyph: "\uf186"   // moon (sleep). zzz (Nerd md-sleep) was too small next to the others
+        text: "Disabled"; glyph: "\ue330"   // moon (sleep). zzz (Nerd md-sleep) was too small next to the others
         current: !p.st.state
         onClicked: p.st.state ? p.act(["stop"]) : p.done()
     }
     MenuRow {
-        text: "Indefinite"; glyph: ""
+        text: "Indefinite"; glyph: ""
         current: p.st.state?.mode === "indefinite"
         onClicked: p.act(["start", "indefinite"])
     }
@@ -69,7 +69,7 @@ ColumnLayout {
         MenuRow {
             required property var modelData
             required property int index
-            text: p.human(modelData); glyph: ""
+            text: p.human(modelData); glyph: ""
             current: p.st.state?.mode === "timer" && p.st.state?.label === modelData
             onClicked: p.act(["start", "preset", String(index)])
         }
@@ -84,7 +84,7 @@ ColumnLayout {
     Sep {}
     MenuRow {
         text: "Keep screen on"
-        glyph: p.st.keep_display_on ? "" : ""
+        glyph: p.st.keep_display_on ? "" : ""
         glyphSlot: true
         onClicked: { const r = runC.createObject(p, { command: [p.caf, "display", "toggle"], done: () => p.status() }); r.running = true; p.error = ""; }
     }

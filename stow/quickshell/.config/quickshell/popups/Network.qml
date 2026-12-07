@@ -168,7 +168,7 @@ ColumnLayout {
             MenuRow {
                 text: modelData.ssid
                 maxTextWidth: 190
-                after: modelData.sec !== "" ? "" : ""
+                after: modelData.sec !== "" ? "" : ""
                 trail: p.busy[modelData.ssid] || ((modelData.inUse ? "Connected  " : modelData.saved && !modelData.auto ? "Manual  " : "")
                                                   + String(modelData.signal).padStart(3, " ") + "%")
                 trailMono: !p.busy[modelData.ssid]

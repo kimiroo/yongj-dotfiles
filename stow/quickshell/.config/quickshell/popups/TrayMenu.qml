@@ -47,7 +47,7 @@ Item {
                         readonly property var e: ld.modelData
                         text: menu.label(e.text)
                         iconSource: e.icon ?? ""
-                        glyph: e.buttonType !== QsMenuButtonType.None && e.checkState === Qt.Checked ? "" : ""
+                        glyph: e.buttonType !== QsMenuButtonType.None && e.checkState === Qt.Checked ? "" : ""
                         glyphSlot: e.buttonType !== QsMenuButtonType.None
                         muted: !e.enabled
                         trail: e.hasChildren ? "›" : ""

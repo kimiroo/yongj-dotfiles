@@ -22,12 +22,12 @@ ColumnLayout {
     property var caps: ({})
     // [action, label, glyph, capability (null = always), danger, key]
     readonly property var all: [
-        ["lock", "Lock", "", null, false, "L"],
-        ["logout", "Log out", "", null, false, "E"],
-        ["suspend", "Suspend", "", "Suspend", false, "S"],
-        ["hibernate", "Hibernate", "", "Hibernate", false, "H"],
-        ["reboot", "Reboot", "", "Reboot", true, "R"],
-        ["poweroff", "Power off", "", "PowerOff", true, "P"],
+        ["lock", "Lock", "", null, false, "L"],
+        ["logout", "Log out", "", null, false, "E"],
+        ["suspend", "Suspend", "", "Suspend", false, "S"],
+        ["hibernate", "Hibernate", "", "Hibernate", false, "H"],
+        ["reboot", "Reboot", "", "Reboot", true, "R"],
+        ["poweroff", "Power off", "", "PowerOff", true, "P"],
     ]
     readonly property var rows: all.filter(x => x[3] === null || caps[x[3]] === "yes")
     property int sel: 0

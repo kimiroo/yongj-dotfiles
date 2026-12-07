@@ -221,9 +221,9 @@ Scope {
                     Text {
                         id: go
                         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                        text: ""   // arrow-right
+                        text: ""   // arrow-right
                         color: pw.text ? Theme.accent : Theme.muted
-                        font { family: Theme.icons; pixelSize: 13; weight: Font.Black }
+                        font { family: Theme.icons; pixelSize: 15 }
                         MouseArea {
                             anchors.fill: parent
                             anchors.margins: -8
@@ -245,9 +245,9 @@ Scope {
             // bottom right: what this is
             Text {
                 anchors { right: parent.right; bottom: parent.bottom; margins: 24 }
-                text: ""   // lock
+                text: ""   // lock
                 color: Theme.muted
-                font { family: Theme.icons; pixelSize: 16; weight: Font.Black }
+                font { family: Theme.icons; pixelSize: 18 }
             }
         }
     }

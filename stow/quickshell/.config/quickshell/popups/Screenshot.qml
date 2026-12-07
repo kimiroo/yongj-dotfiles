@@ -15,8 +15,8 @@ ColumnLayout {
     property int panelWidth: 200
 
     readonly property var modes: [
-        ["region", "Region", "", "R"], ["window", "Window", "", "W"],
-        ["monitor", "Monitor", "", "M"], ["all", "All screens", "", "A"],
+        ["region", "Region", "", "R"], ["window", "Window", "", "W"],
+        ["monitor", "Monitor", "", "M"], ["all", "All screens", "", "A"],
     ]
     function take(mode) {
         p.done();

@@ -21,14 +21,14 @@ ColumnLayout {
     property bool loaded: false
     // [action, label, glyph, capability (null = always), danger]; null = separator
     readonly property var all: [
-        ["lock", "Lock", "", null, false],
-        ["logout", "Log out", "", null, false],
+        ["lock", "Lock", "", null, false],
+        ["logout", "Log out", "", null, false],
         null,
-        ["suspend", "Suspend", "", "Suspend", false],
-        ["hibernate", "Hibernate", "", "Hibernate", false],
+        ["suspend", "Suspend", "", "Suspend", false],
+        ["hibernate", "Hibernate", "", "Hibernate", false],
         null,
-        ["reboot", "Reboot", "", "Reboot", true],
-        ["poweroff", "Power off", "", "PowerOff", true],
+        ["reboot", "Reboot", "", "Reboot", true],
+        ["poweroff", "Power off", "", "PowerOff", true],
     ]
     readonly property var rows: {
         const r = all.filter(x => x === null || x[3] === null || caps[x[3]] === "yes");

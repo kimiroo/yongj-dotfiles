@@ -70,8 +70,9 @@ Rectangle {
                 color: Theme.muted
             }
             Text {
-                text: ""   // x
-                font.family: Theme.icons; font.weight: 900; font.pixelSize: 12
+                text: "\u00d7"   // x (Phosphor Fill's x is a filled box)
+                font.family: Theme.font; font.pixelSize: 20; font.weight: 300
+                Layout.topMargin: -3
                 color: xm.containsMouse ? Theme.fg : Theme.muted
                 MouseArea {
                     id: xm

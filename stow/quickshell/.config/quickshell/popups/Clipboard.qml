@@ -152,9 +152,9 @@ ColumnLayout {
             width: list.width
             text: p.label(modelData)
             maxTextWidth: 500
-            glyph: p.isImage(modelData) ? "\uf03e" : ""   // image
+            glyph: p.isImage(modelData) ? "\ue2ca" : ""   // image
             glyphSlot: true
-            actionGlyph: "\uf08d"   // thumbtack
+            actionGlyph: "\ue3e2"   // thumbtack
             actionOn: modelData.pin
             keyHighlight: index === p.sel
             onClicked: p.use(modelData, true)
