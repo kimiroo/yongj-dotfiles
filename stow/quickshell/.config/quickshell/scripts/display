@@ -5,8 +5,10 @@
                                {"name": "DP-1", "label": "LG ULTRAGEAR", "on": true,
                                 "bus": 5 | null, "brightness": 0..max | null, "max": 100}
                                bus/brightness are null when the monitor has no DDC/CI (or ddcutil is missing)
-  display set <bus> <value>    brightness through DDC/CI (VCP 0x10). Waits for the previous set on that bus.
-  display step <+N|-N>         every DDC/CI monitor's brightness up/down by N (bar button scroll)
+  display set <bus> <value>    brightness through DDC/CI (VCP 0x10). Waits for the previous set on that bus;
+                               skipped if a newer set for that bus came in meanwhile (latest wins).
+  display step <+N|-N>         every DDC/CI monitor's brightness up/down by N (reads first; the bar's scroll
+                               uses `set` with the values it already knows, this is its fallback)
   display power <name> on|off  one monitor on/off (wlopm; the picture goes, the monitor stays in the layout).
                                Turning off the last monitor that is on = `display off` (else no way back)
   display off                  every monitor off until the mouse or keyboard is used (swayidle resume)
@@ -23,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
@@ -102,10 +105,22 @@ def cmd_list():
 
 
 def cmd_set(bus, value):
-    # one writer per bus at a time (dragging a slider sends many); later values win
+    # one writer per bus at a time (a slider drag or fast scrolling sends many, a write takes up to ~0.3 s).
+    # Latest wins: each call notes itself as the newest wish, then waits its turn; a call that is no longer
+    # the newest when its turn comes skips its write - so a queue of old values never plays out after the fact
+    me = f"{os.getpid()}-{time.monotonic_ns()}"
+    want = os.path.join(RUN, f"display-ddc-{bus}.want")
+    with open(want + ".tmp" + me, "w") as f:
+        f.write(me)
+    os.replace(want + ".tmp" + me, want)
     with open(os.path.join(RUN, f"display-ddc-{bus}.lock"), "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
-        run("ddcutil", "--bus", str(bus), "--noverify", "setvcp", "10", str(int(value)))
+        try:
+            newest = open(want).read()
+        except OSError:
+            newest = me
+        if newest == me:
+            run("ddcutil", "--bus", str(bus), "--noverify", "setvcp", "10", str(int(value)))
 
 
 def cmd_step(delta):

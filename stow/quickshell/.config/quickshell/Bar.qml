@@ -323,10 +323,35 @@ PanelWindow {
                 command: [BarData.home + "/.config/quickshell/scripts/display", "list"]
                 stdout: StdioCollector { onStreamFinished: { try { dispSeg.mons = JSON.parse(text); } catch (e) {} } }
             }
-            // after a wheel step the value changed: read again (the set takes a moment)
-            Timer { id: dispReread; interval: 700; onTriggered: dispRead.running = true }
+            // Scroll: DDC/CI is slow (read + write ~0.5 s per monitor), so wheel notches are gathered for 150 ms
+            // and written once: new value = the one already known (read on hover) + the gathered steps. The
+            // tooltip shows it at once; `display set` drops queued older writes. Unknown values (still reading,
+            // or not read yet): `display step` (reads first). 1.5 s after the last notch: read back the truth
+            property int pending: 0
+            Timer {
+                id: dispFlush
+                interval: 150
+                onTriggered: {
+                    if (dispRead.running) { restart(); return; }     // values on their way: use those
+                    const d = dispSeg.pending; dispSeg.pending = 0;
+                    if (!d) return;
+                    const known = dispSeg.mons.filter(x => x.on && x.bus !== null && x.brightness !== null);
+                    if (!known.length) {
+                        Quickshell.execDetached([BarData.home + "/.config/quickshell/scripts/display", "step", (d > 0 ? "+" : "") + d]);
+                    } else {
+                        dispSeg.mons = dispSeg.mons.map(x => {
+                            if (!known.includes(x)) return x;
+                            const v = Math.max(0, Math.min(x.max || 100, x.brightness + d));
+                            Quickshell.execDetached([BarData.home + "/.config/quickshell/scripts/display", "set", String(x.bus), String(v)]);
+                            return Object.assign({}, x, { brightness: v });
+                        });
+                    }
+                    dispReread.restart();
+                }
+            }
+            Timer { id: dispReread; interval: 1500; onTriggered: if (!dispFlush.running && !dispSeg.pending) dispRead.running = true }
             onClicked: bar.openPopup("display", "")
-            onWheel: d => { Quickshell.execDetached([BarData.home + "/.config/quickshell/scripts/display", "step", d > 0 ? "+5" : "-5"]); dispReread.restart(); }
+            onWheel: d => { pending += d > 0 ? 5 : -5; dispFlush.restart(); dispReread.stop(); }
         }
         Seg {
             readonly property var adapter: Bluetooth.defaultAdapter
