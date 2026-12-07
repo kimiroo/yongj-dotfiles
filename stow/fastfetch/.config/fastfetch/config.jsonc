@@ -1,33 +1,93 @@
 // fastfetch (shown when a terminal opens: stow/zsh/.zshrc; the drop-down terminal skips it with NO_FASTFETCH=1).
-// Grouped: system / hardware / desktop, short aligned keys; dropped from the default list: Host (only the board
-// name), Packages (a count of everything ever installed says little), Theme / Cursor (fixed by this repo), Locale. `fastfetch --list-modules` for more.
+// Plain on purpose (like the rest of the desktop): Nerd Font icon + name in the accent blue, values aligned,
+// three groups split by a blank line (system / hardware / desktop), small color dots at the end; no boxes or
+// banners. The distro logo is fastfetch's own. Left out of the default list: Host (only the board name),
+// Packages (the count of everything installed says little), Theme / Cursor (fixed by this repo), Locale.
+// Icons are written as characters (CodexMono EA Nerd has them); codepoints are in README.md.
 {
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     "display": {
         "separator": "",
-        "key": { "width": 11 },
-        "color": { "keys": "blue", "title": "blue" }
+        "key": {
+            "width": 14
+        },
+        "color": {
+            "keys": "blue",
+            "title": "blue"
+        }
     },
     "modules": [
         "title",
-        "separator",
-        { "type": "os", "key": "OS", "format": "{name} {version-id} {arch}" },
-        { "type": "kernel", "key": "Kernel", "format": "{release}" },
-        { "type": "uptime", "key": "Uptime" },
         "break",
-        { "type": "cpu", "key": "CPU", "format": "{name} ({cores-logical})" },
-        { "type": "gpu", "key": "GPU", "format": "{vendor} {name}" },
-        { "type": "memory", "key": "Memory" },
-        { "type": "swap", "key": "Swap" },
-        { "type": "disk", "key": "Disk", "folders": "/" },
-        { "type": "localip", "key": "IP", "format": "{ipv4}  {ifname}" },
+        {
+            "type": "os",
+            "key": "  OS",
+            "format": "{name} {version-id} {arch}"
+        },
+        {
+            "type": "kernel",
+            "key": "  Kernel",
+            "format": "{release}"
+        },
+        {
+            "type": "uptime",
+            "key": "󰅐  Uptime"
+        },
         "break",
-        { "type": "wm", "key": "WM" },
-        { "type": "shell", "key": "Shell" },
-        { "type": "terminal", "key": "Terminal" },
-        { "type": "terminalfont", "key": "Font" },
-        { "type": "display", "key": "Display", "format": "{width}x{height} @ {refresh-rate} Hz  {name}" },
+        {
+            "type": "cpu",
+            "key": "  CPU",
+            "format": "{name} ({cores-logical})"
+        },
+        {
+            "type": "gpu",
+            "key": "󰢮  GPU",
+            "format": "{vendor} {name}"
+        },
+        {
+            "type": "memory",
+            "key": "󰍛  Memory"
+        },
+        {
+            "type": "swap",
+            "key": "󰓡  Swap"
+        },
+        {
+            "type": "disk",
+            "key": "󰋊  Disk",
+            "folders": "/"
+        },
+        {
+            "type": "localip",
+            "key": "󰩟  IP",
+            "format": "{ipv4}  {ifname}"
+        },
         "break",
-        "colors"
+        {
+            "type": "wm",
+            "key": "  WM"
+        },
+        {
+            "type": "shell",
+            "key": "  Shell"
+        },
+        {
+            "type": "terminal",
+            "key": "  Terminal"
+        },
+        {
+            "type": "terminalfont",
+            "key": "  Font"
+        },
+        {
+            "type": "display",
+            "key": "󰍹  Display",
+            "format": "{width}x{height} @ {refresh-rate} Hz  {name}"
+        },
+        "break",
+        {
+            "type": "colors",
+            "symbol": "circle"
+        }
     ]
 }
