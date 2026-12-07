@@ -115,7 +115,6 @@ ColumnLayout {
             maxTextWidth: 170
             trail: p.ethText(modelData)
             trailMono: true
-            muted: !up
             current: up
             // right-click only: left click does nothing, so nothing happens by accident
             onRightClicked: { const m = Object.assign({}, p.rateMode); m[modelData.dev] = !m[modelData.dev]; p.rateMode = m; if (m[modelData.dev]) bytes.running = true; }
@@ -135,7 +134,6 @@ ColumnLayout {
                 text: modelData.name
                 maxTextWidth: 200
                 trail: p.busy[key] || (modelData.active ? "Connected" : modelData.type === "wireguard" ? "WireGuard" : "VPN")
-                muted: !modelData.active
                 current: modelData.active
                 open: p.opts === key
                 onClicked: { p.opts = ""; p.vpnToggle(modelData, key); }

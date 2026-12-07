@@ -100,7 +100,6 @@ ColumnLayout {
         text: modelData.label
         maxTextWidth: 190
         trail: p.busyKey === modelData.key ? "Switching…" : modelData.hidden ? "Hidden" : modelData.detail
-        muted: !modelData.default
         current: modelData.default
         onClicked: if (!modelData.default) p.run(modelData.action, modelData.key)
         onRightClicked: p.run([modelData.hidden ? "unhide" : "hide", modelData.key])
@@ -110,7 +109,6 @@ ColumnLayout {
     MenuRow {
         visible: p.hiddenOuts.length > 0
         text: (p.showHidden ? "Hide hidden" : "Hidden") + " (" + p.hiddenOuts.length + ")"
-        muted: true
         trail: p.showHidden ? "\u2303" : "\u2304"
         onClicked: p.showHidden = !p.showHidden
     }

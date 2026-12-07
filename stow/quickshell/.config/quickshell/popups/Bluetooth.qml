@@ -58,7 +58,6 @@ ColumnLayout {
                 text: modelData.name || modelData.deviceName
                 maxTextWidth: 190
                 trail: p.status(modelData)
-                muted: !modelData.connected
                 current: modelData.connected
                 onClicked: modelData.connected ? modelData.disconnect() : modelData.connect()
                 Connections {
@@ -87,7 +86,6 @@ ColumnLayout {
                 text: modelData.name
                 maxTextWidth: 190
                 trail: modelData.pairing ? "Pairing…" : "Pair"
-                muted: true
                 onClicked: { p.wantConnect[modelData.address] = true; modelData.pair(); }
             }
         }

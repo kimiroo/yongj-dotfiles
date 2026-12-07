@@ -17,7 +17,8 @@ Item {
     property bool trailMono: false
     property real trailMaxWidth: 400   // longer trails are cut on the left (paths: the end matters)
     property string after: ""          // small glyph right after the text (Wi-Fi lock)
-    property bool muted: false
+    property bool muted: false         // gray text: only for items that cannot be used (disabled tray menu entries);
+                                       // everything else is white (12-07), state is shown by the blue stripe
     property bool current: false       // stripe only (default device, connected network)
     property bool open: false          // app menu: the category being shown
     property bool danger: false        // icon turns red on hover (reboot, power off)
