@@ -368,27 +368,25 @@ PanelWindow {
             onRightClicked: adapter.enabled = !adapter.enabled
         }
         Sep {}
+        // CPU / GPU / memory / network: icons only (the numbers made the bar busy, the network rate jumped every
+        // second); values in the tooltip and the popup
         Seg {
-            glyph: ""; label: bar.st ? bar.pad(bar.st.cpu, 3) + "%" : ""; mono: true; padL: 10; padR: 6
+            glyph: ""; padL: 10
             tip: bar.st ? "CPU " + bar.st.cpu + "%" : ""
             onClicked: bar.openPopup("sysinfo", "cpu")
         }
-        Sep {}
         Seg {
             visible: bar.st?.gpu !== null
             glyphIcon: Icons.gpu   // Icons.qml
-            label: bar.st ? bar.pad(bar.st.gpu ?? "", 3) + "%" : ""; mono: true; padL: 6; padR: 6
             tip: bar.st?.gpu != null ? "GPU " + bar.st.gpu + "%" : ""
             onClicked: bar.openPopup("sysinfo", "gpu")
         }
-        Sep { visible: bar.st?.gpu !== null }
         Seg {
-            glyphIcon: Icons.ram; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
+            glyphIcon: Icons.ram
             tip: bar.st ? "Memory " + bar.st.mem + "%" : ""
             onClicked: bar.openPopup("sysinfo", "mem")
         }
-        Sep {}
-        // network: icon + live rate; right-click = IP/prefix instead
+        // network: icon only (rates in the tooltip); right-click = show the IP/prefix next to it
         Seg {
             id: netSeg
             property bool showIp: false
@@ -399,8 +397,8 @@ PanelWindow {
             glyph: glyphIcon ? "" : !n ? "" : n.kind === "wifi" ? "\uf1eb" : "\uf127"
             glyphSize: 14
             gap: 7
-            label: !up ? "" : showIp ? n.ip : "↓" + bar.pad(bar.rate(n.rx), 5) + " ↑" + bar.pad(bar.rate(n.tx), 5)
-            mono: true; padL: 6; padR: 6
+            label: up && showIp ? n.ip : ""
+            mono: true
             tint: up ? Theme.fg : Theme.muted
             // link speed: Ethernet = negotiated (2.5 Gbit/s), Wi-Fi = current rate
             function speed(m) { return !m ? "" : m >= 1000 ? (m / 1000) + " Gbit/s" : m + " Mbit/s"; }
