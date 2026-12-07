@@ -556,6 +556,8 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 기다리는 것
   - [ ] 둥근 모서리 다시 켜기: scenefx PR #208(NVIDIA 셰이더 정밀도) 병합 → scenefx·`mangowm` 갱신 후 `border_radius=6` 시험.
     https://github.com/wlrfx/scenefx/pull/208 , https://github.com/mangowm/mango/issues/1196 (12-06 기준 리뷰 없음·충돌)
+    켤 때 같이: 캡처 Window(멈춘 사진에서 자르기)의 모서리 깎기 반지름 맞추기(`stow/screenshot`, `border_radius`를 그대로 씀 —
+    실제 둥근 창에 대 보면 1~2px 어긋날 수 있음; 테두리 안쪽을 자르니 반지름 − `borderpx`가 맞을 수도)
   - [ ] `snapm`/`boom`에 btrfs 지원이 들어오면 snapper 대신 검토(Fedora 공식 방향)
   - [ ] Mango가 Firefox 창 단위 캡처(`Invalid stride`)를 고치면 캡처 Window·GNOME식 창 고르기 다시 보기
 
