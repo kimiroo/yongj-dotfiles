@@ -25,7 +25,9 @@
 | Super+Shift+F | 가짜 전체 화면(앱만 전체 화면으로 앎, 창은 타일 그대로) — Alt+Shift+F에서 |
 | Super+Shift+Space | 띄우기 ↔ 타일 — Alt+\\에서 |
 | Super+- | 스크래치패드 보이기/숨기기 — Alt+Z에서 |
-| Super+Alt+방향 / Super+Alt+Shift+방향 | 창 크기 / 띄운 창 옮기기 (마우스: Super+왼쪽 끌기 옮기기, 오른쪽 끌기 크기) — Ctrl+Alt·Ctrl+Shift+방향에서 |
+| Super+R → 조절 모드 | 방향/HJKL = 창 크기, Shift+방향/HJKL = 띄운 창 옮기기, Esc·Enter·Super+R = 나가기. 바에 ADJUST 표시 (i3 resize 모드; 마우스: Super+왼쪽 끌기 옮기기, 오른쪽 끌기 크기) — Ctrl+Alt·Ctrl+Shift+방향에서 |
+| Super+Shift+R | 설정 다시 읽기 (전에 Super+R) |
+| Super+O | 창을 항상 위에(전체 화면 위에도) 켜기/끄기 — 레퍼런스 창용, 띄운 창과 같이 쓰면 좋음 |
 | Alt+F4 | 닫기(윈도우 습관, 남김) |
 | (Ctrl+1~9, Alt+1~9, Ctrl+←/→, Alt+방향키) | 앱에 돌려줌 (12-06) |
 | (Alt+Enter/Q/F/A/Z/E/X/\\, Alt+Shift+F/X/Z/R/Enter, Ctrl+Alt+방향, Ctrl+Shift+방향) | 앱에 돌려줌 (12-07). 지운 것: 스크롤러·dwindle 배치 키(모든 태그가 tile), 틈 조절 키 |
@@ -36,7 +38,7 @@
 Super+Escape 잠금 · Super+Shift+Escape 전원 메뉴(적용) · 캡처(위 "이미 적용") ·
 Super+Shift+C 설정 다시 읽기 · Super+Shift+D GTK 라이트/다크
 
-**창**: Super+Q·Alt+F4 닫기(적용) · Super+방향키 포커스(HJKL과 같은 동작) · Super+Shift+방향 창 위치 · Super+Alt+방향 크기(적용) ·
+**창**: Super+Q·Alt+F4 닫기(적용) · Super+방향키 포커스(HJKL과 같은 동작) · Super+Shift+방향 창 위치 · Super+R 조절 모드(적용) ·
 Super+Up/Down 위아래 포커스(방향키 체계) · Super+Shift+Space 띄우기/타일(적용) ·
 Super+W 레이아웃 바꾸기 · Super+−/Super+Shift+− 스크래치패드 · Alt+Tab 창 전환 · Super+Tab 오버뷰
 

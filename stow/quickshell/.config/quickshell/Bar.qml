@@ -159,6 +159,14 @@ PanelWindow {
             padL: 10; padR: 10; hoverBg: true
             onClicked: Mango.onMonitor(bar.screen.name, "switch_layout")
         }
+        // Super+R adjust mode is on (arrows resize, Shift+arrows move; Esc leaves): say so, or keys seem broken
+        Seg {
+            visible: Mango.keymode !== "default"
+            label: Mango.keymode.toUpperCase() + "  ·  arrows size · Shift move · Esc"
+            tint: Theme.accent
+            padL: 10; padR: 10; hoverBg: true
+            onClicked: Quickshell.execDetached(["mmsg", "dispatch", "setkeymode,default"])
+        }
 
         // now playing: any MPRIS player except the playerctld proxy; the playing one first
         Seg {

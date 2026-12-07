@@ -1,5 +1,6 @@
 // Mango state for the bar: `mmsg watch all-monitors` (one JSON line per change) -> per-monitor tags,
 // layout, focused window. mon("DP-1") = that monitor's object (see `mmsg get monitor DP-1`).
+// `mmsg watch keymode` -> keymode ("default", or "adjust" while Super+R adjust mode is on: the bar shows it).
 pragma Singleton
 import Quickshell
 import Quickshell.Io
@@ -8,6 +9,7 @@ import QtQuick
 Singleton {
     id: m
     property var monitors: ({})     // name -> monitor JSON
+    property string keymode: "default"
     function mon(name) { return monitors[name] ?? null; }
 
     // run a dispatch on a given monitor (view/layout act on the focused monitor, so focus it first)
@@ -33,4 +35,15 @@ Singleton {
         onRunningChanged: if (!running) retry.start()
     }
     Timer { id: retry; interval: 2000; onTriggered: watch.running = true }
+
+    Process {
+        id: keys
+        running: true
+        command: ["mmsg", "watch", "keymode"]
+        stdout: SplitParser {
+            onRead: line => { try { m.keymode = JSON.parse(line).keymode || "default"; } catch (e) {} }
+        }
+        onRunningChanged: if (!running) keysRetry.start()
+    }
+    Timer { id: keysRetry; interval: 2000; onTriggered: keys.running = true }
 }
