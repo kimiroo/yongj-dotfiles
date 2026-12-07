@@ -51,6 +51,8 @@ ShellRoot {
     readonly property int notifCount: Notifs.count
     Toasts {}
     Freeze {}      // Super+Shift+S: frozen screenshot chooser
+    // volume / brightness OSD (bottom center); the volume popup shows its own slider
+    Osd { suppressVolume: root.current.startsWith("volume ") }
 
     // Bluetooth pairing questions (BtAgent.qml, `qs ipc call bt ...` from scripts/bt-agent); touching it starts
     // the IPC handler. A question while the Bluetooth popup is closed opens it

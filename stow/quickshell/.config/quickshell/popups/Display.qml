@@ -1,5 +1,5 @@
 // Displays (bar button with the monitor icon), like Twinkle Tray on Windows: one brightness slider per
-// monitor (DDC/CI through ddcutil, `scripts/display`), a power button per monitor, and "Turn off displays"
+// monitor (DDC/CI through ddcutil, a laptop's built-in screen through its backlight; `scripts/display`), a power button per monitor, and "Turn off displays"
 // (all off until the mouse or keyboard is used). Monitors without DDC/CI get no slider ("No DDC/CI").
 // Scrolling on the bar button changes every monitor's brightness by 5.
 import QtQuick
