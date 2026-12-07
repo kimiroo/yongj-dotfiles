@@ -36,13 +36,15 @@ sudo dnf config-manager setopt rpmfusion-nonfree-nvidia-driver.enabled=1
 | 패키지 | 용도 | 비고 |
 |---|---|---|
 | quickshell | 셸 UI: 바·팝업·런처·클립보드·알림·잠금 화면·그리터 화면 (`stow/quickshell`) | |
-| greetd, cage | 로그인 화면(cage 안에서 Quickshell 그리터, `system/etc/greetd`) | |
+| greetd, greetd-selinux, cage | 로그인 화면(cage 안에서 Quickshell 그리터, `system/etc/greetd`) | selinux 없으면 greetd가 막힘 |
+| systemd-boot-unsigned | 부트로더(GRUB 대신, `system/boot/efi/loader`) | |
+| swaybg | 바탕화면 그림(`stow/wallpaper`) | |
 | fontawesome-7-free-fonts | 바 아이콘 글꼴 | |
 | fcitx5, fcitx5-hangul, fcitx5-configtool, fcitx5-gtk, fcitx5-qt | 한글 입력 | |
 | cliphist, wl-clipboard, wtype, jq | 클립보드 기록·바로 붙여넣기 | |
 | grim, slurp | 스크린샷, 화면 공유 모니터 선택 | |
 | swayidle, wlopm | 자동 잠금, 모니터 끄기(바 디스플레이 팝업) | |
-| kanshi, wlr-randr, xrandr | 모니터 배치 저장·복원, XWayland 주 모니터(`stow/kanshi`) | |
+| kanshi, wlr-randr, xrandr, wdisplays | 모니터 배치 저장·복원(wdisplays로 끌어 놓고 `monitor-save`), XWayland 주 모니터(`stow/kanshi`) | |
 | ddcutil | 모니터 밝기(DDC/CI) | 선택 |
 | wlrctl | 로그인 때 마우스를 주 모니터 가운데로 | |
 | playerctl | 미디어 키 | |
@@ -60,10 +62,10 @@ sudo dnf config-manager setopt rpmfusion-nonfree-nvidia-driver.enabled=1
 
 ```sh
 sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
-  quickshell greetd cage fontawesome-7-free-fonts \
+  quickshell greetd greetd-selinux cage systemd-boot-unsigned swaybg fontawesome-7-free-fonts \
   fcitx5 fcitx5-hangul fcitx5-configtool fcitx5-gtk fcitx5-qt \
   cliphist wl-clipboard wtype jq grim slurp \
-  swayidle wlopm kanshi wlr-randr xrandr ddcutil wlrctl playerctl \
+  swayidle wlopm kanshi wlr-randr xrandr wdisplays ddcutil wlrctl playerctl \
   mate-polkit xdg-desktop-portal-wlr xorg-x11-server-Xwayland adw-gtk3-theme \
   python3-dbus python3-gobject python3-xlib libnotify plocate python3 glib2 \
   zsh zsh-autosuggestions zsh-syntax-highlighting fzf fastfetch fd-find zoxide ffmpegthumbnailer \
@@ -78,6 +80,25 @@ sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
 | 설치 이미지 | Fedora Workstation(GNOME)에서 시작 | 새 설치도 Workstation으로 할지, 최소 설치에서 시작할지 |
 
 지운 것(12-07): swaylock·gtklock(잠금은 Quickshell만, 죽으면 `scripts/lock`이 재시작), gtkgreet(그리터가 Quickshell로 바뀜). 안 쓰는 설정 파일도 저장소에서 지움(git 기록에 남음).
+
+## 5. 셸/WM 밖의 앱 (12-07, `dnf history`에서)
+
+| 앱 | 어디서 | 비고 |
+|---|---|---|
+| firefox | Fedora (Workstation 기본) | |
+| google-chrome-stable | google-chrome 저장소(Workstation "타사 저장소") | |
+| steam | RPM Fusion nonfree steam (같은 "타사 저장소") | |
+| Bottles (`com.usebottles.bottles`) | Flathub | 카카오톡 등 Wine 앱 |
+| neovim, gh, htop, btop | Fedora | |
+| podman, toolbox | Fedora (Workstation 기본) | |
+
+```sh
+sudo dnf config-manager setopt google-chrome.enabled=1 rpmfusion-nonfree-steam.enabled=1
+sudo dnf install google-chrome-stable steam neovim gh htop btop
+flatpak install flathub com.usebottles.bottles
+```
+
+용도 확인 필요: `android-tools python3-devel gcc-c++ cmake`(12-06 한 번에 설치, 무엇 때문이었는지 기록 없음).
 
 ## 4. 설치 후
 
