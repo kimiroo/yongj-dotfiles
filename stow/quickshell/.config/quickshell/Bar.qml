@@ -265,7 +265,7 @@ PanelWindow {
             readonly property var adapter: Bluetooth.defaultAdapter
             readonly property var conn: adapter ? adapter.devices.values.filter(x => x.connected) : []
             visible: adapter !== null
-            glyphIcon: Icons.bluetooth; gap: 8   // Icons.qml
+            glyph: "\uf293"; glyphFamily: "Font Awesome 7 Brands"; glyphSize: 16; gap: 8   // Font Awesome (the drawn pixel badges looked worse)
             label: conn.length ? conn[0].name : ""
             tint: !adapter?.enabled ? Theme.muted : conn.length ? Theme.accent : Theme.fg
             onClicked: bar.openPopup("bluetooth", "")
