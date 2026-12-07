@@ -4,13 +4,16 @@
 Mango's named scratchpad (toggle_named_scratchpad) shows / hides it, but the size and place from the
 window_rule (width 0.7, height 0.5, top-center) are only applied when the window first opens. After a monitor
 goes away and comes back (hibernate, monitor off), Mango moves the window and it shows up off-center, or gets
-stuck in a limbo (has a tag but stays hidden; toggle can't find it and opens a second one). So each press:
-  1. close stuck ones (scratchpad, hidden, but with a tag) and extra copies (keep one: the visible one,
-     else the newest)
+stuck in a limbo (has a tag but stays hidden; toggle may open a second one instead). So each press:
+  1. extra copies are closed, keeping one (the visible one, else a normal hidden one, else the newest; so a
+     stuck one goes when there is a good one), and their closing is waited
+     for (a close is only a request: toggling meanwhile could pick the dying window)
   2. toggle_named_scratchpad (opens Ghostty if there is none)
-  3. if it is now shown: set 70 % x 50 % of its monitor, centered, just under the bar (movewin/resizewin =
+  3. if the kept one was stuck and Mango opened a new one instead, the stuck one is closed (its shell is
+     lost; when Mango can still show it, it is kept)
+  4. if it is now shown: set 70 % x 50 % of its monitor, centered, just under the bar (movewin/resizewin =
      absolute pixels for a client id)
-Closing loses that terminal's shell. Needs: mmsg. Bound in ../config.conf (SUPER+grave).
+Needs: mmsg. Bound in ../config.conf (SUPER+grave).
 """
 import json
 import subprocess
@@ -35,25 +38,35 @@ def mine(clients):
     return [c for c in clients if c.get("appid") == APP]
 
 
+def wait_gone(ids):
+    for _ in range(40):
+        if not ids & {c["id"] for c in mine(get("all-clients").get("clients", []))}:
+            return
+        time.sleep(0.05)
+
+
 def main():
-    clients = get("all-clients").get("clients", [])
-    drop = mine(clients)
-    stuck = [c for c in drop if not c.get("is_visible") and c.get("tags")]
-    ok = [c for c in drop if c not in stuck]
-    keep = next((c for c in ok if c.get("is_visible")), None) or max(ok, key=lambda c: c["id"], default=None)
-    for c in drop:
-        if keep is None or c["id"] != keep["id"]:
-            dispatch(["killclient"], f"client,{c['id']}")
+    drop = mine(get("all-clients").get("clients", []))
+    # keep: the visible one, else a normal hidden one (no tag), else the newest
+    keep = (next((c for c in drop if c.get("is_visible")), None)
+            or max(drop, key=lambda c: (not c.get("tags"), c["id"]), default=None))
+    extra = {c["id"] for c in drop if c is not keep}
+    for i in extra:
+        dispatch(["killclient"], f"client,{i}")
+    wait_gone(extra)
+    stuck = keep is not None and not keep.get("is_visible") and bool(keep.get("tags"))
 
     dispatch(["toggle_named_scratchpad", APP, "none", CMD])
 
     # shown now? (a new Ghostty needs a moment to map)
     c = None
-    for _ in range(40 if keep is None else 5):
+    for _ in range(5 if keep and not stuck else 40):
         c = next((c for c in mine(get("all-clients").get("clients", [])) if c.get("is_visible")), None)
         if c:
             break
         time.sleep(0.05)
+    if stuck and c and c["id"] != keep["id"]:
+        dispatch(["killclient"], f"client,{keep['id']}")
     if not c:
         return                                  # it was hidden
     mon = next((m for m in get("all-monitors").get("monitors", []) if m["name"] == c["monitor"]), None)
