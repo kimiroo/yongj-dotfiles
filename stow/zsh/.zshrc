@@ -115,3 +115,9 @@ fi
 [[ -r /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 # command colors; must be sourced last (it wraps every widget defined before it)
 [[ -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# ---------- fastfetch on start ----------
+# only in a real terminal window (not `zsh -c ...`, not when output is piped); `NO_FASTFETCH=1 zsh` skips it
+if [[ -t 1 && -z $ZSH_EXECUTION_STRING && -z $NO_FASTFETCH ]] && (( $+commands[fastfetch] )); then
+  fastfetch
+fi
