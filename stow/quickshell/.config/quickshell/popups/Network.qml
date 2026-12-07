@@ -1,7 +1,7 @@
 // Network (under the bar item). Data and actions: scripts/net (nmcli).
 // Wired: name + IP/subnet; right-click switches to the live transfer rate (never disconnects).
 // VPN / WireGuard: click = connect / disconnect (shown only if one exists). Right-click: Connect / Disconnect,
-// Auto-connect on/off ("Auto" in the row while on). Importing a config stays on the command line (README).
+// Auto-connect on/off (its state shows only on that button). Importing a config stays on the command line (README).
 // Wi-Fi: On/Off, Rescan; connected + saved networks first, the rest under "Other networks".
 // Click: disconnect / connect saved / join open / ask for the password inline (with "Auto-connect").
 // Right-click a network: its actions inline - Connect / Disconnect, Forget (saved), Auto-connect on/off (saved).
@@ -134,8 +134,7 @@ ColumnLayout {
             MenuRow {
                 text: modelData.name
                 maxTextWidth: 200
-                trail: p.busy[key] || ((modelData.auto ? "Auto  " : "")
-                                       + (modelData.active ? "Connected" : modelData.type === "wireguard" ? "WireGuard" : "VPN"))
+                trail: p.busy[key] || (modelData.active ? "Connected" : modelData.type === "wireguard" ? "WireGuard" : "VPN")
                 muted: !modelData.active
                 current: modelData.active
                 open: p.opts === key

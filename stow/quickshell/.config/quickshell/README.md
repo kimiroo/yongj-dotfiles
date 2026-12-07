@@ -13,7 +13,7 @@
 | app-menu | `popups/AppMenu.qml` | MATE식 컨텍스트 메뉴: 분류에 호버하면 옆에 별도 하위 메뉴(그 줄 높이). 호버 즉시 바뀜(지연·"menu aim" 없음 — 둘 다 굼떠서 뺌. 대각선으로 가면 지나가는 분류로 바뀌니 오른쪽 먼저). 열린 분류의 강조는 다른 줄에 호버하는 순간 꺼짐. 애니메이션 없음. 바로 타이핑 = 앱 검색. ↑↓ →/Enter ←. `open app-menu Network` = 그 하위 메뉴 열고 시작 |
 | volume | `popups/Volume.qml` | 출력 볼륨·음소거, 출력 장치, 앱별 볼륨 — Pipewire + `scripts/audio`. 출력 목록에 꺼진 프로필의 출력도 모니터 이름으로 나옴(그래픽카드 HDMI/DP 소리는 한 번에 한 출력만 켜짐 → 누르면 카드 프로필 전환 + 재생 중인 것 옮김). 우클릭 = 숨기기("사용 안 함"), "Hidden (n)"에서 다시 보이기. 숨김 목록: `~/.local/state/quickshell/audio-hidden.json`. 앱 아이콘: 스트림 아이콘 → Steam 게임이면 `steam_icon_<SteamAppId>`(프로세스 환경에서, Proton 포함) → .desktop → 실행 파일 이름 |
 | bluetooth | `popups/Bluetooth.qml` | 켜기/끄기, 페어링된 기기 연결·해제·배터리, Scan 10초 → Pair(신뢰+연결) — BlueZ |
-| network | `popups/Network.qml` | 유선(IP/서브넷, 우클릭 = 실시간 속도), VPN/WireGuard(클릭 = 연결/끊기, 우클릭 = Connect/Disconnect·Auto-connect, 자동 연결이면 "Auto"), Wi-Fi — `scripts/net`(nmcli). Wi-Fi 우클릭 = 연결/끊기·잊기·자동 연결 켜고 끄기, 새로 연결할 때 "Auto" 선택, 자동 연결 꺼진 저장 망은 "Manual" 표시. 끊기는 저장은 그대로(NetworkManager가 다시 연결할 때까지 자동 재연결 안 함) |
+| network | `popups/Network.qml` | 유선(IP/서브넷, 우클릭 = 실시간 속도), VPN/WireGuard(클릭 = 연결/끊기, 우클릭 = Connect/Disconnect·Auto-connect), Wi-Fi — `scripts/net`(nmcli). Wi-Fi 우클릭 = 연결/끊기·잊기·자동 연결 켜고 끄기, 새로 연결할 때 "Auto" 선택, 자동 연결 꺼진 저장 망은 "Manual" 표시. 끊기는 저장은 그대로(NetworkManager가 다시 연결할 때까지 자동 재연결 안 함) |
 | media | `popups/Media.qml` | 앨범 아트, 제목·가수·앨범, 탐색 막대, 이전/재생/다음 — MPRIS |
 | sysinfo | `popups/SysInfo.qml` | 인자 cpu / gpu / mem — `scripts/sysinfo`, 2초마다 |
 | power | `popups/Power.qml` | 잠금·로그아웃·절전·최대 절전·재시작·끄기(가능한 것만, `~/.config/power`). 마우스 전용 |
