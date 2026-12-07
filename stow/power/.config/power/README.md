@@ -30,5 +30,20 @@ zram(메모리 안)만으로는 불가(logind `CanHibernate=na`) → 디스크 �
   커널 인자 `resume=`/`resume_offset=` 필요 없음. initramfs에 dracut `resume` 모듈(`system/etc/dracut.conf.d/`).
 - 디스크가 LUKS라 깨어날 때도 디스크 암호를 물음(정상).
 - 파일: `system/etc/fstab`(마지막 두 줄), `system/etc/dracut.conf.d/90-desktop-baseline.conf`.
+- 설치 명령(한 번):
+  ```sh
+  R=~/.config/desktop-baseline
+  sudo mkdir -p /mnt/btrfs-top && sudo mount -o subvolid=5 UUID=ec656593-dca5-46e1-aaf0-cd36f535a36d /mnt/btrfs-top
+  sudo btrfs subvolume create /mnt/btrfs-top/swap
+  sudo umount /mnt/btrfs-top && sudo rmdir /mnt/btrfs-top
+  sudo mkdir /swap
+  sudo install -m 644 $R/system/etc/fstab /etc/fstab && sudo systemctl daemon-reload && sudo mount /swap
+  sudo btrfs filesystem mkswapfile --size 32g --uuid clear /swap/swapfile
+  sudo semanage fcontext -a -t swapfile_t '/swap/swapfile' && sudo restorecon -v /swap/swapfile
+  sudo swapon -a
+  sudo install -m 644 $R/system/etc/dracut.conf.d/90-desktop-baseline.conf /etc/dracut.conf.d/
+  sudo dracut -f --regenerate-all
+  ~/.config/power/power init
+  ```
 - 되돌리기: `sudo swapoff /swap/swapfile`, fstab 두 줄 지우기, `sudo umount /swap`, 최상위 마운트 후
   `btrfs subvolume delete <top>/swap`, dracut 줄 지우고 `sudo dracut -f --regenerate-all`.
