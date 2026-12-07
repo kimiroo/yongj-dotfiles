@@ -11,8 +11,11 @@
   screenshot frozen <png> <x,y WxH|all> [--save]
                                  cut a rectangle (picture coordinates) from that frozen picture
   --delay <seconds>              wait first (Window from the chooser uses it so the cover is gone)
-  --focus <client id>            window: give this window the focus back before taking it (the chooser and
-                                 slurp took the keyboard, so the app would be drawn unfocused: grey title bar)
+  --frozen <png>                 window (from the chooser): when the picked window is not covered by another
+                                 one, cut it from this frozen picture (the moment of the key press: focused look,
+                                 no shadow margin); covered windows are taken on their own (grim -T) as before
+  --focus <client id>            window, covered case: give this window the focus back before taking it (the
+                                 chooser and slurp took the keyboard, so the app would be drawn unfocused)
 
 Always copies the PNG to the clipboard; --save also writes it to
 $(xdg-user-dir PICTURES)/Screenshots/YYYYMMDD_HHMMSS.png. A notification shows the result
@@ -33,6 +36,7 @@ SLURP = ["slurp", "-b", "#14161a80", "-c", "#7ebae4ff", "-s", "#7ebae41a", "-B",
 
 
 FOCUS = ""   # --focus <client id>
+FROZEN = ""  # --frozen <png>
 
 
 def run(cmd, **kw):
@@ -83,6 +87,11 @@ def grim_args(mode):
     if r.returncode != 0 or not geom:
         return None
     tries = [["-g", geom]]
+    if mode == "window" and FROZEN:
+        picked = next((c for c in clients if box(c) == geom), None)
+        if picked and not any(overlap(picked, c) for c in clients if c is not picked):
+            ox, oy = origin()
+            return ("crop", f"{picked['x'] - ox},{picked['y'] - oy} {picked['width']}x{picked['height']}")
     if mode == "window" and FOCUS:
         # the chooser / slurp had the keyboard: the app now looks unfocused. Focus it again, let it redraw
         mmsg("dispatch", "focusid", f"client,{FOCUS}")
@@ -96,16 +105,25 @@ def grim_args(mode):
     return tries
 
 
+def overlap(a, b):
+    return (a["x"] < b["x"] + b["width"] and b["x"] < a["x"] + a["width"]
+            and a["y"] < b["y"] + b["height"] and b["y"] < a["y"] + a["height"])
+
+
+def origin():
+    """Global position of the top-left corner of a grim picture of all monitors."""
+    mons = mmsg("get", "all-monitors")
+    mons = mons.get("monitors", mons) if isinstance(mons, dict) else mons
+    return min((m["x"] for m in mons), default=0), min((m["y"] for m in mons), default=0)
+
+
 def freeze():
     """Grab every monitor into one picture and hand it to Quickshell (Freeze.qml)."""
     path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "screenshot-freeze.png")
     if run(["grim", "-l", "0", path]).returncode != 0:     # -l 0: no compression, fastest
         run(["notify-send", "-u", "critical", "-a", "Screenshot", "Screenshot failed"])
         return 1
-    mons = mmsg("get", "all-monitors")
-    mons = mons.get("monitors", mons) if isinstance(mons, dict) else mons
-    ox = min((m["x"] for m in mons), default=0)     # grim's picture starts at the layout's top-left
-    oy = min((m["y"] for m in mons), default=0)
+    ox, oy = origin()
     mon = mmsg("get", "cursorpos").get("monitor") or ""
     focus = str(mmsg("get", "focusing-client").get("id", ""))   # for Window: give it back before the shot
     if run(["qs", "ipc", "call", "shot", "freeze", path, mon, str(ox), str(oy), focus]).returncode != 0:
@@ -135,7 +153,9 @@ def main(argv):
     mode, save = argv[0], "--save" in argv
     if mode == "freeze":
         return freeze()
-    global FOCUS
+    global FOCUS, FROZEN
+    if "--frozen" in argv:
+        FROZEN = argv[argv.index("--frozen") + 1]
     if "--focus" in argv:
         FOCUS = argv[argv.index("--focus") + 1]
     if "--delay" in argv:
@@ -148,6 +168,8 @@ def main(argv):
         tries = grim_args(mode)
         if tries is None:
             return 1  # cancelled
+        if isinstance(tries, tuple):          # window not covered: cut it from the frozen picture
+            mode, src, geom = "frozen", FROZEN, tries[1]
     if save:
         d = pictures_dir()
         os.makedirs(d, exist_ok=True)

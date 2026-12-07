@@ -4,8 +4,8 @@
 // with the chooser at the top of the monitor under the mouse: Region / Window / Monitor / All screens
 // (click or R W M A, Esc or a click outside = cancel).
 //   Region, Monitor, All: cut from the frozen picture (`screenshot frozen`), so they show the moment of the key press.
-//   Window: the cover goes away and the window is picked live as before (`screenshot window`): its own
-//   content even where other windows cover it.
+//   Window: the cover goes away and a window is picked (slurp, `screenshot window`). Not covered by another
+//   window: cut from the frozen picture too. Covered: taken on its own as before (its full content).
 // Copies to the clipboard and saves (~/Pictures/Screenshots), like before.
 import QtQuick
 import QtQuick.Layouts
@@ -31,7 +31,7 @@ Scope {
     function run(args) { const img = image; close(); Quickshell.execDetached([script].concat(args(img))); }
     function take(mode) {
         if (mode === "region") { selecting = true; return; }
-        if (mode === "window") { run(img => ["window", "--save", "--delay", "0.2"].concat(root.focusId ? ["--focus", root.focusId] : [])); return; }
+        if (mode === "window") { run(img => ["window", "--save", "--delay", "0.2", "--frozen", img].concat(root.focusId ? ["--focus", root.focusId] : [])); return; }
         const s = mode === "monitor" ? Quickshell.screens.find(x => x.name === root.mon) : null;
         run(img => ["frozen", img, s ? cut(s.x, s.y, s.width, s.height) : "all", "--save"]);
     }
