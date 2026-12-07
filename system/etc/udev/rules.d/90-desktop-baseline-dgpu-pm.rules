@@ -1,0 +1,4 @@
+# desktop-baseline: let an idle Intel discrete GPU (i915/xe, Arc) power off (runtime PM -> D3cold).
+# i915 leaves dGPU runtime PM "on" (never sleeps); on the 950XEE the unused Arc A350M cost ~7-8 W on battery.
+# Matches only Intel display/3D-class PCI devices that are not the iGPU at 00:02.0. Install: system/etc/udev/README.md
+ACTION=="add|bind", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{class}=="0x03[0-9]*", KERNEL!="0000:00:02.0", ATTR{power/control}="auto"
