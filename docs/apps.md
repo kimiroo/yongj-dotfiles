@@ -54,6 +54,7 @@ sudo dnf config-manager setopt rpmfusion-nonfree-nvidia-driver.enabled=1
 | libnotify | `notify-send`(스크립트 알림) | Workstation 기본 |
 | plocate, python3, glib2 | 런처 파일 검색(`stow/fuzzel-spotlight`) | Workstation 기본 |
 | zsh, zsh-autosuggestions, zsh-syntax-highlighting, fzf, fastfetch | 셸(`stow/zsh`) | Starship은 패키지 없음 → 4번 |
+| fd-find, zoxide, ffmpegthumbnailer | yazi 미리보기·검색 보조(`stow/yazi`) | yazi 자체는 패키지 없음 → 4번 |
 | stow | dotfiles 링크 | |
 | snapper, libdnf5-plugin-actions | 시스템 스냅샷 (README 4.6) | |
 
@@ -65,7 +66,7 @@ sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
   swayidle wlopm kanshi wlr-randr xrandr ddcutil wlrctl playerctl \
   mate-polkit xdg-desktop-portal-wlr xorg-x11-server-Xwayland adw-gtk3-theme \
   python3-dbus python3-gobject python3-xlib libnotify plocate python3 glib2 \
-  zsh zsh-autosuggestions zsh-syntax-highlighting fzf fastfetch \
+  zsh zsh-autosuggestions zsh-syntax-highlighting fzf fastfetch fd-find zoxide ffmpegthumbnailer \
   stow snapper libdnf5-plugin-actions
 ```
 
@@ -88,4 +89,4 @@ sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
 - fcitx5: fcitx5를 끈 상태에서 `snapshots/fcitx5/`를 `~/.config/fcitx5/`로 복사
 - 모듈 설치: `~/.config/fuzzel-spotlight/install.sh`, `systemctl --user link`로 wine-sni-bridge(그 README)
 - 모니터: 새 컴퓨터에선 배치 다시 저장(`~/.config/kanshi/monitor-save`), 주 모니터 `monitor-system`
-- zsh: 기본 셸 `chsh -s /usr/bin/zsh`, Starship 바이너리는 `stow/starship/README.md`의 명령으로 `~/.local/bin`에
+- zsh: 기본 셸 `chsh -s /usr/bin/zsh`, Starship·yazi 바이너리는 각 README(`stow/starship`, `stow/yazi`)의 명령으로 `~/.local/bin`에

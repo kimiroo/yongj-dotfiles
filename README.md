@@ -101,6 +101,7 @@ desktop-baseline/
 | wireplumber | `stow/wireplumber/` (`~/.config/wireplumber`) | 소리 출력이 조용할 때 잠들지 않게: 모니터 스피커(HDMI/DP)가 깨는 동안 알림 소리 앞부분이 잘리던 것 (12-07) |
 | zsh | `stow/zsh/` (`~/.zshrc`, `~/.zshenv`) | 기본 셸: 순수 zsh(프레임워크 없음), 히스토리·자동완성·venv 자동·fzf·제안·색 (12-07) |
 | starship | `stow/starship/` (`~/.config/starship*.toml`) | zsh 프롬프트 두 줄(경로·git·venv / ❯), 예전 레포 설정, 바이너리는 `~/.local/bin` (12-07) |
+| yazi | `stow/yazi/` (README만, 설정은 기본값) | 터미널 파일 관리자, `y`로 실행(끝내면 그 폴더로 cd), 바이너리는 `~/.local/bin` (12-07) |
 
 ---
 

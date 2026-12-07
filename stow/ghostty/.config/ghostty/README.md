@@ -1,11 +1,11 @@
 # ghostty
 
-터미널은 다른 화면 요소의 팔레트에서 **예외**입니다. 사용자는 터미널에서 색을 덮어쓰지 않은 기본 색을 선호합니다.
+터미널은 다른 화면 요소의 팔레트에서 **예외**: 꾸미지 않은 전통 색.
 
 | 파일 | 내용 |
 |---|---|
-| `config.ghostty` | 글꼴(CodexMono EA Nerd 12), 창 테두리 없음, 여백, `theme =` 한 줄 |
-| `themes/plain` | 일부러 비워 둠: 색 설정이 없어서 Ghostty 기본 색 그대로 (**기본값**) |
-| `themes/baseline` | desktop-baseline 팔레트(어두운 회색 + NixOS 파랑) |
+| `config.ghostty` | 글꼴(CodexMono EA Nerd 12), 창 테두리 없음, 여백, `theme = xterm`, `bold-is-bright`(굵은 글씨 = 밝은 색, 콘솔처럼) |
+| `themes/xterm` | xterm·텍스트 콘솔(kmscon) 기본 팔레트 그대로: 검은 배경, 빨강 `#cd0000` / 밝은 빨강 `#ff0000`, 초록 `#00cd00` / `#00ff00` … (값은 `man kmscon`의 `--palette-*` 기본값) |
 
-바꾸는 법: `config.ghostty`의 `theme = plain` → `theme = baseline`, 그 다음 Ghostty 창에서 Ctrl+Shift+, (다시 읽기).
+- 12-07: Ghostty 기본 색(`plain`)·데스크톱 팔레트(`baseline`) 테마는 지움 → git 기록 `667c95f`
+- 글꼴: CodexMono EA의 한글은 두 칸 자리보다 좁아 띄엄띄엄 보임. Monoplex KR에 Nerd 아이콘을 입히면 어긋나서 이걸 씀

@@ -4,11 +4,10 @@
 font-family = CodexMono EA Nerd
 font-size = 12
 
-# Color theme (files in ./themes):
-#   plain     = no color overrides at all: Ghostty's own built-in default colors
-#   baseline  = desktop-baseline palette (dark gray + NixOS blue accent)
-# Switch: change the line below, then Ctrl+Shift+, (reload) in any Ghostty window.
-theme = plain
+# Colors: ./themes/xterm = the classic xterm / text console palette (red #cd0000, bright red #ff0000 ...)
+theme = xterm
+# bold text in the bright color (8-15), like the text console / classic xterm: bold blue = #5c5cff, not #0000ee
+bold-is-bright = true
 
 # Square look to match the desktop
 window-decoration = none

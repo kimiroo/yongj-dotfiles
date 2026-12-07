@@ -35,6 +35,8 @@ WORDCHARS=''
 # git and podman come with zsh / the podman package; pip, kubectl, helm, docker generate theirs (cached below)
 ZCACHE="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 [[ -d $ZCACHE ]] || mkdir -p "$ZCACHE"
+# completions installed by hand (yazi ...) live here
+fpath=("${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions" $fpath)
 autoload -Uz compinit
 # full check (compaudit) at most once a day, otherwise trust the dump: -C is the fast path.
 # (#q...) = glob qualifier "modified over 24 h ago": needs extended_glob, hence the function with local options
@@ -91,6 +93,17 @@ _auto_venv
 # ---------- small things ----------
 alias ls='ls --color=auto' ll='ls -lh' la='ls -lAh'
 alias grep='grep --color=auto'
+
+# ---------- yazi (file manager, stow/yazi): `y` = open it, and on quit cd to the folder it was in ----------
+if (( $+commands[yazi] )); then
+  y() {
+    local tmp="$(mktemp -t yazi-cwd.XXXXXX)" cwd
+    yazi "$@" --cwd-file="$tmp"
+    IFS= read -r -d '' cwd < "$tmp"
+    [[ -n $cwd && $cwd != $PWD ]] && builtin cd -- "$cwd"
+    rm -f -- "$tmp"
+  }
+fi
 
 # ---------- fzf: Ctrl+R history search, Ctrl+T pick a file, Alt+C cd ----------
 if [[ -r /usr/share/fzf/shell/key-bindings.zsh ]]; then
