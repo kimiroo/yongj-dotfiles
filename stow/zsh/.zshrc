@@ -93,6 +93,7 @@ _auto_venv
 # ---------- small things ----------
 alias ls='ls --color=auto' ll='ls -lh' la='ls -lAh'
 alias grep='grep --color=auto'
+alias fetch='fastfetch'
 
 # ---------- yazi (file manager, stow/yazi): `y` = open it, and on quit cd to the folder it was in ----------
 if (( $+commands[yazi] )); then

@@ -1,7 +1,7 @@
 // fastfetch (shown when a terminal opens: stow/zsh/.zshrc; the drop-down terminal skips it with NO_FASTFETCH=1).
-// user@host, a blank line, then groups (System / Hardware / Desktop) in bold bright blue; items indented two
-// spaces under them as a tree, item names and tree lines gray, values in the normal (white) text color; no
-// icons. Bright blue (94), not 34: Ghostty's bold-is-bright would make bold 34 a different blue anyway.
+// user@host (blue, like the logo), a blank line, then groups (System / Hardware / Desktop) as bold white
+// headings; items indented two spaces as a tree: gray ├─ / └─, item names blue, values in the normal text color.
+// Bright blue (94), not 34: Ghostty's bold-is-bright would make bold 34 a different blue anyway.
 // Display (a line per monitor) and Font (only in a known terminal) are never the last item, so └─ always shows.
 // The logo and the color palette are fastfetch's own.
 // Left out of the default list: Host (only the board name), Packages (the count of everything installed says
@@ -14,7 +14,7 @@
             "width": 16
         },
         "color": {
-            "keys": "90",
+            "keys": "94",
             "title": "94"
         }
     },
@@ -23,78 +23,78 @@
         "break",
         {
             "type": "custom",
-            "format": "{#1;94}System{#}"
+            "format": "{#1;97}System{#}"
         },
         {
             "type": "os",
-            "key": "  ├─ OS",
+            "key": "{#90}  ├─ {#94}OS",
             "format": "{name} {version-id} {arch}"
         },
         {
             "type": "kernel",
-            "key": "  ├─ Kernel",
+            "key": "{#90}  ├─ {#94}Kernel",
             "format": "{release}"
         },
         {
             "type": "uptime",
-            "key": "  └─ Uptime"
+            "key": "{#90}  └─ {#94}Uptime"
         },
         {
             "type": "custom",
-            "format": "{#1;94}Hardware{#}"
+            "format": "{#1;97}Hardware{#}"
         },
         {
             "type": "cpu",
-            "key": "  ├─ CPU",
+            "key": "{#90}  ├─ {#94}CPU",
             "format": "{name} ({cores-logical})"
         },
         {
             "type": "gpu",
-            "key": "  ├─ GPU",
+            "key": "{#90}  ├─ {#94}GPU",
             "format": "{vendor} {name}"
         },
         {
             "type": "memory",
-            "key": "  ├─ Memory"
+            "key": "{#90}  ├─ {#94}Memory"
         },
         {
             "type": "swap",
-            "key": "  ├─ Swap"
+            "key": "{#90}  ├─ {#94}Swap"
         },
         {
             "type": "disk",
-            "key": "  ├─ Disk",
+            "key": "{#90}  ├─ {#94}Disk",
             "folders": "/"
         },
         {
             "type": "localip",
-            "key": "  └─ IP",
+            "key": "{#90}  └─ {#94}IP",
             "format": "{ipv4}  {ifname}"
         },
         {
             "type": "custom",
-            "format": "{#1;94}Desktop{#}"
+            "format": "{#1;97}Desktop{#}"
         },
         {
             "type": "display",
-            "key": "  ├─ Display",
+            "key": "{#90}  ├─ {#94}Display",
             "format": "{width}x{height} @ {refresh-rate} Hz  {name}"
         },
         {
             "type": "wm",
-            "key": "  ├─ WM"
+            "key": "{#90}  ├─ {#94}WM"
         },
         {
             "type": "terminal",
-            "key": "  ├─ Terminal"
+            "key": "{#90}  ├─ {#94}Terminal"
         },
         {
             "type": "terminalfont",
-            "key": "  ├─ Font"
+            "key": "{#90}  ├─ {#94}Font"
         },
         {
             "type": "shell",
-            "key": "  └─ Shell"
+            "key": "{#90}  └─ {#94}Shell"
         },
         "break",
         "colors"
