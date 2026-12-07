@@ -62,6 +62,7 @@ PanelWindow {
                 icon: seg.glyphIcon
                 size: seg.glyphSize
                 color: seg.tint
+                cutColor: Theme.bg
             }
             Text {
                 visible: seg.glyph !== ""
@@ -257,7 +258,7 @@ PanelWindow {
             readonly property var adapter: Bluetooth.defaultAdapter
             readonly property var conn: adapter ? adapter.devices.values.filter(x => x.connected) : []
             visible: adapter !== null
-            glyph: "\uf293"; glyphFamily: "Font Awesome 7 Brands"; glyphSize: 16; gap: 8   // 16: at 14 the cut-out B smudged
+            glyphIcon: Icons.bluetooth; glyphSize: 16; gap: 8   // drawn (Icons.qml): Font Awesome's cut-out B smudged
             label: conn.length ? conn[0].name : ""
             tint: !adapter?.enabled ? Theme.muted : conn.length ? Theme.accent : Theme.fg
             onClicked: bar.openPopup("bluetooth", "")
@@ -277,7 +278,7 @@ PanelWindow {
         }
         Sep { visible: bar.st?.gpu !== null }
         Seg {
-            glyphIcon: Icons.ram; glyphSize: 13; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
+            glyphIcon: Icons.ram; glyphSize: 14; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
             onClicked: bar.openPopup("sysinfo", "mem")
         }
         Sep {}
@@ -290,7 +291,7 @@ PanelWindow {
             // wired (and the IP view) = drawn Ethernet socket (Icons.qml), Wi-Fi, or a broken link when down
             glyphIcon: up && (showIp || n.kind !== "wifi") ? Icons.ethernet : null
             glyph: glyphIcon ? "" : !n ? "" : n.kind === "wifi" ? "\uf1eb" : "\uf127"
-            glyphSize: glyphIcon ? 13 : 14
+            glyphSize: 14
             gap: 7
             label: !up ? "" : showIp ? n.ip : "↓" + bar.pad(bar.rate(n.rx), 5) + " ↑" + bar.pad(bar.rate(n.tx), 5)
             mono: true; padL: 6; padR: 6
