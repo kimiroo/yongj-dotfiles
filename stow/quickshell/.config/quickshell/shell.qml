@@ -24,7 +24,7 @@ ShellRoot {
     id: root
 
     // name -> component (popups/*.qml). Each sets its corner: left / right (top corners) /
-    // cursor (centered under the mouse) / top (top center of the screen)
+    // cursor (centered under the mouse) / top (top center, under the bar) / spot (launcher spot)
     readonly property var popups: ({
         "app-menu": appMenu, "volume": volume, "bluetooth": bluetooth, "network": network, "media": media,
         "sysinfo": sysinfo, "power": power, "caffeine": caffeine, "tray-menu": trayMenu,

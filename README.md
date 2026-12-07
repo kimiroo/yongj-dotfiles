@@ -284,7 +284,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 | Super+Space | 런처: 앱 찾기, `f `/`` ` `` + 이름 = 파일, 수식 = 계산기(Enter 복사) | `qs ipc call popups toggle launcher ""` |
 | Super+Shift+N | 알림 센터 열기/닫기 (바 종 아이콘, 우클릭 = 방해 금지) | `qs ipc call popups toggle notifications ""` |
 | Super+V | 클립보드 기록 → 골라 Enter → **바로 붙여넣기** (Shift+Enter 복사만, Ctrl+P 고정, Del 지우기) | `qs ipc call popups toggle clipboard ""` (붙여넣기 `~/.config/quickshell/scripts/clip`, 12-07까지 cliphist-paste 모듈) |
-| Super+Shift+Esc | 키보드 전원 메뉴(가운데, ↑↓/JK·Enter, L E S H R P) | `qs ipc call popups toggle power-menu ""` |
+| Super+Shift+Esc | 키보드 전원 메뉴(바 바로 아래 가운데, ↑↓/JK·Enter, L E S H R P) | `qs ipc call popups toggle power-menu ""` |
 | Print | 영역 선택 캡처 | `slurp` → `grim` → `~/Pictures/Screenshots/날짜_시간.png` + 클립보드 + 알림. Esc=취소 |
 | Shift+Print | 전체 화면(두 모니터) 캡처 | 위와 같음, 영역 선택 없이 |
 | Super+Esc | 지금 잠금 | `~/.config/quickshell/scripts/lock` |

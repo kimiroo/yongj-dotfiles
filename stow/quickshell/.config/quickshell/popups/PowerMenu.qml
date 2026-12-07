@@ -1,4 +1,4 @@
-// Keyboard power menu (Super+Shift+Escape): centered list, the selection starts on Lock (the harmless one).
+// Keyboard power menu (Super+Shift+Escape): top center under the bar (like the screenshot chooser), the selection starts on Lock (the harmless one).
 // Up/Down or K/J, Enter = do it; or the underlined letter at once: L lock, E log out, S suspend,
 // H hibernate, R reboot, P power off. Esc closes. Same actions as the bar's power button
 // (popups/Power.qml, mouse only), through ~/.config/power/power; only what this machine can do.
@@ -12,7 +12,7 @@ import qs.components
 ColumnLayout {
     id: p
     property string arg: ""
-    property string corner: "spot"
+    property string corner: "top"
     property bool loaded: false
     signal done()
     spacing: 0

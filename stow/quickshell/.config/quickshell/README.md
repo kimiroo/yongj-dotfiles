@@ -23,7 +23,7 @@
 | display | `popups/Display.qml` + `scripts/display` | 바의 모니터 아이콘(트윙클 트레이처럼). 모니터마다 밝기 슬라이더(DDC/CI, ddcutil; 드래그 중 0.12초마다 전송)와 끄기/켜기(wlopm), "Turn off displays" = 전부 끄고 마우스·키보드 입력 시 다시 켜짐(swayidle; 켜진 마지막 모니터를 끄면 같은 방식). 바 아이콘 위 스크롤 = 전체 밝기 ±5. DDC/CI가 없는 모니터는 슬라이더 대신 안내. 모니터→I2C 버스 대응은 `$XDG_RUNTIME_DIR/display-ddc.json`에 캐시. 바 아이콘은 모니터 |
 | clipboard | `popups/Clipboard.qml` + `scripts/clip` | Super+V(cliphist-paste 대체). 가운데 상자, cliphist 기록 최신순, 입력 = 거르기. Enter·클릭 = 원래 창에 바로 붙여넣기(터미널은 Ctrl+Shift+V, `wtype`), Shift+Enter = 복사만, Del·우클릭 = 지우기, Clear = 기록 전부(고정은 남음). 이미지는 "Image 크기" 줄. **고정(pin)**: Ctrl+P 또는 줄 오른쪽 압정 → 맨 위에 늘 표시, 내용 사본을 `~/.local/share/quickshell/clip-pins/`에 따로 보관(기록 비우기·cliphist 개수 제한과 무관). 드롭다운 터미널(Super+`, `baseline.dropdown`)도 터미널로 침 |
 | notifications | `popups/Notifications.qml` | 알림 센터(swaync 대체): 바 종 아이콘 / Super+Shift+N. 최신순 카드(앱 아이콘·이름·시간, 제목, 본문 4줄, 그림, 버튼), 클릭 = 앱의 기본 동작, x = 지우기. 위에 Do not disturb·Clear all |
-| power-menu | `popups/PowerMenu.qml` | Super+Shift+Esc 키보드 전원 메뉴. 가운데, 선택은 Lock부터. ↑↓/JK/Tab + Enter·Space, 또는 글자 L E S H R P 바로. 바 버튼의 power 팝업(마우스 전용)과 같은 동작 |
+| power-menu | `popups/PowerMenu.qml` | Super+Shift+Esc 키보드 전원 메뉴. 바 바로 아래 가운데(12-07, 캡처 선택창처럼), 선택은 Lock부터. ↑↓/JK/Tab + Enter·Space, 또는 글자 L E S H R P 바로. 바 버튼의 power 팝업(마우스 전용)과 같은 동작 |
 
 구조
 - `shell.qml`: IPC + 팝업 창(마우스가 있는 모니터, `mmsg get cursorpos`). 위치: left / right(위 모서리), cursor(마우스 아래 가운데), top(화면 위 가운데), spot(가운데 조금 위: 런처·클립보드·전원 메뉴)
