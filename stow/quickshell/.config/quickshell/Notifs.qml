@@ -2,9 +2,9 @@
 // Every notification is kept (tracked) for the center (popups/Notifications.qml) until dismissed there;
 // new ones also show as a toast (Toasts.qml) unless Do Not Disturb is on (critical ones always do).
 // DND is kept across restarts in ~/.local/state/quickshell/dnd.
-// Sound: each toast plays `sound` (critical: always `criticalSound`) through canberra-gtk-play, or the sound
-// the app asked for (sound-name / sound-file hints). None when DND hides the
-// toast, when the app says suppress-sound (it plays its own), or for apps in quietApps below.
+// Sound: each toast plays `sound` (critical: `criticalSound`) through canberra-gtk-play - the same for every
+// app (sounds apps ask for are ignored). None when DND hides the toast, when the app says suppress-sound
+// (it plays its own), or for apps in quietApps below.
 pragma Singleton
 import Quickshell
 import Quickshell.Io
@@ -42,7 +42,7 @@ Singleton {
         actionIconsSupported: false
         imageSupported: true
         inlineReplySupported: false
-        extraHints: ["suppress-sound", "sound-name", "sound-file"]
+        extraHints: ["suppress-sound"]
         onNotification: notif => {
             notif.tracked = true;
             const t = Object.assign({}, n.times);
@@ -59,9 +59,8 @@ Singleton {
     function ring(notif) {
         const h = notif.hints || {};
         if (h["suppress-sound"] || quietApps.includes(notif.appName)) return;
-        const file = String(h["sound-file"] || ""), name = String(h["sound-name"] || "");
-        const how = notif.urgency === NotificationUrgency.Critical ? ["-f", criticalSound]
-                  : file !== "" ? ["-f", file] : ["-i", name || sound];
+        // one sound for every app (their sound-name / sound-file hints are ignored)
+        const how = notif.urgency === NotificationUrgency.Critical ? ["-f", criticalSound] : ["-i", sound];
         Quickshell.execDetached(["canberra-gtk-play"].concat(how, ["-d", "notification"]));
     }
     function hideToast(notif) {

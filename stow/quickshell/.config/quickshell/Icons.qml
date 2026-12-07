@@ -11,15 +11,14 @@ Singleton {
         "M248 152a96 96 0 1 0 0.1 0z M464 152a96 96 0 1 0 0.1 0z" +
         "M248 212a36 36 0 1 0 0.1 0z M464 212a36 36 0 1 0 0.1 0z" +
         "M160 400h288v40a24 24 0 0 1-24 24H184a24 24 0 0 1-24-24z" })
-    // memory stick: board with three chips (holes), two contact strips split by the key notch.
-    // Narrower than the GPU icon (576 wide, at glyphSize 14 about 16 px), so it looks no bigger than CPU / GPU
+    // memory stick: tall board with three chips (holes), two contact strips split by the key notch.
+    // 576 wide (narrower than the GPU icon) so it looks no bigger than CPU / GPU
     readonly property var ram: ({ w: 576, h: 512, d:
-        "M40 112h496a24 24 0 0 1 24 24v184H16V136a24 24 0 0 1 24-24z" +
-        "M64 168h112v96H64z M232 168h112v96H232z M400 168h112v96H400z" +
-        "M24 352h232v72H24z M320 352h232v72H320z" })
-    // wired network: an Ethernet (RJ45) socket - frame, the port opening with its latch slot, three contacts
+        "M40 40h496a24 24 0 0 1 24 24v288H16V64a24 24 0 0 1 24-24z" +
+        "M64 104h112v184H64z M232 104h112v184H232z M400 104h112v184H400z" +
+        "M24 384h232v72H24z M320 384h232v72H320z" })
+    // wired network: an Ethernet (RJ45) socket - frame and the port opening (with its latch slot) filling it
     readonly property var ethernet: ({ w: 512, h: 512, d:
         "M72 32h368a40 40 0 0 1 40 40v368a40 40 0 0 1-40 40H72a40 40 0 0 1-40-40V72a40 40 0 0 1 40-40z" +
-        "M112 128h288v208h-72v64H184v-64h-72z" +
-        "M156 128h48v88h-48z M232 128h48v88h-48z M308 128h48v88h-48z" })
+        "M88 88h336v224h-72v112H160V312H88z" })
 }
