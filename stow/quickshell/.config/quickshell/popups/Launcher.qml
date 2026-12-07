@@ -1,6 +1,6 @@
 // Launcher (Super+Space, replaces fuzzel-spotlight's fuzzel window): centered box, type to find an app,
 // Enter = run. Apps you start often come first (counts in ~/.local/state/quickshell/launcher.json).
-// Files: start with "f " or "'" -> search the file indexes of ~/.config/fuzzel-spotlight (plocate, kept fresh by
+// Files: start with "f " or "`" -> search the file indexes of ~/.config/fuzzel-spotlight (plocate, kept fresh by
 // its timers; `spotlight --search-typed`). Enter = open, Ctrl+Enter = open the folder it is in.
 // Keys: Up/Down (also Ctrl+K/J, Tab/Shift+Tab), PageUp/PageDown, Enter, Esc (closes, shell.qml).
 import QtQuick
@@ -24,8 +24,8 @@ ColumnLayout {
 
     // ---- query ----
     readonly property string raw: search.text
-    readonly property bool fileMode: /^(f |')/.test(raw)
-    readonly property string query: (fileMode ? raw.replace(/^(f |')/, "") : raw).trim().toLowerCase()
+    readonly property bool fileMode: /^(f |`)/.test(raw)
+    readonly property string query: (fileMode ? raw.replace(/^(f |`)/, "") : raw).trim().toLowerCase()
     property int sel: 0
     onRawChanged: { sel = 0; list.positionViewAtBeginning(); if (fileMode) fileTimer.restart(); }
 
@@ -133,7 +133,7 @@ ColumnLayout {
 
     Field {
         id: search
-        placeholder: "Search apps, or f / ' for files"
+        placeholder: "Search apps, or f / ` for files"
         Layout.margins: 10
         implicitHeight: 36
         input.font.pixelSize: 16

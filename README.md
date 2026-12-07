@@ -101,6 +101,7 @@ desktop-baseline/
 | wireplumber | `stow/wireplumber/` (`~/.config/wireplumber`) | 소리 출력이 조용할 때 잠들지 않게: 모니터 스피커(HDMI/DP)가 깨는 동안 알림 소리 앞부분이 잘리던 것 (12-07) |
 | zsh | `stow/zsh/` (`~/.zshrc`, `~/.zshenv`) | 기본 셸: 순수 zsh(프레임워크 없음), 히스토리·자동완성·venv 자동·fzf·제안·색 (12-07) |
 | starship | `stow/starship/` (`~/.config/starship*.toml`) | zsh 프롬프트 두 줄(경로·git·venv / ❯), 예전 레포 설정, 바이너리는 `~/.local/bin` (12-07) |
+| session-env | `stow/session-env/` (`~/.config/environment.d`) | systemd 사용자 서비스(Quickshell 등) 환경: PATH 앞에 `~/.local/bin`(런처 폴더 열기 → yazi, 12-07). 로그인 때 읽힘 |
 | wine-vdesktop | `stow/wine-vdesktop/` (`~/.config/wine-vdesktop`) | Steam(Proton) 게임을 Wine 가상 데스크톱에서(주 모니터 크기): 포커스를 잃으면 다시 로딩하는 게임용, 한글 입력 유지. 목록에서 골라 켜고 끔 (12-07) |
 | yazi | `stow/yazi/` (README만, 설정은 기본값) | 터미널 파일 관리자, `y`로 실행(끝내면 그 폴더로 cd), 바이너리는 `~/.local/bin` (12-07) |
 
@@ -280,7 +281,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 
 | 키 | 동작 | 명령 |
 |---|---|---|
-| Super+Space | 런처: 앱 찾기, `f `/`'` + 이름 = 파일 | `qs ipc call popups toggle launcher ""` |
+| Super+Space | 런처: 앱 찾기, `f `/`` ` `` + 이름 = 파일 | `qs ipc call popups toggle launcher ""` |
 | Super+Shift+N | 알림 센터 열기/닫기 (바 종 아이콘, 우클릭 = 방해 금지) | `qs ipc call popups toggle notifications ""` |
 | Super+V | 클립보드 기록 → 골라 Enter → **바로 붙여넣기** (Shift+Enter 복사만, Ctrl+P 고정, Del 지우기) | `qs ipc call popups toggle clipboard ""` (붙여넣기 `~/.config/quickshell/scripts/clip`, 12-07까지 cliphist-paste 모듈) |
 | Super+Shift+Esc | 키보드 전원 메뉴(가운데, ↑↓/JK·Enter, L E S H R P) | `qs ipc call popups toggle power-menu ""` |
