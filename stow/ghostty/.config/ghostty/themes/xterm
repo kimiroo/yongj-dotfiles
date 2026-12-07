@@ -1,6 +1,6 @@
 # xterm — the classic xterm / Linux text console (kmscon) palette: plain primaries, nothing tuned.
-# Values = kmscon's defaults (man kmscon, --palette-*), the same as xterm's. Black background.
-background = #000000
+# Values = kmscon's defaults (man kmscon, --palette-*), the same as xterm's. Background: dark gray #1e1e1e instead of black (softer); palette 0 stays #000000.
+background = #1e1e1e
 foreground = #e5e5e5
 cursor-color = #e5e5e5
 cursor-text = #000000
