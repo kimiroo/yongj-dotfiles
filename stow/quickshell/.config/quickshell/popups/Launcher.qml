@@ -2,6 +2,8 @@
 // Enter = run. Apps you start often come first (counts in ~/.local/state/quickshell/launcher.json).
 // Files: start with "f " or "`" -> search the file indexes of ~/.config/fuzzel-spotlight (plocate, kept fresh by
 // its timers; `spotlight --search-typed`). Enter = open, Ctrl+Enter = open the folder it is in.
+// Calculator: a math expression ("12*3.5", "(1+2)^3", "2^10 % 7", "sqrt(2)", "=pi*2") -> its result as the first
+// row; Enter / click = copy the result. + - * / % ^ ( ), sqrt, pi, e; no eval (own parser, below).
 // Keys: Up/Down (also Ctrl+K/J, Tab/Shift+Tab), PageUp/PageDown, Enter, Esc (closes, shell.qml).
 import QtQuick
 import QtQuick.Layouts
@@ -92,14 +94,58 @@ ColumnLayout {
         }
     }
 
-    readonly property var results: fileMode ? fileResults : appResults
+    // ---- calculator ----
+    // small recursive-descent parser (no eval): expr = term {(+|-) term}, term = power {(*|/|%) power},
+    // power = unary [^ power], unary = [-|+] unary | atom, atom = number | pi | e | sqrt(atom) | (expr)
+    function calc(src) {
+        const s = src.replace(/\s+/g, "").replace(/×/g, "*").replace(/÷/g, "/").replace(/,/g, "");
+        let i = 0;
+        const peek = () => s[i];
+        function expr() { let v = term(); while (peek() === "+" || peek() === "-") { const o = s[i++]; const r = term(); v = o === "+" ? v + r : v - r; } return v; }
+        function term() { let v = power(); while ("*/%".includes(peek() || "#")) { const o = s[i++]; const r = power(); v = o === "*" ? v * r : o === "/" ? v / r : v % r; } return v; }
+        function power() { const b = unary(); if (peek() === "^") { i++; return Math.pow(b, power()); } return b; }
+        function unary() { if (peek() === "-") { i++; return -unary(); } if (peek() === "+") { i++; return unary(); } return atom(); }
+        function atom() {
+            if (peek() === "(") { i++; const v = expr(); if (s[i++] !== ")") throw "paren"; return v; }
+            if (s.startsWith("sqrt(", i)) { i += 4; return Math.sqrt(atom()); }
+            if (s.startsWith("pi", i)) { i += 2; return Math.PI; }
+            if (peek() === "e") { i++; return Math.E; }
+            const m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
+            if (!m) throw "number";
+            i += m[0].length;
+            return parseFloat(m[0]);
+        }
+        const v = expr();
+        if (i !== s.length || !isFinite(v)) throw "end";
+        return v;
+    }
+    // shown only for things that look like math: digits / operators / sqrt pi e, with an operator between
+    // two values ("2+2"), or anything after "=" ("=pi")
+    readonly property var calcResult: {
+        if (fileMode) return null;
+        const t = raw.trim();
+        const forced = t.startsWith("=");
+        const e = (forced ? t.slice(1) : t).toLowerCase();
+        if (e === "" || !/^([0-9\s.+\-*\/%^()×÷,]|sqrt|pi|e)+$/.test(e)) return null;
+        if (!forced && !/sqrt\(/.test(e) && !/[0-9)ie]\s*[+\-*\/%^×÷]\s*[-+(0-9.spe]/.test(e)) return null;
+        try {
+            const v = calc(e);
+            const out = Math.abs(v) >= 1e15 || (v !== 0 && Math.abs(v) < 1e-9)
+                ? v.toExponential(10).replace(/\.?0+e/, "e") : String(parseFloat(v.toPrecision(12)));
+            return { kind: "calc", value: out };
+        } catch (err) { return null; }
+    }
+
+    readonly property var results: fileMode ? fileResults : (calcResult ? [calcResult].concat(appResults) : appResults)
 
     // the home index is refreshed when the launcher opens (as fuzzel-spotlight did), so new files are found
     Component.onCompleted: Quickshell.execDetached([spotlight, "--update", "home"])
 
     function launch(r, folder) {
         if (!r) return;
-        if (r.kind === "app") {
+        if (r.kind === "calc") {
+            Quickshell.execDetached(["wl-copy", "--", r.value]);
+        } else if (r.kind === "app") {
             const e = r.entry;
             const c = Object.assign({}, counts);
             c[e.id] = (c[e.id] || 0) + 1;
@@ -153,12 +199,12 @@ ColumnLayout {
             required property var modelData
             required property int index
             width: list.width
-            text: modelData.kind === "app" ? modelData.entry.name : modelData.name
+            text: modelData.kind === "app" ? modelData.entry.name : modelData.kind === "calc" ? "= " + modelData.value : modelData.name
             maxTextWidth: modelData.kind === "app" ? 300 : 280
             iconSource: modelData.kind === "app" ? Quickshell.iconPath(modelData.entry.icon, true) : ""
             iconSlot: modelData.kind === "app"
-            glyph: modelData.kind === "file" ? (modelData.dir ? "" : "") : ""
-            trail: modelData.kind === "file" ? modelData.where
+            glyph: modelData.kind === "file" ? (modelData.dir ? "" : "") : modelData.kind === "calc" ? "\uf1ec" : ""
+            trail: modelData.kind === "file" ? modelData.where : modelData.kind === "calc" ? "Enter = copy"
                    : modelData.entry.genericName !== modelData.entry.name ? (modelData.entry.genericName || "") : ""
             trailMaxWidth: 260
             keyHighlight: index === l.sel
