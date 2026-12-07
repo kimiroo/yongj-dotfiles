@@ -99,6 +99,7 @@ desktop-baseline/
 | wine-sni-bridge | `stow/wine-sni-bridge/` (`~/.config/wine-sni-bridge`) | Wine/Proton 옛 트레이 아이콘 → 바 트레이 (외부 단일 파이썬 파일, 커밋 고정) |
 | power | `stow/power/` (`~/.config/power`) | 잠금·로그아웃·절전·재부팅·종료. 바 전원 버튼·Super+Shift+Esc 메뉴 + 런처 항목(로그인 때 가능한 것만 생성) |
 | caffeine | `stow/caffeine/` (`~/.config/caffeine`) | 잠들지 않게(mugcup 리눅스판). 무기한/프리셋/직접 입력/시각까지, 화면도 켜두기. 바 컵 아이콘 + 팝업 + CLI |
+| wireplumber | `stow/wireplumber/` (`~/.config/wireplumber`) | 소리 출력이 조용할 때 잠들지 않게: 모니터 스피커(HDMI/DP)가 깨는 동안 알림 소리 앞부분이 잘리던 것 (12-07) |
 
 ---
 

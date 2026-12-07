@@ -78,7 +78,7 @@
 | `Bar.qml` | 모니터마다 하나(위쪽, top 레이어, 높이 30). 배치·모양은 Waybar 그대로. 클릭 → 팝업(`openPopup` → `shell.qml`의 toggle) |
 | `Mango.qml` | 싱글턴. `mmsg watch all-monitors` 한 줄씩 → 모니터별 태그·레이아웃·포커스 창. `onMonitor(이름, dispatch...)` = 그 모니터로 `focusmon` 후 실행 |
 | `BarData.qml` | 싱글턴. `scripts/barstat`(CPU·메모리·GPU·네트워크, 2초마다 JSON 한 줄), 카페인(30초 + `qs ipc call bar refresh`), GTK 다크(`gsettings monitor`) |
-| `Notifs.qml` | 싱글턴, 알림 서버(`org.freedesktop.Notifications`, swaync 대체). 모든 알림을 센터용으로 보관, 새 알림은 토스트. 방해 금지(`~/.local/state/quickshell/dnd`, 위급은 그래도 뜸). 일시 알림(transient)은 토스트만. `qs ipc call notifications toggleDnd / clear / count`. 소리: 토스트마다 `canberra-gtk-play`, 모든 앱 같은 소리(앱이 요청한 sound-name/sound-file은 무시): 보통 = message-new-instant("댕" + 잔향), 위급 = `sounds/critical.oga`(짧은 "삐 삐", 테마의 dialog-warning은 너무 작았음). 방해 금지로 토스트가 안 뜰 때, 앱이 suppress-sound를 줄 때(자기 소리를 냄), `quietApps`에 넣은 앱은 소리 없음 |
+| `Notifs.qml` | 싱글턴, 알림 서버(`org.freedesktop.Notifications`, swaync 대체). 모든 알림을 센터용으로 보관, 새 알림은 토스트. 방해 금지(`~/.local/state/quickshell/dnd`, 위급은 그래도 뜸). 일시 알림(transient)은 토스트만. `qs ipc call notifications toggleDnd / clear / count`. 소리: 토스트마다 `canberra-gtk-play`, 모든 앱 같은 소리(앱이 요청한 sound-name/sound-file은 무시): 보통 = `sounds/normal.oga`(테마의 message-new-instant "댕" + 잔향을 +6 dB), 위급 = `sounds/critical.oga`(짧은 "삐 삐", 테마의 dialog-warning은 너무 작았음). 조용히 있다 오는 첫 소리 앞부분이 잘리던 것은 소리 장치가 잠들어서 → `stow/wireplumber`. 방해 금지로 토스트가 안 뜰 때, 앱이 suppress-sound를 줄 때(자기 소리를 냄), `quietApps`에 넣은 앱은 소리 없음 |
 | `Toasts.qml` | 토스트: 포커스된 모니터 오른쪽 위(바 아래), 밝은 배경 + 테두리(`Theme.toastBg`·`borderHi`), 다 배치된 뒤(글 줄바꿈·그림, 약 0.1초) 한 번에 보임, 최대 5개, 6초(앱이 정한 시간이 있으면 그것, 위급은 닫을 때까지), 마우스를 올리면 멈춤. 클릭 = 기본 동작, x = 지우기. 시간이 지나 사라진 건 센터에 남음. 레이어 `notifications` |
 | `components/NotifCard.qml` | 토스트·센터 공용 알림 카드 |
 | `Icons.qml` + `components/PathIcon.qml` | 직접 그린 바 아이콘(GPU, 램, 유선 네트워크): SVG 경로를 QML Shape로 그려 글꼴 아이콘처럼 크기·색 지정 |
@@ -116,12 +116,14 @@
 
 ## 소리 파일
 
-`sounds/critical.oga`(위급 알림, 2 kHz + 6 kHz 배음(더 날카롭게) 0.07초 × 2, 사이 0.05초, 최대 −1.4 dB까지 키움 —
-파일로 낼 수 있는 거의 최대. 더 크게는 시스템 볼륨) 만든 명령:
+- `sounds/normal.oga`: freedesktop 소리 테마(sound-theme-freedesktop, CC-BY-SA 3.0 등)의 message-new-instant를 +6 dB:
+  `ffmpeg -i /usr/share/sounds/freedesktop/stereo/message-new-instant.oga -af volume=6dB -c:a libvorbis -q:a 6 sounds/normal.oga`
+- `sounds/critical.oga`: 2 kHz + 6 kHz 배음 0.07초 × 2, 사이 0.05초. 리미터로 눌러 꽉 채움(평균 −4 dB, 최대 0 dB —
+  파일로 낼 수 있는 최대; 더 크게는 시스템 볼륨):
 
 ```
 ffmpeg -f lavfi -i "sine=frequency=2000:duration=0.07" -f lavfi -i "sine=frequency=6000:duration=0.07" \
   -f lavfi -i "anullsrc=r=44100:cl=mono" \
-  -filter_complex "[0][1]amix=inputs=2:weights=1 0.33:normalize=0,volume=16dB,alimiter=limit=0.95:level=disabled,afade=t=in:d=0.005,afade=t=out:st=0.065:d=0.005,aresample=44100[b];[2]atrim=duration=0.05[s];[b]asplit[b1][b2];[b1][s][b2]concat=n=3:v=0:a=1" \
+  -filter_complex "[0][1]amix=inputs=2:weights=1 0.33:normalize=0,volume=21dB,alimiter=limit=0.97:attack=1:release=5:level=disabled,afade=t=in:d=0.005,afade=t=out:st=0.065:d=0.005,aresample=44100[b];[2]atrim=duration=0.05[s];[b]asplit[b1][b2];[b1][s][b2]concat=n=3:v=0:a=1" \
   -c:a libvorbis sounds/critical.oga
 ```
