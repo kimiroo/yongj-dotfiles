@@ -6,8 +6,9 @@
                                    supported is left out (the popup then has no bar for it)
 
 Backends, picked by the first GPU found in /sys/class/drm (NVIDIA, then AMD, then Intel):
-  nvidia  nvidia-smi: totals (--query-gpu), PCIe traffic (dmon -s t), per process (pmon: sm %, VRAM,
-          type C = compute / G = graphics). CUDA = sm % of compute-only processes; 3D = the rest.
+  nvidia  NVML (libnvidia-ml.so.1 from the driver, via ctypes: no nvidia-smi processes): totals, encoder /
+          decoder, PCIe traffic, per process (SM % samples of the last second, VRAM; compute-only processes =
+          CUDA, 3D = the rest).
           NVIDIA reports no copy-engine use: the "PCIe" bar (traffic vs the link's bandwidth) stands in.
   amd     amdgpu sysfs (gpu_busy_percent, mem_busy_percent, mem_info_vram_*, hwmon temp/power/fan,
           pp_dpm_sclk) + DRM fdinfo engines (compute, dma = Copy, enc, dec) and per-process gfx % / VRAM.
@@ -16,11 +17,10 @@ Backends, picked by the first GPU found in /sys/class/drm (NVIDIA, then AMD, the
   DRM fdinfo (/proc/<pid>/fdinfo of /dev/dri fds) only covers your own processes. Sampled over `dt` s.
 Untested on AMD / Intel (written against the kernel's drm-usage-stats format).
 """
+import ctypes
 import glob
 import os
 import re
-import shutil
-import subprocess
 import time
 
 VENDORS = {"0x10de": "nvidia", "0x1002": "amd", "0x8086": "intel"}
@@ -54,7 +54,7 @@ def card():
         if v and v not in found:
             found[v] = c
     for v in ("nvidia", "amd", "intel"):
-        if v in found and (v != "nvidia" or shutil.which("nvidia-smi")):
+        if v in found and (v != "nvidia" or nvml()):
             return v, found[v]
     return None, None
 
@@ -144,54 +144,135 @@ def fdinfo_sample(c, dt):
     return {e: min(1.0, v) for e, v in busy.items()}, items
 
 
-# ---------- NVIDIA ----------
-NV_Q = ("name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit,fan.speed,"
-        "clocks.gr,clocks.mem,utilization.memory,utilization.encoder,utilization.decoder,"
-        "pcie.link.gen.gpucurrent,pcie.link.width.current,pcie.link.gen.max")
+# ---------- NVIDIA: NVML (libnvidia-ml.so.1, comes with the driver) through ctypes, no nvidia-smi forks ----------
+class _Util(ctypes.Structure):
+    _fields_ = [("gpu", ctypes.c_uint), ("memory", ctypes.c_uint)]
 
 
-def nv(*args):
-    return subprocess.run(["nvidia-smi", *args], capture_output=True, text=True, timeout=3).stdout
+class _Mem(ctypes.Structure):
+    _fields_ = [("total", ctypes.c_ulonglong), ("free", ctypes.c_ulonglong), ("used", ctypes.c_ulonglong)]
+
+
+class _Proc(ctypes.Structure):          # nvmlProcessInfo_t (v2/v3 calls)
+    _fields_ = [("pid", ctypes.c_uint), ("usedGpuMemory", ctypes.c_ulonglong),
+                ("gpuInstanceId", ctypes.c_uint), ("computeInstanceId", ctypes.c_uint)]
+
+
+class _Sample(ctypes.Structure):        # nvmlProcessUtilizationSample_t
+    _fields_ = [("pid", ctypes.c_uint), ("timeStamp", ctypes.c_ulonglong), ("smUtil", ctypes.c_uint),
+                ("memUtil", ctypes.c_uint), ("encUtil", ctypes.c_uint), ("decUtil", ctypes.c_uint)]
+
+
+NA = 0xFFFFFFFFFFFFFFFF                 # NVML_VALUE_NOT_AVAILABLE
+_nvml = None                            # (library, device handle) once loaded; False = not available
+
+
+def nvml():
+    """(lib, handle of GPU 0) or None. Loaded once per process (barstat keeps it)."""
+    global _nvml
+    if _nvml is None:
+        try:
+            lib = ctypes.CDLL("libnvidia-ml.so.1")
+            h = ctypes.c_void_p()
+            if lib.nvmlInit_v2() or lib.nvmlDeviceGetHandleByIndex_v2(0, ctypes.byref(h)):
+                raise OSError("nvmlInit failed")
+            _nvml = (lib, h)
+        except OSError:
+            _nvml = False
+    return _nvml or None
+
+
+def nv_uint(fn, *args):
+    """value of an NVML getter with one unsigned int out-parameter, None if unsupported."""
+    lib, h = nvml()
+    v = ctypes.c_uint()
+    return v.value if getattr(lib, fn)(h, *args, ctypes.byref(v)) == 0 else None
+
+
+def nv_procs(fn):
+    lib, h = nvml()
+    n = ctypes.c_uint(256)
+    arr = (_Proc * 256)()
+    return {p.pid: p.usedGpuMemory for p in arr[:n.value]} if getattr(lib, fn)(h, ctypes.byref(n), arr) == 0 else {}
+
+
+def proc_name(pid):
+    """comm (cut at 15 chars by the kernel): then the program file's name from the command line if it continues it."""
+    comm = read(f"/proc/{pid}/comm", "?")
+    if len(comm) == 15:
+        argv0 = (read(f"/proc/{pid}/cmdline", "") or "").split("\0")[0]
+        base = re.split(r"[/\\]", argv0)[-1]
+        if base.startswith(comm):
+            return base
+    return comm
 
 
 def nvidia_usage():
-    return int(num(nv("--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"), 0))
+    u = _Util()
+    lib, h = nvml()
+    return u.gpu if lib.nvmlDeviceGetUtilizationRates(h, ctypes.byref(u)) == 0 else None
 
 
 def nvidia_info(c, dt):
-    q = [x.strip() for x in nv(f"--query-gpu={NV_Q}", "--format=csv,noheader,nounits").split("\n")[0].split(",")]
-    name, util, mu, mt, temp, pw, pl, fan, cg, cm, umem, uenc, udec, pgen, pwid, pmax = q
-    f = lambda x: num(x, 0.0)  # noqa: E731
-    rx = tx = 0.0
-    for line in nv("dmon", "-c", "1", "-s", "t").splitlines():
-        p = line.split()
-        if p and not line.startswith("#") and len(p) >= 3:
-            rx, tx = f(p[1]), f(p[2])
-            break
+    lib, h = nvml()
+    name = ctypes.create_string_buffer(96)
+    lib.nvmlDeviceGetName(h, name, 96)
+    u, m = _Util(), _Mem()
+    has_u = lib.nvmlDeviceGetUtilizationRates(h, ctypes.byref(u)) == 0
+    has_m = lib.nvmlDeviceGetMemoryInfo(h, ctypes.byref(m)) == 0
+    sp = ctypes.c_uint()
+    v = ctypes.c_uint()
+    enc = v.value if lib.nvmlDeviceGetEncoderUtilization(h, ctypes.byref(v), ctypes.byref(sp)) == 0 else None
+    dec = v.value if lib.nvmlDeviceGetDecoderUtilization(h, ctypes.byref(v), ctypes.byref(sp)) == 0 else None
+    # PCIe traffic, KB/s (NVML samples ~20 ms): counter 0 = TX (GPU -> host), 1 = RX
+    tx, rx = nv_uint("nvmlDeviceGetPcieThroughput", 0), nv_uint("nvmlDeviceGetPcieThroughput", 1)
+    # processes: VRAM from the compute / graphics lists, SM % from the utilization samples of the last ~1 s
+    comp, gfx = nv_procs("nvmlDeviceGetComputeRunningProcesses_v3"), nv_procs("nvmlDeviceGetGraphicsRunningProcesses_v3")
+    sm = {}
+    n = ctypes.c_uint(0)
+    since = ctypes.c_ulonglong(int(time.time() * 1e6) - 1_000_000)
+    lib.nvmlDeviceGetProcessUtilization(h, None, ctypes.byref(n), since)      # asks for the count
+    if n.value:
+        arr = (_Sample * n.value)()
+        if lib.nvmlDeviceGetProcessUtilization(h, arr, ctypes.byref(n), since) == 0:
+            for s_ in arr[:n.value]:
+                if s_.timeStamp >= since.value:
+                    sm[s_.pid] = max(sm.get(s_.pid, 0), s_.smUtil)
     items, cuda = [], 0
-    for line in nv("pmon", "-c", "1", "-s", "um").splitlines():
-        p = line.split()
-        if line.startswith("#") or len(p) < 11:
-            continue
-        typ, sm, fb = p[2], p[3], p[9]
-        if typ == "C" and sm.isdigit():
-            cuda += int(sm)
-        items.append((" ".join(p[11:]) if len(p) > 11 else p[-1],
-                      {"util": int(sm) if sm.isdigit() else None, "vram": int(fb) if fb.isdigit() else 0}))
-    cuda = min(cuda, f(util))
-    link = PCIE_LANE.get(int(f(pgen)), 0) * int(f(pwid))
-    bars = [pct("3D", f(util) - cuda),
-            bar("VRAM", f(mu) / max(f(mt), 1), f"{f(mu) / 1024:.1f}/{f(mt) / 1024:.0f} GiB"),
-            pct("Memory bus", f(umem)), pct("CUDA", cuda), pct("Encode", f(uenc)), pct("Decode", f(udec))]
-    if link:
-        bars.append(bar("PCIe", max(rx, tx) / link, f"↓{rx:.0f} ↑{tx:.0f} MB/s"))
-    stats = [{"label": "Temperature", "value": f"{f(temp):.0f}°C"},
-             {"label": "Power", "value": f"{f(pw):.0f}/{f(pl):.0f} W"},
-             {"label": "Fan", "value": f"{fan}%" if num(fan) is not None else fan}]
+    for pid in set(comp) | set(gfx):
+        mem = [x for x in (comp.get(pid), gfx.get(pid)) if x is not None and x != NA]
+        if pid in comp and pid not in gfx:              # compute only = CUDA / OpenCL work
+            cuda += sm.get(pid, 0)
+        items.append((proc_name(pid), {"util": sm.get(pid), "vram": round(max(mem) / 2**20) if mem else 0}))
+    util = u.gpu if has_u else None
+    cuda = min(cuda, util or 0)
+    bars = []
+    if util is not None:
+        bars.append(pct("3D", util - cuda))
+    if has_m and m.total:
+        bars.append(bar("VRAM", m.used / m.total, f"{m.used / 2**30:.1f}/{m.total / 2**30:.0f} GiB"))
+    if has_u:
+        bars += [pct("Memory bus", u.memory), pct("CUDA", cuda)]
+    bars += [pct(lab, x) for lab, x in (("Encode", enc), ("Decode", dec)) if x is not None]
+    gen, gmax, wid = (nv_uint("nvmlDeviceGetCurrPcieLinkGeneration"), nv_uint("nvmlDeviceGetMaxPcieLinkGeneration"),
+                      nv_uint("nvmlDeviceGetCurrPcieLinkWidth"))
+    link = PCIE_LANE.get(gen or 0, 0) * (wid or 0)
+    if rx is not None and tx is not None and link:
+        bars.append(bar("PCIe", max(rx, tx) / 1000 / link, f"↓{rx / 1000:.0f} ↑{tx / 1000:.0f} MB/s"))
+    stats = []
+    if (t := nv_uint("nvmlDeviceGetTemperature", 0)) is not None:
+        stats.append({"label": "Temperature", "value": f"{t}°C"})
+    if (pw := nv_uint("nvmlDeviceGetPowerUsage")) is not None:
+        pl = nv_uint("nvmlDeviceGetEnforcedPowerLimit")
+        stats.append({"label": "Power", "value": f"{pw / 1000:.0f}/{pl / 1000:.0f} W" if pl else f"{pw / 1000:.0f} W"})
+    if (fan := nv_uint("nvmlDeviceGetFanSpeed")) is not None:
+        stats.append({"label": "Fan", "value": f"{fan}%"})
+    cg, cm = nv_uint("nvmlDeviceGetClockInfo", 0), nv_uint("nvmlDeviceGetClockInfo", 2)   # graphics, memory
     # the link drops to a lower PCIe generation when idle (power saving): show the max and, if lower, now
-    note = f"Clock {cg} / {cm} MHz · PCIe {pmax}.0 x{pwid}" + (f" (now {pgen}.0)" if pgen != pmax else "")
-    return {"title": name.replace("NVIDIA ", ""), "bars": bars, "stats": stats, "note": note,
-            "procs": group(items, "vram")}
+    note = " · ".join(x for x in [f"Clock {cg} / {cm} MHz" if cg is not None and cm is not None else "",
+                                  f"PCIe {gmax}.0 x{wid}" + (f" (now {gen}.0)" if gen != gmax else "") if gmax else ""] if x)
+    return {"title": name.value.decode(errors="replace").replace("NVIDIA ", ""), "bars": bars, "stats": stats,
+            "note": note, "procs": group(items, "vram")}
 
 
 # ---------- AMD ----------
@@ -263,7 +344,7 @@ def usage():
     try:
         v, c = card()
         return nvidia_usage() if v == "nvidia" else amd_usage(c) if v == "amd" else None
-    except (OSError, subprocess.TimeoutExpired, ValueError):
+    except (OSError, ValueError):
         return None
 
 
