@@ -530,7 +530,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] git 원격 저장소 정하기(지금은 로컬만, push 안 함)
 - [ ] (선택) Firefox 탭·주소창도 직각으로: `userChrome.css` 모듈
 - [x] Hibernate 준비(12-07): 디스크 스왑파일 32G(`/swap`, btrfs 서브볼륨, SELinux swapfile_t) + dracut resume, `CanHibernate=yes`, 런처·메뉴에 Hibernate 생김
-- [ ] 확인: 실제 Hibernate → 꺼짐 → 켜면 디스크 암호 → 창·앱 그대로
+- [x] 확인(12-07): 실제 Hibernate → 꺼짐 → 디스크 암호 → 창·앱 그대로
 - [ ] (맨 나중, 지금도 충분) 캡처 개선 (`stow/screenshot`):
   - [ ] "누른 순간 고정": Super+Shift+S 누르는 즉시 전체를 찍어 모니터마다 덮어(화면 멈춤) 그 위에서 메뉴·드래그·창 클릭,
         Region/Monitor/All은 그 사진에서 자름. Window는 (a) 멈춘 사진에서 자르기(시점 정확, 가려진 부분은 그대로)
