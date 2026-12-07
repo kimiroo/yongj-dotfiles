@@ -516,7 +516,8 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 **그 밖에**
 - [ ] VPN/WireGuard: 팝업 섹션은 있음(가짜 목록으로 화면만 확인). 실제 설정을 가져와
   (`nmcli connection import type wireguard file …`) 연결·끊기·실패 안내 확인. 암호를 매번 묻는 VPN은 미지원
-- [ ] **zsh 설정**(12-07 파일 준비): 순수 zsh + Starship. 설치·stow·`chsh`는 [stow/zsh/README.md](stow/zsh/README.md), Starship 바이너리는 [stow/starship/README.md](stow/starship/README.md)
+- [x] **zsh 설정**(12-07): 순수 zsh + Starship 설치·링크, 기본 셸 zsh(`chsh`), 시작 0.04초. [stow/zsh/README.md](stow/zsh/README.md)
+- [ ] 다시 로그인 후 새 Ghostty 창이 zsh로 열리는지(세션의 `$SHELL`이 로그인 때 정해짐), Tab 완성·Ctrl+R·제안·venv 자동
 - [ ] 새 설치용 앱 목록: 셸/WM 초안 완료([docs/apps.md](docs/apps.md)), 애매한 항목 결정·나머지 앱
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
 - [ ] git 원격 저장소 정하기(지금은 로컬만, push 안 함)
