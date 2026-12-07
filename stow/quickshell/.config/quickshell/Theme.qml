@@ -27,8 +27,10 @@ Singleton {
     readonly property color toastBg: Qt.rgba(0x33 / 255, 0x39 / 255, 0x44 / 255, toastGlass)   // #333944
     readonly property color toastHover: Qt.rgba(0x3b / 255, 0x42 / 255, 0x50 / 255, toastGlass) // #3b4250
     readonly property color borderHi: "#5a6272"
-    readonly property color fg: "#dfe3ea"
-    readonly property color muted: "#8a919e"
+    // text is brighter than colors.css (fg #dfe3ea, muted #8a919e): on see-through popups over light windows
+    // the gray text was hard to read (12-07)
+    readonly property color fg: "#f2f4f8"
+    readonly property color muted: "#b4bac6"
     readonly property color accent: "#7ebae4"
     readonly property color accent2: "#5277c3"
     readonly property color urgent: "#e06c75"
