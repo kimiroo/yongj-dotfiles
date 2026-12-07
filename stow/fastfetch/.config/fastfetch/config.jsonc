@@ -1,10 +1,8 @@
-// fastfetch (shown when a terminal opens: stow/zsh/.zshrc; the drop-down terminal skips it with NO_FASTFETCH=1).
-// user@host (blue, like the logo), a blank line, then groups (System / Hardware / Desktop) as bold white
-// headings; items indented two spaces as a tree: gray ├─ / └─, item names blue, values in the normal text color.
-// Bright blue (94), not 34: Ghostty's bold-is-bright would make bold 34 a different blue anyway.
-// Values short and alike (12-07, the list looked jumpy): no versions, no percentages (their green/yellow/red),
-// used / total only, one Display line for all monitors (last). Font (only in a known terminal) is never the last item.
-// The logo and the color palette are fastfetch's own.
+// fastfetch (shown when a terminal opens: stow/zsh/.zshrc, also `fetch`; the drop-down terminal skips it with
+// NO_FASTFETCH=1). Back to basics (12-07, after trying groups, trees, icons and lines): user@host, a row of "=",
+// then every item in one block - names in bright blue (94; Ghostty's bold-is-bright would make bold 34 another
+// blue), values short and alike (no versions, no percentages and their colors, used / total, one Display line).
+// Order: system, hardware, desktop. The logo and the two-row color palette are fastfetch's own.
 // Left out of the default list: Host (only the board name), Packages (the count of everything installed says
 // little), Theme / Cursor (fixed by this repo), Locale.
 {
@@ -12,7 +10,7 @@
     "display": {
         "separator": "",
         "key": {
-            "width": 16
+            "width": 10
         },
         "color": {
             "keys": "94",
@@ -21,87 +19,78 @@
     },
     "modules": [
         "title",
-        "break",
         {
-            "type": "custom",
-            "format": "{#1;97}System{#}"
+            "type": "separator",
+            "string": "="
         },
         {
             "type": "os",
-            "key": "{#90}  ├─ {#94}OS",
+            "key": "OS",
             "format": "{name} {version-id}"
         },
         {
             "type": "kernel",
-            "key": "{#90}  ├─ {#94}Kernel",
+            "key": "Kernel",
             "format": "{release}"
         },
         {
             "type": "uptime",
-            "key": "{#90}  └─ {#94}Uptime"
-        },
-        {
-            "type": "custom",
-            "format": "{#1;97}Hardware{#}"
+            "key": "Uptime"
         },
         {
             "type": "cpu",
-            "key": "{#90}  ├─ {#94}CPU",
+            "key": "CPU",
             "format": "{name}"
         },
         {
             "type": "gpu",
-            "key": "{#90}  ├─ {#94}GPU",
+            "key": "GPU",
             "format": "{vendor} {name}"
         },
         {
             "type": "memory",
-            "key": "{#90}  ├─ {#94}Memory",
+            "key": "Memory",
             "format": "{used} / {total}"
         },
         {
             "type": "swap",
-            "key": "{#90}  ├─ {#94}Swap",
+            "key": "Swap",
             "format": "{used} / {total}"
         },
         {
             "type": "disk",
-            "key": "{#90}  ├─ {#94}Disk",
+            "key": "Disk",
             "folders": "/",
             "format": "{size-used} / {size-total}"
         },
         {
             "type": "localip",
-            "key": "{#90}  └─ {#94}IP",
+            "key": "IP",
             "format": "{ipv4}"
         },
         {
-            "type": "custom",
-            "format": "{#1;97}Desktop{#}"
-        },
-        {
             "type": "wm",
-            "key": "{#90}  ├─ {#94}WM",
+            "key": "WM",
             "format": "{pretty-name}"
         },
         {
             "type": "shell",
-            "key": "{#90}  ├─ {#94}Shell",
+            "key": "Shell",
             "format": "{pretty-name}"
         },
         {
             "type": "terminal",
-            "key": "{#90}  ├─ {#94}Terminal",
+            "key": "Terminal",
             "format": "{pretty-name}"
         },
         {
             "type": "terminalfont",
-            "key": "{#90}  ├─ {#94}Font",
+            "key": "Font",
             "format": "{name}"
         },
         {
             "type": "display",
-            "key": "{#90}  └─ {#94}Display",
+            "key": "Display",
             "compactType": "original-with-refresh-rate"
         },
         "break",
