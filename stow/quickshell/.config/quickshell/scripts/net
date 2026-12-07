@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """net: NetworkManager (nmcli) helper for the Quickshell network popup.
 
-  net status                 JSON: wired devices (+ IP/CIDR), VPN/WireGuard connections, Wi-Fi list
+  net status                 JSON: wired devices (+ IP/CIDR), VPN/WireGuard connections (+ autoconnect), Wi-Fi list
   net bytes                  JSON: {dev: [rx_bytes, tx_bytes]} for wired devices (live rate)
   net up <name> | down <name>          connection up/down (VPN, saved Wi-Fi)
   net disconnect <dev>                 disconnect a device
@@ -49,10 +49,10 @@ def status():
             ip = nm("-g", "IP4.ADDRESS", "device", "show", dev)[1].split("\n")[0]  # 10.0.0.2/24
         eth.append({"dev": dev, "conn": conn, "state": state, "ip": ip})
     vpn = []
-    for l in nm("-t", "-f", "NAME,TYPE,ACTIVE", "connection", "show")[1].splitlines():
-        name, ctype, active = (fields(l) + ["", "", ""])[:3]
+    for l in nm("-t", "-f", "NAME,TYPE,ACTIVE,AUTOCONNECT", "connection", "show")[1].splitlines():
+        name, ctype, active, auto = (fields(l) + ["", "", "", ""])[:4]
         if ctype in ("vpn", "wireguard"):
-            vpn.append({"name": name, "type": ctype, "active": active == "yes"})
+            vpn.append({"name": name, "type": ctype, "active": active == "yes", "auto": auto == "yes"})
     wifi = None
     wdev = next((d[0] for d in devs if d[1] == "wifi"), None)
     if wdev:

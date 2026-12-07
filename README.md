@@ -517,8 +517,11 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] VS Code 설치 시 `"editor.selectionClipboard": false` (가운데 드래그 = 세로 블록 선택, 윈도우처럼). 시스템 쪽 가운데 클릭 붙여넣기는 Mango `disable_middle_paste=1`로 끔
 
 **그 밖에**
-- [ ] VPN/WireGuard: 팝업 섹션은 있음(가짜 목록으로 화면만 확인). 실제 설정을 가져와
-  (`nmcli connection import type wireguard file …`) 연결·끊기·실패 안내 확인. 암호를 매번 묻는 VPN은 미지원
+- [x] VPN/WireGuard(12-07): `newyork` 가져와 연결됨. 팝업 VPN 줄 클릭 = 연결/끊기, 우클릭 = Connect/Disconnect·Auto-connect.
+  가져오기는 명령줄(`nmcli connection import type wireguard file <이름>.conf`, 이름 15자 이하). **`.conf`에 `DNS =`가 있으면**
+  NetworkManager가 `ipv4.dns-search ~`(모든 이름 찾기를 VPN DNS로)를 붙임 → DNS 서버가 AllowedIPs 밖이면 WireGuard가 버려
+  전체가 먹통 → `nmcli connection modify <이름> ipv4.dns "" ipv4.dns-search ""`. 키가 들어 있어 `.conf`는 저장소에 안 넣음.
+  암호를 매번 묻는 VPN은 미지원
 - [x] **zsh 설정**(12-07): 순수 zsh + Starship 설치·링크, 기본 셸 zsh(`chsh`), 시작 0.04초. [stow/zsh/README.md](stow/zsh/README.md)
 - [ ] 다시 로그인 후 새 Ghostty 창이 zsh로 열리는지(세션의 `$SHELL`이 로그인 때 정해짐), Tab 완성·Ctrl+R·제안·venv 자동
 - [ ] 새 설치용 앱 목록: 셸/WM 초안 완료([docs/apps.md](docs/apps.md)), 애매한 항목 결정·나머지 앱

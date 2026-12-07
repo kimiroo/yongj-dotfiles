@@ -1,6 +1,7 @@
 // Network (under the bar item). Data and actions: scripts/net (nmcli).
 // Wired: name + IP/subnet; right-click switches to the live transfer rate (never disconnects).
-// VPN / WireGuard: click = connect / disconnect (shown only if one exists).
+// VPN / WireGuard: click = connect / disconnect (shown only if one exists). Right-click: Connect / Disconnect,
+// Auto-connect on/off ("Auto" in the row while on). Importing a config stays on the command line (README).
 // Wi-Fi: On/Off, Rescan; connected + saved networks first, the rest under "Other networks".
 // Click: disconnect / connect saved / join open / ask for the password inline (with "Auto-connect").
 // Right-click a network: its actions inline - Connect / Disconnect, Forget (saved), Auto-connect on/off (saved).
@@ -38,6 +39,10 @@ ColumnLayout {
         r.running = true;
     }
     function refresh() { status.running = true; }
+    function vpnToggle(v, key) {
+        if (v.active) act(key, "Disconnecting…", ["down", v.name]);
+        else act(key, "Connecting…", ["up", v.name], "Connection failed (needs a password? try nmcli)");
+    }
     function setBusy(k, text) { const b = Object.assign({}, busy); if (text) b[k] = text; else delete b[k]; busy = b; }
     function setError(k, text) { const e = Object.assign({}, errors); if (text) e[k] = text; else delete e[k]; errors = e; }
     function act(key, text, args, failText, input) {
@@ -129,11 +134,30 @@ ColumnLayout {
             MenuRow {
                 text: modelData.name
                 maxTextWidth: 200
-                trail: p.busy[key] || (modelData.active ? "Connected" : modelData.type === "wireguard" ? "WireGuard" : "VPN")
+                trail: p.busy[key] || ((modelData.auto ? "Auto  " : "")
+                                       + (modelData.active ? "Connected" : modelData.type === "wireguard" ? "WireGuard" : "VPN"))
                 muted: !modelData.active
                 current: modelData.active
-                onClicked: modelData.active ? p.act(key, "Disconnecting…", ["down", modelData.name])
-                                            : p.act(key, "Connecting…", ["up", modelData.name], "Connection failed (needs a password? try nmcli)")
+                open: p.opts === key
+                onClicked: { p.opts = ""; p.vpnToggle(modelData, key); }
+                onRightClicked: { p.ask = ""; p.opts = p.opts === key ? "" : key; }
+            }
+            // right-click actions
+            RowLayout {
+                visible: p.opts === key
+                Layout.leftMargin: Theme.padL; Layout.rightMargin: Theme.padR; Layout.topMargin: 2; Layout.bottomMargin: 6
+                spacing: 8
+                Item { Layout.fillWidth: true }
+                Btn {
+                    text: modelData.active ? "Disconnect" : "Connect"
+                    onClicked: { p.opts = ""; p.vpnToggle(modelData, key); }
+                }
+                Btn {
+                    text: "Auto-connect"
+                    checkable: true
+                    checked: modelData.auto
+                    onClicked: p.act(key, "Saving…", ["autoconnect", modelData.name, modelData.auto ? "no" : "yes"], "Could not change it")
+                }
             }
             Note { visible: !!p.errors[key]; error: true; text: p.errors[key] || "" }
         }
