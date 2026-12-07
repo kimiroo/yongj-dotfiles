@@ -73,7 +73,7 @@ Item {
         id: main
         width: Math.max(200, mainList.implicitWidth + 2)
         height: mainList.implicitHeight + 12
-        color: Theme.bg
+        color: Theme.bgGlass
         border.width: 1; border.color: Theme.border
         MouseArea { anchors.fill: parent }
         Entries { id: mainList; x: 1; y: 6; width: parent.width - 2; entries: top.children.values }
@@ -86,7 +86,7 @@ Item {
         y: Math.max(0, Math.min(menu.subY - 6, menu.maxHeight - height - 4))
         width: Math.max(200, subList.implicitWidth + 2)
         height: subList.implicitHeight + 12
-        color: Theme.bg
+        color: Theme.bgGlass
         border.width: 1; border.color: Theme.border
         MouseArea { anchors.fill: parent }
         Entries { id: subList; x: 1; y: 6; width: parent.width - 2; isSub: true; entries: child.children.values }

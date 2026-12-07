@@ -6,6 +6,10 @@ import QtQuick
 
 Singleton {
     readonly property color bg: "#14161a"
+    // see-through shell: the bar, popups and menus use bg at this opacity, Mango blurs what is behind
+    // (blur_layer=1 in stow/mango). Same feel as the terminal (Ghostty background-opacity 0.5)
+    readonly property real glass: 0.5
+    readonly property color bgGlass: Qt.rgba(bg.r, bg.g, bg.b, glass)
     readonly property color surface: "#1c1f25"
     readonly property color surface2: "#252a33"
     readonly property color border: "#2e333d"

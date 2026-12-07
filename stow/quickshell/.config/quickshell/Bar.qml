@@ -30,7 +30,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "bar"
 
-    Rectangle { anchors.fill: parent; color: Theme.bg; opacity: 0.94 }
+    Rectangle { anchors.fill: parent; color: Theme.bgGlass }
 
     // ---------- tooltip: one per bar, for the hovered item (any Item with a `tip` string) ----------
     property Item tipItem: null
