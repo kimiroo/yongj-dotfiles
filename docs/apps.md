@@ -1,6 +1,6 @@
 # 새 설치용 앱 목록 (초안) — 셸/WM 관련만
 
-기준: 2026-12-06 시스템. `dnf history`에서 직접 설치한 것 + 실제로 쓰는데 다른 패키지에 딸려 들어온 것.
+기준: 2026-12-06 시스템, 12-07 갱신(저장소가 부르는 명령 → `rpm -qf`로 패키지 대조). `dnf history`에서 직접 설치한 것 + 실제로 쓰는데 다른 패키지에 딸려 들어온 것.
 DMS, niri, 실험하다 지운 것(rofi, Vicinae)은 뺐다. 브라우저/게임/개발 도구 등 셸·WM과 무관한 앱은 아직 다루지 않음.
 
 > **주의**: `waybar`, `fuzzel`, `swaylock`, `playerctl`, `fontawesome-7-free-fonts`, `wl-clipboard`, `jq`는 원래
@@ -14,57 +14,68 @@ sudo dnf install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/t
 sudo dnf config-manager setopt terra.includepkgs="mangowm scenefx* terra-release"
 # ghostty: Ghostty 공식 문서에 실린 COPR
 sudo dnf copr enable scottames/ghostty
+# NVIDIA 드라이버: RPM Fusion nonfree (Workstation "타사 저장소"에 있는 rpmfusion-nonfree-nvidia-driver)
+sudo dnf config-manager setopt rpmfusion-nonfree-nvidia-driver.enabled=1
 ```
 
-## 2. 패키지
+## 2. 패키지 (12-07 기준: 저장소의 스크립트·설정이 실제로 부르는 것)
 
-### Terra
+### Terra / COPR
 | 패키지 | 용도 |
 |---|---|
-| mangowm | 컴포지터 (scenefx는 Fedora 공식에서 의존성으로) |
+| mangowm | 컴포지터 + `mmsg` (scenefx는 Fedora 공식에서 의존성으로) |
+| ghostty | 터미널 (COPR `scottames/ghostty`) |
 
-### COPR `scottames/ghostty`
+### RPM Fusion (NVIDIA 있을 때만)
 | 패키지 | 용도 |
 |---|---|
-| ghostty | 터미널 |
+| akmod-nvidia | 드라이버 (커널마다 빌드, 알림: `system/usr/local/libexec/akmods-notify`) |
+| xorg-x11-drv-nvidia-cuda | CUDA + `nvidia-smi` + 바 GPU 값이 쓰는 NVML(`libnvidia-ml.so.1`, `-cuda-libs`) |
 
 ### Fedora 공식
 | 패키지 | 용도 | 비고 |
 |---|---|---|
-| quickshell | 셸 UI: 바·팝업·런처·클립보드 창·알림·잠금 화면 (`stow/quickshell`) | 12-07부터. waybar·fuzzel·SwayNotificationCenter 대체 |
+| quickshell | 셸 UI: 바·팝업·런처·클립보드·알림·잠금 화면·그리터 화면 (`stow/quickshell`) | |
+| greetd, cage | 로그인 화면(cage 안에서 Quickshell 그리터, `system/etc/greetd`) | |
 | fontawesome-7-free-fonts | 바 아이콘 글꼴 | |
-| wlrctl | 로그인 화면에서 마우스를 주 모니터 가운데로 | |
-| ddcutil | 모니터 밝기(DDC/CI, 바 디스플레이 팝업) | 선택 |
 | fcitx5, fcitx5-hangul, fcitx5-configtool, fcitx5-gtk, fcitx5-qt | 한글 입력 | |
-| cliphist, wl-clipboard, wtype, jq | 클립보드 기록, Quickshell 클립보드 창(바로 붙여넣기) | |
-| grim, slurp | 스크린샷 (slurp는 화면 공유 모니터 선택에도) | |
-| zsh, zsh-autosuggestions, zsh-syntax-highlighting, fzf | 기본 셸과 플러그인 (`stow/zsh`) | oh-my-zsh 안 씀 |
-| gtklock, swayidle, wlopm | 잠금, 자동 잠금, 모니터 끄기 | |
-| swaylock | 비상용 잠금 | |
+| cliphist, wl-clipboard, wtype, jq | 클립보드 기록·바로 붙여넣기 | |
+| grim, slurp | 스크린샷, 화면 공유 모니터 선택 | |
+| swayidle, wlopm | 자동 잠금, 모니터 끄기(바 디스플레이 팝업) | |
+| gtklock | 비상용 잠금(Quickshell이 죽었을 때, `scripts/lock`) | |
+| kanshi, wlr-randr, xrandr | 모니터 배치 저장·복원, XWayland 주 모니터(`stow/kanshi`) | |
+| ddcutil | 모니터 밝기(DDC/CI) | 선택 |
+| wlrctl | 로그인 때 마우스를 주 모니터 가운데로 | |
 | playerctl | 미디어 키 | |
 | mate-polkit | 관리자 암호 창 | |
-| xdg-desktop-portal-wlr | 화면 공유/스크린샷 portal (Mango 기본 portal 설정이 요구) | |
-| plocate, python3, glib2 | 런처 파일 검색(fuzzel-spotlight 모듈) | Workstation 기본 |
-| stow | dotfiles 링크 (`desktop-baseline/stow/`) | |
+| xdg-desktop-portal-wlr | 화면 공유/스크린샷 portal | |
+| xorg-x11-server-Xwayland | X11 앱(Steam·Proton 게임·Wine 카카오톡) | 12-07 필수로 결정 |
+| adw-gtk3-theme | GTK3 테마 "Baseline"의 바탕(`stow/gtk`가 import) | 12-07 필수로 결정 |
+| python3-dbus, python3-gobject, python3-xlib | Wine 트레이 다리(`stow/wine-sni-bridge`) | |
+| libnotify | `notify-send`(스크립트 알림) | Workstation 기본 |
+| plocate, python3, glib2 | 런처 파일 검색(`stow/fuzzel-spotlight`) | Workstation 기본 |
+| zsh, zsh-autosuggestions, zsh-syntax-highlighting, fzf, fastfetch | 셸(`stow/zsh`) | Starship은 패키지 없음 → 4번 |
+| stow | dotfiles 링크 | |
 | snapper, libdnf5-plugin-actions | 시스템 스냅샷 (README 4.6) | |
 
 ```sh
-sudo dnf install mangowm ghostty \
-  quickshell fontawesome-7-free-fonts wlrctl ddcutil \
+sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
+  quickshell greetd cage fontawesome-7-free-fonts \
   fcitx5 fcitx5-hangul fcitx5-configtool fcitx5-gtk fcitx5-qt \
-  cliphist wl-clipboard wtype jq \
-  grim slurp gtklock swayidle wlopm swaylock playerctl \
-  mate-polkit xdg-desktop-portal-wlr \
-  plocate python3 glib2 \
-  snapper libdnf5-plugin-actions stow
+  cliphist wl-clipboard wtype jq grim slurp \
+  swayidle wlopm gtklock kanshi wlr-randr xrandr ddcutil wlrctl playerctl \
+  mate-polkit xdg-desktop-portal-wlr xorg-x11-server-Xwayland adw-gtk3-theme \
+  python3-dbus python3-gobject python3-xlib libnotify plocate python3 glib2 \
+  zsh zsh-autosuggestions zsh-syntax-highlighting fzf fastfetch \
+  stow snapper libdnf5-plugin-actions
 ```
 
 ## 3. 애매한 것 (골라야 함)
 
 | 패키지 | 지금 상태 | 판단할 것 |
 |---|---|---|
-| adw-gtk3-theme | 직접 설치 | GTK3 앱을 libadwaita 모양으로. 꾸미기 단계에서 결정 |
-| xorg-x11-server-Xwayland | 의존성 | X11 앱(일부 게임 등)을 쓰려면 필요. Mango가 직접 요구하지는 않음 |
+| swaylock | 설치됨, 저장소 어디서도 안 씀(비상 잠금은 gtklock) | 지울지 |
+| gtkgreet | 설치됨, 그리터를 Quickshell로 바꾼 뒤 되돌리기용 | 지울지(되돌리기 파일은 `system/etc/greetd`에 남음) |
 | nautilus | Workstation 기본 | 파일 관리자. 다른 걸 쓸지 |
 | 설치 이미지 | Fedora Workstation(GNOME)에서 시작 | 새 설치도 Workstation으로 할지, 최소 설치에서 시작할지 |
 
@@ -72,8 +83,10 @@ sudo dnf install mangowm ghostty \
 
 - `~/.config/desktop-baseline`을 복원(git clone 등)
 - 링크: `stow -d ~/.config/desktop-baseline/stow -t ~ $(ls ~/.config/desktop-baseline/stow)`
+- 시스템 파일(`system/`): 각 폴더 README의 `sudo install` 명령 — greetd(그리터), dracut·GRUB(부팅 화면),
+  fstab + 스왑파일(Hibernate, `stow/power/.config/power/README.md`), snapper(README 4.6), akmods 알림
 - Quickshell 서비스: `systemctl --user link ~/.config/quickshell/systemd/quickshell.service`
 - fcitx5: fcitx5를 끈 상태에서 `snapshots/fcitx5/`를 `~/.config/fcitx5/`로 복사
-- 모듈 설치: `~/.config/fuzzel-spotlight/install.sh`
-- zsh: 기본 셸 `chsh -s /usr/bin/zsh`, Starship 바이너리(패키지 없음)는 `stow/starship/README.md`의 명령으로 `~/.local/bin`에
-- snapper 설정: README 4.6 (`system/`의 파일 사용)
+- 모듈 설치: `~/.config/fuzzel-spotlight/install.sh`, `systemctl --user link`로 wine-sni-bridge(그 README)
+- 모니터: 새 컴퓨터에선 배치 다시 저장(`~/.config/kanshi/monitor-save`), 주 모니터 `monitor-system`
+- zsh: 기본 셸 `chsh -s /usr/bin/zsh`, Starship 바이너리는 `stow/starship/README.md`의 명령으로 `~/.local/bin`에
