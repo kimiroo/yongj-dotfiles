@@ -120,14 +120,14 @@ Scope {
             Rectangle {
                 visible: win.mine && !root.selecting
                 x: Math.round((parent.width - width) / 2); y: 8
-                width: menu.implicitWidth + 2; height: menu.implicitHeight + 2
+                width: menu.width + 2; height: menu.implicitHeight + 2
                 color: Theme.bg                     // solid: nothing is blurred behind this layer
                 border.width: 1; border.color: Theme.border
                 MouseArea { anchors.fill: parent }  // clicks inside never cancel
                 ColumnLayout {
                     id: menu
                     x: 1; y: 1
-                    width: 200
+                    width: Math.max(200, implicitWidth)    // rows wider than 200 (key letters) widen the box
                     spacing: 0
                     Repeater {
                         model: [["region", "Region", "R"], ["window", "Window", "W"],
