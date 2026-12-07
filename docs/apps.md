@@ -102,19 +102,8 @@ flatpak install flathub com.usebottles.bottles
 
 
 ### Steam 게임: 포커스를 잃으면 다시 로딩하는 게임 (블루 아카이브, 12-07)
-Mango에서는 마우스만 다른 창에 올려도 포커스가 넘어가서(태그 이동·다른 모니터 클릭도), 게임이 매번 멈췄다가
-로딩바를 띄움. gamescope로 감싸면 해결되지만 게임 안에서 한글 입력(fcitx5)이 안 됨.
-대신 **Wine 가상 데스크톱**: 게임이 Wine 창 하나 안에 들어가서, 그 창이 포커스를 잃어도 게임은 앞에 있다고 앎.
-게임을 완전히 끈 상태에서 그 게임의 `user.reg` 끝에 추가(`<appid>` = Steam 앱 번호, 블루 아카이브 3557620):
-```
-# ~/.local/share/Steam/steamapps/compatdata/<appid>/pfx/user.reg
-[Software\\Wine\\Explorer]
-"Desktop"="Default"
-
-[Software\\Wine\\Explorer\\Desktops]
-"Default"="2560x1440"
-```
-되돌리기: 게임을 끄고 이 두 블록을 지움(또는 Steam에서 compatdata 폴더를 지우면 처음 상태로 다시 만들어짐).
+Wine 가상 데스크톱으로 해결(한글 입력 유지): `~/.config/wine-vdesktop/wine-vdesktop`에서 게임을 골라 켬.
+자세한 이유와 손으로 하는 법: `stow/wine-vdesktop/.config/wine-vdesktop/README.md`.
 
 ## 5. 설치 후
 
