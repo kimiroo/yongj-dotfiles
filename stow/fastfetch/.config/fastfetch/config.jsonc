@@ -1,6 +1,6 @@
 // fastfetch (shown when a terminal opens: stow/zsh/.zshrc; the drop-down terminal skips it with NO_FASTFETCH=1).
-// user@host, a blank line, then groups (System / Hardware / Desktop) in bold blue with their items indented two
-// spaces under them as a tree (gray ├─ / └─), item names blue, values aligned; no icons. One blue only ("94" = bright blue): Ghostty's bold-is-bright made bold
+// user@host, a blank line, then groups (System / Hardware / Desktop) in bold cyan (user@host cyan too) with their items indented two
+// spaces under them as a tree (gray ├─ / └─), item names blue, values aligned; no icons. Bright colors only (94 blue, 96 cyan): Ghostty's bold-is-bright made bold
 // blue and plain blue (34) two different blues. Display (one line per monitor) and Font (only in a known
 // terminal) are never the last item, so └─ always shows. The logo and the color palette are fastfetch's own.
 // Left out of the default list: Host (only the board name), Packages (the count of everything installed says
@@ -10,11 +10,11 @@
     "display": {
         "separator": "",
         "key": {
-            "width": 17
+            "width": 16
         },
         "color": {
             "keys": "94",
-            "title": "94"
+            "title": "96"
         }
     },
     "modules": [
@@ -22,7 +22,7 @@
         "break",
         {
             "type": "custom",
-            "format": "{#1;94}System{#}"
+            "format": "{#1;96}System{#}"
         },
         {
             "type": "os",
@@ -40,7 +40,7 @@
         },
         {
             "type": "custom",
-            "format": "{#1;94}Hardware{#}"
+            "format": "{#1;96}Hardware{#}"
         },
         {
             "type": "cpu",
@@ -72,7 +72,7 @@
         },
         {
             "type": "custom",
-            "format": "{#1;94}Desktop{#}"
+            "format": "{#1;96}Desktop{#}"
         },
         {
             "type": "display",
