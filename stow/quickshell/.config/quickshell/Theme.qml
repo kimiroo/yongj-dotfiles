@@ -28,4 +28,7 @@ Singleton {
     readonly property int padL: 14
     readonly property int padR: 12
     readonly property int rowH: 34
+    // inline action strips under a row (components/ActionRow.qml): control height, padding above/below
+    readonly property int ctlH: 26
+    readonly property int actPad: 5
 }

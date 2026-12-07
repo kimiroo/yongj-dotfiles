@@ -142,16 +142,16 @@ ColumnLayout {
                 onRightClicked: { p.ask = ""; p.opts = p.opts === key ? "" : key; }
             }
             // right-click actions
-            RowLayout {
+            ActionRow {
                 visible: p.opts === key
-                Layout.leftMargin: Theme.padL; Layout.rightMargin: Theme.padR; Layout.topMargin: 2; Layout.bottomMargin: 6
-                spacing: 8
                 Item { Layout.fillWidth: true }
                 Btn {
+                    Layout.fillHeight: true
                     text: modelData.active ? "Disconnect" : "Connect"
                     onClicked: { p.opts = ""; p.vpnToggle(modelData, key); }
                 }
                 Btn {
+                    Layout.fillHeight: true
                     text: "Auto-connect"
                     checkable: true
                     checked: modelData.auto
@@ -202,21 +202,22 @@ ColumnLayout {
                 onRightClicked: { p.ask = ""; p.opts = p.opts === modelData.ssid ? "" : modelData.ssid; }
             }
             // right-click actions
-            RowLayout {
+            ActionRow {
                 visible: p.opts === modelData.ssid
-                Layout.leftMargin: Theme.padL; Layout.rightMargin: Theme.padR; Layout.topMargin: 2; Layout.bottomMargin: 6
-                spacing: 8
                 Item { Layout.fillWidth: true }   // buttons on the right
                 Btn {
+                    Layout.fillHeight: true
                     text: modelData.inUse ? "Disconnect" : "Connect"
                     onClicked: { p.opts = ""; p.wifiClick(modelData); }
                 }
                 Btn {
+                    Layout.fillHeight: true
                     visible: modelData.saved
                     text: "Forget"
                     onClicked: { p.opts = ""; p.act(modelData.ssid, "Forgetting…", ["forget", modelData.ssid], "Could not forget it"); }
                 }
                 Btn {
+                    Layout.fillHeight: true
                     visible: modelData.saved
                     text: "Auto-connect"
                     checkable: true
@@ -224,11 +225,10 @@ ColumnLayout {
                     onClicked: p.act(modelData.ssid, "Saving…", ["autoconnect", modelData.ssid, modelData.auto ? "no" : "yes"], "Could not change it")
                 }
             }
-            RowLayout {
+            ActionRow {
                 visible: p.ask === modelData.ssid
-                Layout.leftMargin: Theme.padL; Layout.rightMargin: Theme.padR; Layout.topMargin: 2; Layout.bottomMargin: 6
-                spacing: 8
                 Field {
+                    Layout.fillHeight: true
                     id: pw
                     password: true
                     placeholder: "Password"
@@ -236,12 +236,14 @@ ColumnLayout {
                     onAccepted: t => go.clicked()
                 }
                 Btn {
+                    Layout.fillHeight: true
                     text: "Auto"
                     checkable: true
                     checked: p.joinAuto
                     onClicked: p.joinAuto = !p.joinAuto
                 }
                 Btn {
+                    Layout.fillHeight: true
                     id: go
                     text: "Connect"
                     onClicked: if (pw.text !== "") { p.ask = ""; p.act(modelData.ssid, "Connecting…", ["wifi-psk", p.st.wifi.dev, modelData.ssid, modelData.sec, p.joinAuto ? "yes" : "no"], "Connection failed (check the password)", pw.text); pw.text = ""; }
