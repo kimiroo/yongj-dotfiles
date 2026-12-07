@@ -82,7 +82,7 @@ ColumnLayout {
     }
     function human(bps) {
         for (const u of ["B/s", "KB/s", "MB/s", "GB/s"]) {
-            if (bps < 1000 || u === "GB/s") return (u === "B/s" ? bps.toFixed(0) : bps.toFixed(1)) + " " + u;
+            if (bps < 1000 || u === "GB/s") return (u === "B/s" ? bps.toFixed(0) : bps.toFixed(1)).padStart(5, " ") + " " + u;
             bps /= 1000;
         }
     }
@@ -114,6 +114,7 @@ ColumnLayout {
             text: modelData.conn || modelData.dev
             maxTextWidth: 170
             trail: p.ethText(modelData)
+            trailMono: true
             current: up
             // right-click only: left click does nothing, so nothing happens by accident
             onRightClicked: { const m = Object.assign({}, p.rateMode); m[modelData.dev] = !m[modelData.dev]; p.rateMode = m; if (m[modelData.dev]) bytes.running = true; }
@@ -133,6 +134,7 @@ ColumnLayout {
                 text: modelData.name
                 maxTextWidth: 200
                 trail: p.busy[key] || (modelData.active ? "Connected" : modelData.type === "wireguard" ? "WireGuard" : "VPN")
+                trailMono: true      // right side (states, %, IP) always monospace
                 current: modelData.active
                 open: p.opts === key
                 onClicked: { p.opts = ""; p.vpnToggle(modelData, key); }
@@ -187,7 +189,8 @@ ColumnLayout {
                 maxTextWidth: 190
                 after: modelData.sec !== "" ? "" : ""
                 trail: p.busy[modelData.ssid] || ((modelData.inUse ? "Connected, " : modelData.saved ? (modelData.auto ? "Saved, " : "Manual, ") : "")
-                                                  + String(modelData.signal) + "%")
+                                                  + String(modelData.signal).padStart(3, " ") + "%")
+                trailMono: true
                 // every name in white (gray was hard to read on the see-through popup); connected = blue stripe, on top
                 current: modelData.inUse
                 open: p.opts === modelData.ssid
