@@ -489,7 +489,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   Super+- 스크래치패드, Super+R 조절 모드 = 방향 크기·Shift+방향 이동, 설정 다시 읽기는 Super+Shift+R), 스크롤러·dwindle·틈 키 삭제. 남김: Alt+F4, Alt+Tab. 써 보며 조정(docs/keybindings.md)
 - [ ] 단축키 써 보고 정하기(타일링 처음이라 보류, 12-07): ① i3식 Super+Shift+방향 = 띄운 창이면 옮기기(Mango의 move_client는
   띄운 창을 안 옮김 → 작은 스크립트 필요) ② 손이 꼬이는 Super+Ctrl+Shift+←/→ 지우기(Super+Shift+숫자로 충분) ③ 조절 모드에 Space 띄우기·O 항상 위
-- [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)
+- [x] 카페인 우클릭: 지금 동작 유지(꺼짐↔무기한, 12-07 결정)
 
 **Quickshell로 옮기기** (`stow/quickshell`, 12-07 시작)
 - [x] 1 앱 메뉴(MATE식 옆 하위 메뉴, 검색) · [x] 2 바 팝업 8개
@@ -517,19 +517,10 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
         `Invalid stride`로 실패해 미리보기가 보이는 부분만 → Mango 수정 후가 나음
 
 **sudo·설치가 필요한 것**
-- [ ] **로그인 화면 GDM → greetd + gtkgreet** (sudo, 재부팅): 파일 준비됨(12-07) → 설치·되돌리기 명령은 [system/etc/greetd/README.md](system/etc/greetd/README.md).
-  배경화면 모듈(`stow/wallpaper`)은 적용됨, 지금 이미지는 임시(Fedora 45 기본, 밤) → 마음에 드는 이미지 고르기
-  설정은 모듈로, 실패 시 되돌리기(Ctrl+Alt+F3 → `systemctl disable greetd && systemctl enable gdm`)를 문서에.
-  확인: Mango 세션 시작·한글 입력·키링 잠금 해제(PAM). 선택 근거·후보 비교는 아래 "결정 기록"
-- [ ] 업데이트(커널 7.3.7 등 17개): NVIDIA 드라이버는 이미 RPM Fusion 최신(620.73.04, 12-07 확인).
-  NVIDIA 모듈 빌드는 자동: 커널 설치 후크(`/usr/lib/kernel/install.d/95-akmodsposttrans.install`)가 백그라운드 빌드 시작,
-  못 끝내면 부팅 때 `akmods.service`(로그인 화면 전). 추가로 `sudo systemctl enable --now akmods-shutdown.service`
-  = 종료·재부팅 때 덜 끝난 빌드를 마치고 꺼짐(다음 부팅이 느려지지 않게). 그 뒤 `sudo dnf upgrade --refresh` → 재부팅
-  빌드 알림(12-07 준비): 빌드 시작 = "Building the NVIDIA driver - don't restart!", 끝 = 같은 알림이
-  "NVIDIA driver ready - you can restart now!"로 바뀜, 실패 = 실패 알림. 파일: `system/usr/local/libexec/akmods-notify`,
-  `system/etc/systemd/system/akmods@.service.d/notify.conf`, `system/etc/systemd/system/akmods-notify-fail@.service`. 설치:
-  `sudo install -m 755 system/usr/local/libexec/akmods-notify /usr/local/libexec/ && sudo install -Dm 644 system/etc/systemd/system/akmods@.service.d/notify.conf /etc/systemd/system/akmods@.service.d/notify.conf && sudo install -m 644 system/etc/systemd/system/akmods-notify-fail@.service /etc/systemd/system/ && sudo systemctl daemon-reload`
-  시험: `sudo /usr/local/libexec/akmods-notify start test` → `sudo /usr/local/libexec/akmods-notify done test`
+- [x] 로그인 화면 GDM → greetd + **Quickshell 그리터**(12-07 적용, greetd 켜짐·GDM 꺼짐). 잠금 화면도 Quickshell.
+  설치·되돌리기는 [system/etc/greetd/README.md](system/etc/greetd/README.md). 배경 이미지는 임시(Fedora 45 기본, 밤)
+- [x] 업데이트(12-07): 커널 7.3.7 실행 중, kmod-nvidia 620.73.04 빌드됨, 남은 업데이트 없음. akmods-shutdown 켜짐,
+  NVIDIA 빌드 알림 설치됨(`system/usr/local/libexec/akmods-notify` 등; 시험: `sudo /usr/local/libexec/akmods-notify start test` → `done test`)
 - [ ] VS Code 설치 시 `"editor.selectionClipboard": false` (가운데 드래그 = 세로 블록 선택, 윈도우처럼). 시스템 쪽 가운데 클릭 붙여넣기는 Mango `disable_middle_paste=1`로 끔
 
 **그 밖에**
@@ -548,7 +539,8 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   - [ ] Mango가 Firefox 창 단위 캡처(`Invalid stride`)를 고치면 캡처 Window·GNOME식 창 고르기 다시 보기
 
 ### 6.3 결정 기록
-- 로그인 화면: **GDM → greetd + gtkgreet**(2026-12-06). gtklock이 gtkgreet를 바탕으로 만든 잠금 화면이라 구조가 같고
+- 로그인 화면(12-07 갱신): gtkgreet 대신 **Quickshell 그리터**로 — 셸·잠금 화면과 같은 모양, 꾸미기 쉬움.
+  처음 결정(12-06): **GDM → greetd + gtkgreet**. gtklock이 gtkgreet를 바탕으로 만든 잠금 화면이라 구조가 같고
   둘 다 GTK + CSS → 잠금/로그인 모양 통일. Fedora 패키지에 예시 CSS `/etc/gtkgreet/gtkgreet.css`. 후보였던 것:
   tuigreet(터미널 화면), sddm(Qt, QML 테마라 나머지 CSS와 따로 놂), ReGreet·nwg-hello(Fedora/Terra에 없음).
   꾸며 보고 너무 단순하면 SDDM으로 바꿀 수 있음(둘 다 GDM 끄고 켜는 방식)
