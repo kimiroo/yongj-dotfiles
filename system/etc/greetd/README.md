@@ -14,7 +14,7 @@
 - 데스크톱 모니터 설정을 로그인 화면에 복사: wdisplays로 배치 → `monitor-save` → `~/.config/kanshi/monitor-system [주 모니터 포트]`
   → 출력된 sudo 명령 실행(`kanshi.conf`, `primary`를 `/etc/greetd`로). 자세한 건 `stow/kanshi/README.md`
   사용자가 여럿이면 이름을 눌러 바꿈. 미리보기: `cage` 헤드리스로 띄우고 `grim`으로 캡처(아래)
-- 처음엔 gtkgreet였는데 꾸밀 수 있는 범위가 좁아 바꿈(`gtkgreet.css`·`environments`는 되돌리기용으로 남김)
+- 처음엔 gtkgreet였는데 꾸밀 수 있는 범위가 좁아 바꿈(`gtkgreet.css`·`environments`는 되돌리기용으로 남김). gtkgreet 패키지는 12-07 지움 → 되돌리려면 `sudo dnf install gtkgreet` 먼저
 
 - `config.toml`: 로그인 화면 = `cage -s -- /usr/local/bin/greeter` (사용자 `greetd`). 원래 내용은 git 기록
 - 로그는 화면 대신 저널로(`systemd-cat`): 로그인 화면 전·Mango 첫 화면 전에 콘솔 글자가 번쩍이던 것. 보기: `journalctl -b -t greeter`, `journalctl -b -t mango`

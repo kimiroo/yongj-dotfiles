@@ -525,7 +525,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   암호를 매번 묻는 VPN은 미지원
 - [x] **zsh 설정**(12-07): 순수 zsh + Starship 설치·링크, 기본 셸 zsh(`chsh`), 시작 0.04초. [stow/zsh/README.md](stow/zsh/README.md)
 - [ ] 다시 로그인 후 새 Ghostty 창이 zsh로 열리는지(세션의 `$SHELL`이 로그인 때 정해짐), Tab 완성·Ctrl+R·제안·venv 자동
-- [ ] 새 설치용 앱 목록: 셸/WM 12-07 갱신([docs/apps.md](docs/apps.md)), 남은 결정: swaylock·gtkgreet 지울지, nautilus, 설치 이미지 · 나머지 앱(브라우저·게임·개발)
+- [ ] 새 설치용 앱 목록: 셸/WM 12-07 갱신([docs/apps.md](docs/apps.md)), 남은 결정: nautilus, 설치 이미지 · 나머지 앱(브라우저·게임·개발)
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
 - [ ] git 원격 저장소 정하기(지금은 로컬만, push 안 함)
 - [ ] (선택) Firefox 탭·주소창도 직각으로: `userChrome.css` 모듈

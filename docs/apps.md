@@ -74,10 +74,10 @@ sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
 
 | 패키지 | 지금 상태 | 판단할 것 |
 |---|---|---|
-| swaylock | 설치됨, 저장소 어디서도 안 씀(비상 잠금은 gtklock) | 지울지 |
-| gtkgreet | 설치됨, 그리터를 Quickshell로 바꾼 뒤 되돌리기용 | 지울지(되돌리기 파일은 `system/etc/greetd`에 남음) |
 | nautilus | Workstation 기본 | 파일 관리자. 다른 걸 쓸지 |
 | 설치 이미지 | Fedora Workstation(GNOME)에서 시작 | 새 설치도 Workstation으로 할지, 최소 설치에서 시작할지 |
+
+지운 것(12-07): swaylock(안 씀, 비상 잠금은 gtklock), gtkgreet(그리터가 Quickshell로 바뀜).
 
 ## 4. 설치 후
 
