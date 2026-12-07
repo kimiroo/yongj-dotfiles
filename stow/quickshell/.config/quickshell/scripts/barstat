@@ -5,14 +5,19 @@
    "ssid": "", "signal": 0, "ip": "192.168.0.2/24", "speed": 1000, "rx": 1234.0, "tx": 56.0}}
 #   speed = link speed in Mbit/s (Ethernet: negotiated, Wi-Fi: current rate), 0 = unknown
 
-cpu/mem: /proc. gpu: nvidia-smi every other line (null without NVIDIA). net: the first connected
+cpu/mem: /proc. gpu: scripts/gpu.py every other line (null without a supported GPU). net: the first connected
 ethernet/Wi-Fi device (nmcli every 10 s), rate in bytes/s from /sys/class/net/<dev>/statistics.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import time
+
+sys.dont_write_bytecode = True      # no __pycache__ in the dotfiles repo
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import gpu as gpumod  # noqa: E402
 
 
 def cpu_times():
@@ -32,12 +37,7 @@ def mem():
 
 
 def gpu():
-    try:
-        r = subprocess.run(["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"],
-                           capture_output=True, text=True, timeout=3)
-        return int(r.stdout.split()[0]) if r.returncode == 0 else None
-    except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
-        return None
+    return gpumod.usage()   # scripts/gpu.py: NVIDIA / AMD; None = no GPU (the bar hides the item)
 
 
 def nm(*args):

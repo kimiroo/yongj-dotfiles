@@ -146,6 +146,8 @@ ColumnLayout {
                 id: th
                 anchors.fill: parent
                 readonly property int n: (p.info.threads || []).length
+                // label every `step`-th thread: a 2-digit number needs ~18 px
+                readonly property int step: Math.max(1, Math.ceil(18 / Math.max(1, (width - spacing * (n - 1)) / Math.max(1, n) + spacing)))
                 spacing: 3
                 Repeater {
                     model: p.info.threads || []
@@ -154,10 +156,11 @@ ColumnLayout {
                         required property int index
                         width: (th.width - th.spacing * (th.n - 1)) / Math.max(1, th.n)
                         height: th.height
-                        // bar on top, the thread's name (C00, C01 ... = Linux cpu0, cpu1 ...) under it
+                        // bar on top, the thread's number (0, 1 ... = Linux cpu0, cpu1 ...) under it. With many
+                        // threads the bars get narrow: then only every n-th number, so they never overlap
                         Item {
                             id: barBox
-                            width: parent.width; height: parent.height - 14
+                            width: parent.width; height: parent.height - 16
                             Rectangle { anchors.fill: parent; color: Theme.surface2 }
                             Rectangle {
                                 anchors.bottom: parent.bottom
@@ -169,8 +172,9 @@ ColumnLayout {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom
-                            text: "C" + String(index).padStart(2, "0")
-                            font.family: Theme.mono; font.pixelSize: 9; color: Theme.muted
+                            visible: index % th.step === 0
+                            text: String(index)
+                            font.family: Theme.mono; font.pixelSize: 11; color: Theme.muted
                         }
                     }
                 }

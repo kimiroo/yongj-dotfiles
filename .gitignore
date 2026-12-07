@@ -1,0 +1,3 @@
+# Python bytecode caches (scripts import each other)
+__pycache__/
+*.pyc
