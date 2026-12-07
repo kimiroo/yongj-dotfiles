@@ -19,7 +19,6 @@ desktop-baseline/
 │   └── ... (모듈마다 폴더 하나: 아래 2장)
 ├── snapshots/fcitx5/  링크로 못 쓰는 설정의 복사본 (fcitx5는 저장할 때 파일을 새로 만들어 링크가 끊김)
 ├── system/          /etc 파일 사본 (fstab, updatedb.conf, snapper, dnf actions)
-└── archive/         안 쓰는 설정 보관 (Vicinae, Mango 최초 설정)
 ```
 
 **링크 걸기 (새 설치 포함)**: `stow -d ~/.config/desktop-baseline/stow -t ~ $(ls ~/.config/desktop-baseline/stow)`
@@ -144,7 +143,7 @@ desktop-baseline/
 - 지운 설정/데이터 폴더: `~/.config/{dms,rofi,vicinae}`, `~/.local/share/vicinae`,
   `~/.local/state/{dms,vicinae}`, `~/.cache/{dms,vicinae}`, `~/.config/niri/dms`,
   `~/.config/systemd/user/niri.service.wants/dms.service`.
-  Vicinae 설정 복사본은 `archive/`에 남김(rofi 것은 12-07 지움, git 기록 `d232d69`에 있음).
+  rofi/Vicinae 설정 복사본(`archive/`)도 12-07 지움 → git 기록(rofi `d232d69`, 나머지 `0f334cd`).
 - DMS는 앞으로 **사용하지 않음**. 참고용으로만 봄.
 
 ### niri, quickshell 삭제 (2026-12-06)
@@ -217,7 +216,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 - 한글 입력 줄: `xkb_rules_options=korean:ralt_hangul`, `env=XMODIFIERS,@im=fcitx`,
   `env=QT_IM_MODULES,wayland;fcitx`
 
-백업: 작업 전 최초 상태는 `archive/mango/config.conf.original`. 중간 백업 7개
+백업: 작업 전 최초 상태는 git 기록 `git show 0f334cd:archive/mango/config.conf.original`. 중간 백업 7개
 (`config.conf.bak-20261206-*`)는 2026-12-06에 삭제. 그 뒤의 단계별 상태는 git 기록에 있음(`git log --follow -- stow/mango/.config/mango/config.conf`).
 
 ### 4.2 Waybar — `~/.config/waybar/config.jsonc` (12-07 삭제: Quickshell 바로 대체, 아래는 기록. 파일은 git 기록에)
@@ -410,7 +409,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 ### 5.4 Vicinae 메모
 
 - 설치: `dnf copr enable quadratech188/vicinae && dnf install vicinae` (공식 문서 안내 COPR, F45 빌드 활발)
-- 설정 `~/.config/vicinae/settings.json` (지금은 삭제됨, `archive/vicinae/`에만 있음). 바꾼 것:
+- 설정 `~/.config/vicinae/settings.json` (삭제됨 → `git show 0f334cd:archive/vicinae/settings.json`). 바꾼 것:
   `search_files_in_root: true`, `consider_preedit: true`(한글 조합 중 검색),
   `telemetry.system_info: false`, `input_server.enabled: false`
 - **주의**: 입력 서버(`vicinae-input-server`)는 `cap_dac_override` 권한으로 모든 키보드/마우스

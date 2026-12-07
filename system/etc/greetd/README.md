@@ -14,7 +14,7 @@
 - 데스크톱 모니터 설정을 로그인 화면에 복사: wdisplays로 배치 → `monitor-save` → `~/.config/kanshi/monitor-system [주 모니터 포트]`
   → 출력된 sudo 명령 실행(`kanshi.conf`, `primary`를 `/etc/greetd`로). 자세한 건 `stow/kanshi/README.md`
   사용자가 여럿이면 이름을 눌러 바꿈. 미리보기: `cage` 헤드리스로 띄우고 `grim`으로 캡처(아래)
-- 처음엔 gtkgreet였는데 꾸밀 수 있는 범위가 좁아 바꿈(`gtkgreet.css`·`environments`는 되돌리기용으로 남김). gtkgreet 패키지는 12-07 지움 → 되돌리려면 `sudo dnf install gtkgreet` 먼저
+- 처음엔 gtkgreet였는데 꾸밀 수 있는 범위가 좁아 바꿈. 패키지·설정(`gtkgreet.css`, `environments`) 12-07 지움 → git 기록 `0f334cd`
 
 - `config.toml`: 로그인 화면 = `cage -s -- /usr/local/bin/greeter` (사용자 `greetd`). 원래 내용은 git 기록
 - 로그는 화면 대신 저널로(`systemd-cat`): 로그인 화면 전·Mango 첫 화면 전에 콘솔 글자가 번쩍이던 것. 보기: `journalctl -b -t greeter`, `journalctl -b -t mango`
@@ -22,17 +22,16 @@
   greetd는 그리터가 끝나야 세션을 시작함(최대 5초 기다린 뒤 강제 종료). `greeter`가 `exec qs`였을 때는 뒤에 띄운
   kanshi가 cage를 붙잡아 그리터가 안 끝나서 로그인마다 5초씩 멈춰 있었음 → qs가 끝나면 kanshi를 끄고 종료
 - 비밀번호가 틀리면 greetd가 세션을 스스로 끝냄 → 그리터가 다시 취소하지 않음(했더니 "Connection refused"가 "Wrong password"를 덮었음)
-- `environments`: gtkgreet 세션 목록 = `/usr/local/bin/mango-session`
 - `../../usr/local/bin/mango-session`: GDM이 넣어 주던 `XDG_SESSION_TYPE=wayland`·`XDG_CURRENT_DESKTOP=mango`·
   `XDG_SESSION_DESKTOP=mango`를 넣고 `mango` 실행(포털·Quickshell 등 사용자 서비스가 이 값을 씀)
-- `gtkgreet.css`: 테마 색(홈을 못 읽어서 값 복사) + 배경 `/etc/greetd/background.png`(= `wallpaper set`이 알려 주는 sudo 명령으로 복사)
-- 왜 greetd: GDM은 GNOME 쪽(무겁고 꾸미기 어려움). gtkgreet는 gtklock(잠금 화면)과 같은 GTK 바탕이라 모양을 맞추기 쉬움
+- 배경 `/etc/greetd/background.png`: `wallpaper set`이 알려 주는 sudo 명령으로 복사(greetd 사용자는 홈을 못 읽음)
+- 왜 greetd: GDM은 GNOME 쪽(무겁고 꾸미기 어려움). greetd는 화면 없이 로그인만 맡아 그리터를 마음대로 고를 수 있음
 
 ## 설치 (저장소 폴더에서, sudo)
 
 ```sh
 cd ~/.config/desktop-baseline
-sudo install -m 644 system/etc/greetd/config.toml system/etc/greetd/environments system/etc/greetd/gtkgreet.css /etc/greetd/
+sudo install -m 644 system/etc/greetd/config.toml /etc/greetd/
 sudo install -D -m 644 system/etc/greetd/quickshell/shell.qml /etc/greetd/quickshell/shell.qml
 sudo install -m 755 system/usr/local/bin/mango-session system/usr/local/bin/greeter /usr/local/bin/
 sudo install -m 644 ~/.config/kanshi/config /etc/greetd/kanshi.conf      # 모니터 배치 (monitor-system이 알려 주는 것과 같음)

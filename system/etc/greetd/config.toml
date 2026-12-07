@@ -7,7 +7,6 @@ vt = 1
 [default_session]
 # -s: allow VT switching (Ctrl+Alt+F2... for a text login if something breaks)
 # QT_WAYLAND_DISABLE_WINDOWDECORATION: no Qt title bar on the greeter window
-# (old gtkgreet line, for rollback: cage -s -- gtkgreet -s /etc/greetd/gtkgreet.css)
 # /usr/local/bin/greeter: monitor layout (kanshi) + primary monitor, then qs -p /etc/greetd/quickshell
 # systemd-cat: cage's/the greeter's log goes to the journal (journalctl -t greeter), not on screen before the greeter shows
 command = "systemd-cat -t greeter env QT_WAYLAND_DISABLE_WINDOWDECORATION=1 cage -s -- /usr/local/bin/greeter"
