@@ -12,7 +12,8 @@ Look (12-07): `user@host` in bright blue (the logo's color), a blank line, then 
 headings; items indented two spaces as a tree: gray `├─` / `└─`, item names blue, values in the normal text
 color — headings by weight, names by the accent, lines quiet. No icons. Tried and dropped: Nerd icons per line,
 a line down the left, tree lines from `user@host`, cyan headings, blue headings with gray names (flat).
-`94`, not `34`: with Ghostty's `bold-is-bright`, bold `34` turns into a different blue. The logo and the
+Values short and alike (no versions, no percentages and their green/yellow/red, used / total only, one
+Display line for all monitors) — mixed lengths and colors made the list look jumpy. `94`, not `34`: with Ghostty's `bold-is-bright`, bold `34` turns into a different blue. The logo and the
 two-row color palette are fastfetch's own (kept: the iconic part). `fetch` = alias for `fastfetch` (stow/zsh).
 
 Install: `stow -d ~/.config/desktop-baseline/stow -t ~ fastfetch`. Try changes: `fastfetch` (no restart).

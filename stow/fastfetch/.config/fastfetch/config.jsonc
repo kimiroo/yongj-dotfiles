@@ -2,7 +2,8 @@
 // user@host (blue, like the logo), a blank line, then groups (System / Hardware / Desktop) as bold white
 // headings; items indented two spaces as a tree: gray ├─ / └─, item names blue, values in the normal text color.
 // Bright blue (94), not 34: Ghostty's bold-is-bright would make bold 34 a different blue anyway.
-// Display (a line per monitor) and Font (only in a known terminal) are never the last item, so └─ always shows.
+// Values short and alike (12-07, the list looked jumpy): no versions, no percentages (their green/yellow/red),
+// used / total only, one Display line for all monitors (last). Font (only in a known terminal) is never the last item.
 // The logo and the color palette are fastfetch's own.
 // Left out of the default list: Host (only the board name), Packages (the count of everything installed says
 // little), Theme / Cursor (fixed by this repo), Locale.
@@ -28,7 +29,7 @@
         {
             "type": "os",
             "key": "{#90}  ├─ {#94}OS",
-            "format": "{name} {version-id} {arch}"
+            "format": "{name} {version-id}"
         },
         {
             "type": "kernel",
@@ -46,7 +47,7 @@
         {
             "type": "cpu",
             "key": "{#90}  ├─ {#94}CPU",
-            "format": "{name} ({cores-logical})"
+            "format": "{name}"
         },
         {
             "type": "gpu",
@@ -55,46 +56,53 @@
         },
         {
             "type": "memory",
-            "key": "{#90}  ├─ {#94}Memory"
+            "key": "{#90}  ├─ {#94}Memory",
+            "format": "{used} / {total}"
         },
         {
             "type": "swap",
-            "key": "{#90}  ├─ {#94}Swap"
+            "key": "{#90}  ├─ {#94}Swap",
+            "format": "{used} / {total}"
         },
         {
             "type": "disk",
             "key": "{#90}  ├─ {#94}Disk",
-            "folders": "/"
+            "folders": "/",
+            "format": "{size-used} / {size-total}"
         },
         {
             "type": "localip",
             "key": "{#90}  └─ {#94}IP",
-            "format": "{ipv4}  {ifname}"
+            "format": "{ipv4}"
         },
         {
             "type": "custom",
             "format": "{#1;97}Desktop{#}"
         },
         {
-            "type": "display",
-            "key": "{#90}  ├─ {#94}Display",
-            "format": "{width}x{height} @ {refresh-rate} Hz  {name}"
-        },
-        {
             "type": "wm",
-            "key": "{#90}  ├─ {#94}WM"
-        },
-        {
-            "type": "terminal",
-            "key": "{#90}  ├─ {#94}Terminal"
-        },
-        {
-            "type": "terminalfont",
-            "key": "{#90}  ├─ {#94}Font"
+            "key": "{#90}  ├─ {#94}WM",
+            "format": "{pretty-name}"
         },
         {
             "type": "shell",
-            "key": "{#90}  └─ {#94}Shell"
+            "key": "{#90}  ├─ {#94}Shell",
+            "format": "{pretty-name}"
+        },
+        {
+            "type": "terminal",
+            "key": "{#90}  ├─ {#94}Terminal",
+            "format": "{pretty-name}"
+        },
+        {
+            "type": "terminalfont",
+            "key": "{#90}  ├─ {#94}Font",
+            "format": "{name}"
+        },
+        {
+            "type": "display",
+            "key": "{#90}  └─ {#94}Display",
+            "compactType": "original-with-refresh-rate"
         },
         "break",
         "colors"
