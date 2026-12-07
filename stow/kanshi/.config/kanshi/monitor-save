@@ -15,7 +15,8 @@ import subprocess
 import sys
 
 CONFIG = os.path.expanduser("~/.config/kanshi/config")
-EXEC_LINE = "    exec [ -x ~/.config/kanshi/xwayland-primary ] && ~/.config/kanshi/xwayland-primary"
+EXEC_LINE = ("    exec [ -x ~/.config/kanshi/xwayland-primary ] && ~/.config/kanshi/xwayland-primary\n"
+             "    exec [ -x ~/.config/mango/scripts/scratchpad-fix ] && ~/.config/mango/scripts/scratchpad-fix")
 HEADER = "# kanshi profiles: written by monitor-save (see README.md). Hand edits are kept.\n"
 
 
@@ -59,8 +60,9 @@ def main():
     crits = {criteria(o) for o in outs}
     name = sys.argv[1] if len(sys.argv) > 1 else "_".join(
         sorted(re.sub(r"\W+", "-", o.get("model") or o["name"]).strip("-") for o in outs))
-    # exec: X11 apps (games) open on the primary monitor too (xwayland-primary; skipped where it is missing,
-    # e.g. the login screen, which reads a copy of this file)
+    # exec: X11 apps (games) open on the primary monitor too (xwayland-primary), and the dropdown terminal
+    # Mango lost when a monitor went away is closed (Mango's scratchpad-fix); each skipped where it is missing,
+    # e.g. the login screen, which reads a copy of this file
     block = (f"profile {name} {{\n" + "\n".join(directive(o) for o in sorted(outs, key=lambda o: o["name"]))
              + "\n"+EXEC_LINE+"\n}\n")
 

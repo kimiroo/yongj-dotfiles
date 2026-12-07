@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""scratchpad-fix: close scratchpad windows Mango lost track of after a monitor went away and came back.
+
+When the monitor a hidden scratchpad (the Super+` dropdown terminal) sits on disappears (hibernate,
+monitor off, cable), Mango moves it to another monitor in a limbo state: it has a tag but stays invisible,
+and toggle_named_scratchpad no longer finds it - the next Super+` opens a second dropdown instead, and the
+old one can't be shown again by any Mango command (tested: focusid, toggle_scratchpad, minimized).
+Signature: is_scratchpad, not visible, but tags not empty (a normally hidden scratchpad has no tags).
+Those get closed (killclient = a normal close request). Run by kanshi after each profile is applied
+(`exec` line written by monitor-save), so the next Super+` opens a fresh one in the middle.
+"""
+import json
+import subprocess
+import time
+
+time.sleep(1)   # let Mango finish moving windows after the output change
+try:
+    clients = json.loads(subprocess.run(["mmsg", "get", "all-clients"], capture_output=True, text=True,
+                                        timeout=5).stdout).get("clients", [])
+except (OSError, ValueError, subprocess.TimeoutExpired):
+    clients = []
+for c in clients:
+    if c.get("is_scratchpad") and not c.get("is_visible") and c.get("tags"):
+        subprocess.run(["mmsg", "dispatch", "killclient", f"client,{c['id']}"], capture_output=True)
