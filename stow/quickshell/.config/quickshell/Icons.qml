@@ -25,7 +25,8 @@ Singleton {
     readonly property var gpu: ({ w: 18, h: 14,
         d: "M0 0h1v14h-1zM3 1h14v1h-14zM2 2h16v1h-16zM2 3h3v1h-3zM9 3h3v1h-3zM16 3h2v1h-2zM2 4h2v4h-2zM10 4h1v4h-1zM17 4h1v4h-1zM6 5h2v2h-2zM13 5h2v2h-2zM2 8h3v1h-3zM9 8h3v1h-3zM16 8h2v1h-2zM2 9h16v1h-16zM3 10h14v1h-14zM5 11h9v1h-9zM6 12h7v1h-7z",
         soft: "M2 1h1v1h-1zM17 1h1v1h-1zM2 10h1v1h-1zM17 10h1v1h-1zM5 12h1v1h-1zM13 12h1v1h-1z" })
-    // memory stick: board with three chips, contact pins split by the key notch
+    // memory stick: board with three chips, contact strip joined below like the GPU's PCIe tab, split by the key notch
+    //   .................
     //   .................
     //   +###############+
     //   #################
@@ -35,14 +36,13 @@ Singleton {
     //   ##...##...##...##
     //   #################
     //   +###############+
-    //   .................
-    //   .#.#.#.#.#.#.#.#.
-    //   .#.#.#.#...#.#.#.
+    //   .######...######.
+    //   .+#####...#####+.
     //   .................
     //   .................
     readonly property var ram: ({ w: 17, h: 14,
-        d: "M1 1h15v1h-15zM0 2h17v1h-17zM0 3h2v4h-2zM5 3h2v4h-2zM10 3h2v4h-2zM15 3h2v4h-2zM0 7h17v1h-17zM1 8h15v1h-15zM1 10h1v2h-1zM3 10h1v2h-1zM5 10h1v2h-1zM7 10h1v2h-1zM9 10h1v1h-1zM11 10h1v2h-1zM13 10h1v2h-1zM15 10h1v2h-1z",
-        soft: "M0 1h1v1h-1zM16 1h1v1h-1zM0 8h1v1h-1zM16 8h1v1h-1z" })
+        d: "M1 2h15v1h-15zM0 3h17v1h-17zM0 4h2v4h-2zM5 4h2v4h-2zM10 4h2v4h-2zM15 4h2v4h-2zM0 8h17v1h-17zM1 9h15v1h-15zM1 10h6v1h-6zM10 10h6v1h-6zM2 11h5v1h-5zM10 11h5v1h-5z",
+        soft: "M0 2h1v1h-1zM16 2h1v1h-1zM0 9h1v1h-1zM16 9h1v1h-1zM1 11h1v1h-1zM15 11h1v1h-1z" })
     // wired network: Ethernet (RJ45) socket - frame, opening with the latch slot below, four contacts
     //   +############+
     //   ##############
