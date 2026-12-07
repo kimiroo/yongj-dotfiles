@@ -19,7 +19,7 @@ desktop-baseline/
 │   └── ... (모듈마다 폴더 하나: 아래 2장)
 ├── snapshots/fcitx5/  링크로 못 쓰는 설정의 복사본 (fcitx5는 저장할 때 파일을 새로 만들어 링크가 끊김)
 ├── system/          /etc 파일 사본 (fstab, updatedb.conf, snapper, dnf actions)
-└── archive/         안 쓰는 설정 보관 (rofi, Vicinae, Mango 최초 설정)
+└── archive/         안 쓰는 설정 보관 (Vicinae, Mango 최초 설정)
 ```
 
 **링크 걸기 (새 설치 포함)**: `stow -d ~/.config/desktop-baseline/stow -t ~ $(ls ~/.config/desktop-baseline/stow)`
@@ -144,7 +144,7 @@ desktop-baseline/
 - 지운 설정/데이터 폴더: `~/.config/{dms,rofi,vicinae}`, `~/.local/share/vicinae`,
   `~/.local/state/{dms,vicinae}`, `~/.cache/{dms,vicinae}`, `~/.config/niri/dms`,
   `~/.config/systemd/user/niri.service.wants/dms.service`.
-  rofi/Vicinae 설정 복사본은 `archive/`에 남김.
+  Vicinae 설정 복사본은 `archive/`에 남김(rofi 것은 12-07 지움, git 기록 `d232d69`에 있음).
 - DMS는 앞으로 **사용하지 않음**. 참고용으로만 봄.
 
 ### niri, quickshell 삭제 (2026-12-06)
@@ -421,7 +421,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 
 ### 5.5 rofi 메모
 
-- 설정 `~/.config/rofi/config.rasi` (지금은 삭제됨, `archive/rofi/`에만 있음): `combi`(drun + recursivebrowser),
+- 설정 `~/.config/rofi/config.rasi` (삭제됨, `archive/rofi/`도 12-07 지움 → `git show d232d69:archive/rofi/config.rasi`): `combi`(drun + recursivebrowser),
   아이콘, 터미널 ghostty, 숨김/Windows 시스템 폴더 필터.
 - 입력기 연동 기능(text-input-v3)은 들어 있지만 실제로 한글 입력이 사실상 안 됨.
 - **2026-12-06 삭제함** (패키지, 설정, Mango 줄).
