@@ -37,7 +37,10 @@ Item {
             blurEnabled: true
             blurMax: 32
             blur: 1.0
-            saturation: 0.7                 // more color: the gray toning below washes it out
+            // look: 0.1 = gray, almost no color (the gray toning below washes it out; distinct from the
+            // terminal). 0.7 = the wallpaper's colors come back (same hue as the terminal, a bit darker).
+            // Both tried 12-07 and both look good; gray is the pick
+            saturation: 0.1
         }
     }
     // tone: 0.3 x + 0.04 = mixing in gray 0.057 at 70 % (more = darker bar)
