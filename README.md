@@ -284,7 +284,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 | Print | 영역 선택 캡처 | `slurp` → `grim` → `~/Pictures/Screenshots/날짜_시간.png` + 클립보드 + 알림. Esc=취소 |
 | Shift+Print | 전체 화면(두 모니터) 캡처 | 위와 같음, 영역 선택 없이 |
 | Super+Esc | 지금 잠금 | `~/.config/quickshell/scripts/lock` |
-| Super+Q, Alt+F4 (Alt+Q도 아직) | 창 닫기 | `killclient` |
+| Super+Q, Alt+F4 | 창 닫기 | `killclient` |
 | Super+E | 파일 관리자 | `nautilus --new-window` |
 | 볼륨 올림/내림 | 5%씩, 최대 100% | `wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+` |
 | 음소거 / 마이크 음소거 | 토글 | `wpctl set-mute @DEFAULT_AUDIO_SINK@/SOURCE@ toggle` |
@@ -485,8 +485,8 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 
 ### 6.2 남은 할 일
 **정할 것**
-- [ ] 남은 Alt 키 정리: Alt+Q 창 닫기, Alt+F/A/Z/X/E/\\, Alt+Enter 터미널, Ctrl+Alt+방향(크기), Ctrl+Shift+방향(이동) —
-  써 보고 Super 쪽으로 옮길 것 / 남길 것 결정(초안: docs/keybindings.md)
+- [x] 남은 Alt 키 정리(12-07): Super로 옮김(Super+M 최대화, Super+Shift+F 가짜 전체 화면, Super+Shift+Space 띄우기,
+  Super+- 스크래치패드, Super+Alt(+Shift)+방향 크기/이동), 스크롤러·dwindle·틈 키 삭제. 남김: Alt+F4, Alt+Tab. 써 보며 조정(docs/keybindings.md)
 - [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)
 
 **Quickshell로 옮기기** (`stow/quickshell`, 12-07 시작)

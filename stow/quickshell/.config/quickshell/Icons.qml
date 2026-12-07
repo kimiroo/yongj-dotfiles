@@ -36,13 +36,13 @@ Singleton {
     //   ##...##...##...##
     //   #################
     //   +###############+
-    //   .######...######.
-    //   .+#####...#####+.
+    //   ..#####...#####..
+    //   ..+####...####+..
     //   .................
     //   .................
     readonly property var ram: ({ w: 17, h: 14,
-        d: "M1 2h15v1h-15zM0 3h17v1h-17zM0 4h2v4h-2zM5 4h2v4h-2zM10 4h2v4h-2zM15 4h2v4h-2zM0 8h17v1h-17zM1 9h15v1h-15zM1 10h6v1h-6zM10 10h6v1h-6zM2 11h5v1h-5zM10 11h5v1h-5z",
-        soft: "M0 2h1v1h-1zM16 2h1v1h-1zM0 9h1v1h-1zM16 9h1v1h-1zM1 11h1v1h-1zM15 11h1v1h-1z" })
+        d: "M1 2h15v1h-15zM0 3h17v1h-17zM0 4h2v4h-2zM5 4h2v4h-2zM10 4h2v4h-2zM15 4h2v4h-2zM0 8h17v1h-17zM1 9h15v1h-15zM2 10h5v1h-5zM10 10h5v1h-5zM3 11h4v1h-4zM10 11h4v1h-4z",
+        soft: "M0 2h1v1h-1zM16 2h1v1h-1zM0 9h1v1h-1zM16 9h1v1h-1zM2 11h1v1h-1zM14 11h1v1h-1z" })
     // wired network: Ethernet (RJ45) socket - frame, opening with the latch slot below, four contacts
     //   +############+
     //   ##############
