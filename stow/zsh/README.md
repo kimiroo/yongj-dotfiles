@@ -17,7 +17,7 @@ CLI 자동완성 캐시, `EDITOR=nvim`, Starship 프롬프트(→ `stow/starship
 - **venv**: `.venv/` 또는 `venv/`가 있는 폴더로 cd하면 켜고, 나오면 끔
 - **fzf**: Ctrl+R 히스토리 검색, Ctrl+T 파일 고르기, Alt+C 폴더 이동
 - **제안**: 치는 도중 히스토리에서 흐릿하게 이어 보여 줌, → 또는 End로 채택 (zsh-autosuggestions)
-- **fastfetch**: 터미널을 열면 시스템 정보 표시(기본 설정). `zsh -c`·파이프일 땐 안 함, `NO_FASTFETCH=1 zsh`로 끄기
+- **fastfetch**: 터미널을 열면 시스템 정보 표시(기본 설정). `zsh -c`·파이프일 땐 안 함, `NO_FASTFETCH=1 zsh`로 끄기. 드롭다운 터미널(Super+`)은 Mango가 이 값을 줘서 안 뜸
 - **색**: 명령이 맞으면 초록, 없는 명령이면 빨강 (zsh-syntax-highlighting, 맨 마지막에 불러야 함)
 - 빠진 패키지는 건너뜀(Starship이 없으면 간단한 프롬프트)
 
