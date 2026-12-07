@@ -55,8 +55,8 @@ sudo dnf config-manager setopt rpmfusion-nonfree-nvidia-driver.enabled=1
 | python3-dbus, python3-gobject, python3-xlib | Wine 트레이 다리(`stow/wine-sni-bridge`) | |
 | libnotify | `notify-send`(스크립트 알림) | Workstation 기본 |
 | plocate, python3, glib2 | 런처 파일 검색(`stow/fuzzel-spotlight`) | Workstation 기본 |
-| zsh, zsh-autosuggestions, zsh-syntax-highlighting, fzf, fastfetch | 셸(`stow/zsh`) | Starship은 패키지 없음 → 4번 |
-| fd-find, zoxide, ffmpegthumbnailer | yazi 미리보기·검색 보조(`stow/yazi`) | yazi 자체는 패키지 없음 → 4번 |
+| zsh, zsh-autosuggestions, zsh-syntax-highlighting, fzf, fastfetch | 셸(`stow/zsh`) | Starship은 패키지 없음 → 5번 |
+| fd-find, zoxide, ffmpegthumbnailer | yazi 미리보기·검색 보조(`stow/yazi`) | yazi 자체는 패키지 없음 → 5번 |
 | stow | dotfiles 링크 | |
 | snapper, libdnf5-plugin-actions | 시스템 스냅샷 (README 4.6) | |
 
@@ -81,7 +81,7 @@ sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
 
 지운 것(12-07): swaylock·gtklock(잠금은 Quickshell만, 죽으면 `scripts/lock`이 재시작), gtkgreet(그리터가 Quickshell로 바뀜). 안 쓰는 설정 파일도 저장소에서 지움(git 기록에 남음).
 
-## 5. 셸/WM 밖의 앱 (12-07, `dnf history`에서)
+## 4. 셸/WM 밖의 앱 (12-07, `dnf history`에서)
 
 | 앱 | 어디서 | 비고 |
 |---|---|---|
@@ -100,7 +100,7 @@ flatpak install flathub com.usebottles.bottles
 
 용도 확인 필요: `android-tools python3-devel gcc-c++ cmake`(12-06 한 번에 설치, 무엇 때문이었는지 기록 없음).
 
-## 4. 설치 후
+## 5. 설치 후
 
 - `git clone https://github.com/kimiroo/yongj-dotfiles ~/.config/desktop-baseline`
 - 링크: `stow -d ~/.config/desktop-baseline/stow -t ~ $(ls ~/.config/desktop-baseline/stow)`
