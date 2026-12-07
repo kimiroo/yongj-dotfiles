@@ -9,9 +9,9 @@ theme = xterm
 # bold text in the bright color (8-15), like the text console / classic xterm: bold blue = #5c5cff, not #0000ee
 bold-is-bright = true
 
-# See-through background: the wallpaper shows through, blurred and darkened by Mango (blur=1 in
+# See-through background: what is behind (windows, wallpaper) shows through, blurred by Mango (blur=1 in
 # stow/mango config.conf). Text and cell colors stay solid; only the background is see-through
-background-opacity = 0.85
+background-opacity = 0.6
 
 # Square look to match the desktop
 window-decoration = none
