@@ -187,6 +187,7 @@ desktop-baseline/
 ### 활성 저장소
 
 fedora, updates, fedora-cisco-openh264, rpmfusion-nonfree(nvidia-driver, steam), google-chrome,
+rpmfusion-nonfree(+updates; Intel 노트북, `includepkgs=intel-media-driver`, free는 꺼 둠; docs/apps.md),
 terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`), COPR `scottames/ghostty`
 
 ---

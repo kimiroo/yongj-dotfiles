@@ -88,6 +88,7 @@ sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
 | 앱 | 어디서 | 비고 |
 |---|---|---|
 | firefox | Fedora (Workstation 기본) | |
+| intel-media-driver | RPM Fusion nonfree (이것만, 아래) | Intel GPU 기계: AV1 등 영상 하드웨어 디코딩 |
 | google-chrome-stable | google-chrome 저장소(Workstation "타사 저장소") | |
 | steam | RPM Fusion nonfree steam (같은 "타사 저장소") | |
 | Bottles (`com.usebottles.bottles`) | Flathub | 카카오톡 등 Wine 앱 |
@@ -104,6 +105,22 @@ flatpak install flathub com.usebottles.bottles
 
 `python3-devel gcc-c++ cmake`는 12-06 기기 개조 작업용으로 잠깐 설치한 것 — 목록에서 뺌.
 
+### Intel 영상 하드웨어 디코딩: RPM Fusion `intel-media-driver` (12-08)
+Fedora판 `libva-intel-media-driver`는 VP9은 GPU로 풀지만 **AV1은 못 풂**(ffmpeg 시험:
+`No support for codec av1 profile 0`) → 유튜브(AV1)가 CPU 디코딩(Firefox RDD 프로세스 CPU 50%, 노트북 배터리 약 +6W).
+RPM Fusion 전체판은 `/usr/lib64/dri-nonfree/`에 설치되고 libva가 그쪽을 먼저 읽음(Fedora판과 같이 깔려도 됨).
+저장소는 이 패키지만 받도록 좁힘(free는 꺼 둠, nonfree는 `includepkgs`):
+
+```sh
+sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm \
+                 https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
+sudo dnf config-manager setopt rpmfusion-free.enabled=0 rpmfusion-free-updates.enabled=0 \
+     rpmfusion-nonfree.includepkgs=intel-media-driver rpmfusion-nonfree-updates.includepkgs=intel-media-driver
+sudo dnf install intel-media-driver
+```
+
+확인: `ffmpeg -hwaccel vaapi -i <AV1 파일> -f null -`가 오류 없이 돌고, 유튜브 "전문가용 통계"가 `av01`인데
+Firefox RDD 프로세스 CPU가 몇 %대. NVIDIA만 있는 데스크톱엔 필요 없음.
 
 ### Steam 게임: 포커스를 잃으면 다시 로딩하는 게임 (블루 아카이브, 12-07)
 Wine 가상 데스크톱으로 해결(한글 입력 유지): `~/.config/wine-vdesktop/wine-vdesktop`에서 게임을 골라 켬.
