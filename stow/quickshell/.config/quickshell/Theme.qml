@@ -18,6 +18,8 @@ Singleton {
     readonly property real innerGlass: 0.7
     readonly property color surface: Qt.rgba(0x1c / 255, 0x1f / 255, 0x25 / 255, innerGlass)   // #1c1f25
     readonly property color surface2: Qt.rgba(0x25 / 255, 0x2a / 255, 0x33 / 255, innerGlass)  // #252a33
+    // solid surface: for small windows Mango does not blur (bar tooltips are popups of the bar, not layers)
+    readonly property color surfaceSolid: "#1c1f25"
     readonly property color border: "#2e333d"
     // notification toasts float over windows: a clearly lighter box + border (Quickshell only, not in colors.css);
     // see-through like the rest (Mango blurs behind), but less, as they sit on top of anything

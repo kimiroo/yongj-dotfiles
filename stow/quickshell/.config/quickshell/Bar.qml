@@ -57,7 +57,7 @@ PanelWindow {
             id: tipBox
             width: Math.ceil(tipLabel.implicitWidth) + 20
             height: Math.ceil(tipLabel.implicitHeight) + 12
-            color: Theme.surface
+            color: Theme.surfaceSolid      // not see-through: nothing blurs behind a tooltip
             border.color: Theme.border; border.width: 1
             Text {
                 id: tipLabel
