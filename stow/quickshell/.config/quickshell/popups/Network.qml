@@ -2,7 +2,7 @@
 // Wired: name + IP/subnet; right-click switches to the live transfer rate (never disconnects).
 // VPN / WireGuard: click = connect / disconnect (shown only if one exists). Right-click: Connect / Disconnect,
 // Auto-connect on/off (its state shows only on that button). Importing a config stays on the command line (README).
-// Wi-Fi: On/Off, Rescan; connected + saved networks first, the rest under "Other networks".
+// Wi-Fi: On/Off, Rescan; one list: connected ("Connected, 90%", blue stripe), saved ("Saved, 80%"), then the rest.
 // Click: disconnect / connect saved / join open / ask for the password inline (with "Auto-connect").
 // Right-click a network: its actions inline - Connect / Disconnect, Forget (saved), Auto-connect on/off (saved).
 // Disconnect keeps the network saved; NetworkManager does not reconnect the device until you connect again.
@@ -174,23 +174,20 @@ ColumnLayout {
     }
     Note { visible: (p.st.wifi?.on ?? false) && p.st.wifi.nets.length === 0; text: "No networks found" }
     Repeater {
-        // connected + saved first; "Other networks" heading before the first other one (only if there are known ones)
+        // one list: connected (blue stripe, "Connected, 90%"), then saved ("Saved, 80%"), then the rest (scripts/net)
         model: p.st.wifi?.on ? p.st.wifi.nets : []
         ColumnLayout {
             id: w
             required property var modelData
             required property int index
             readonly property var nets: p.st.wifi.nets
-            readonly property bool known: modelData.inUse || modelData.saved
-            readonly property bool firstOther: !known && nets.slice(0, index).every(n => n.inUse || n.saved) && index > 0
             spacing: 0
             Layout.fillWidth: true
-            Heading { visible: w.firstOther; text: "Other networks" }
             MenuRow {
                 text: modelData.ssid
                 maxTextWidth: 190
                 after: modelData.sec !== "" ? "" : ""
-                trail: p.busy[modelData.ssid] || ((modelData.inUse ? "Connected, " : modelData.saved && !modelData.auto ? "Manual, " : "")
+                trail: p.busy[modelData.ssid] || ((modelData.inUse ? "Connected, " : modelData.saved ? "Saved, " : "")
                                                   + String(modelData.signal).padStart(3, " ") + "%")
                 trailMono: !p.busy[modelData.ssid]
                 // every name in white (gray was hard to read on the see-through popup); connected = blue stripe, on top
