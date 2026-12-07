@@ -1,37 +1,84 @@
-// Icons drawn for the bar where the icon fonts have nothing good at bar size (components/PathIcon.qml):
-// SVG path data in a w x h box; fill icons use even-odd (inner shapes are holes), `stroke` = line width.
+// Bar icons on the pixel grid (components/PathIcon.qml): SVG path data where 1 unit = 1 screen pixel, every
+// edge on a whole pixel, so they are sharp at 1x (and at 2x, 3x). The old ones were drawn on a 640x512 grid
+// and scaled to 14 px - edges fell between pixels and smudged. `d` = solid pixels, `soft` = half-transparent
+// pixels (smoothed corners). The pixel art above each is the source ('#' solid, '+' soft): change the art,
+// then the paths (one rectangle per run of pixels; merged down rows).
 pragma Singleton
 import Quickshell
 
 Singleton {
-    // graphics card: bracket, board with two fans, PCIe tab (Font Awesome has none; the Nerd Font one is tiny)
-    readonly property var gpu: ({ w: 640, h: 512, d:
-        "M0 64a32 32 0 0 1 32-32h16v448H32a32 32 0 0 1-32-32z" +
-        "M96 96h496a48 48 0 0 1 48 48v208a48 48 0 0 1-48 48H96z" +
-        "M248 152a96 96 0 1 0 0.1 0z M464 152a96 96 0 1 0 0.1 0z" +
-        "M248 212a36 36 0 1 0 0.1 0z M464 212a36 36 0 1 0 0.1 0z" +
-        "M160 400h288v40a24 24 0 0 1-24 24H184a24 24 0 0 1-24-24z" })
-    // One style for all of them (like Font Awesome solid): outer corners r 48, holes and small parts r 16,
-    // sizes on the same 512-high grid; the bar draws them at glyphSize 14.
-    // memory stick: board with three chips (holes), two contact strips split by the key notch
-    readonly property var ram: ({ w: 576, h: 512, d:
-        rr(16, 64, 544, 272, 48) +
-        rr(64, 120, 112, 160, 16) + rr(232, 120, 112, 160, 16) + rr(400, 120, 112, 160, 16) +
-        rr(32, 368, 216, 72, 16, true) + rr(328, 368, 216, 72, 16, true) })
-    // wired network: an Ethernet (RJ45) socket - frame, the port opening with a small latch slot, three contacts
-    readonly property var ethernet: ({ w: 512, h: 512, d:
-        rr(32, 32, 448, 448, 48) +
-        "M96 96h320v248h-72v48H168v-48H96z" +
-        "M152 96h48v80h-48z M232 96h48v80h-48z M312 96h48v80h-48z" })
-    // Bluetooth: rounded badge with the rune carved out (cut, in the bar color)
-    readonly property var bluetooth: ({ w: 448, h: 512, d: rr(16, 0, 416, 512, 192),
-        cut: "M116 168L328 344L224 432V80L328 168L116 344", cutWidth: 34 })
-
-    // rounded rectangle path (bottomOnly: square top corners, for parts that hang below)
-    function rr(x, y, w, h, r, bottomOnly) {
-        const t = bottomOnly ? 0 : r;
-        return `M${x + t} ${y}h${w - 2 * t}` + (t ? `a${t} ${t} 0 0 1 ${t} ${t}` : "") +
-               `v${h - t - r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}` +
-               `v${-(h - t - r)}` + (t ? `a${t} ${t} 0 0 1 ${t} ${-t}` : "") + "z";
-    }
+    // graphics card: bracket, board with two fans (hub in the middle), PCIe tab
+    //   #.................
+    //   #.+##############+
+    //   #.################
+    //   #.###....###....##
+    //   #.##......#......#
+    //   #.##..##..#..##..#
+    //   #.##..##..#..##..#
+    //   #.##......#......#
+    //   #.###....###....##
+    //   #.################
+    //   #.+##############+
+    //   #....#########....
+    //   #....+#######+....
+    //   #.................
+    readonly property var gpu: ({ w: 18, h: 14,
+        d: "M0 0h1v14h-1zM3 1h14v1h-14zM2 2h16v1h-16zM2 3h3v1h-3zM9 3h3v1h-3zM16 3h2v1h-2zM2 4h2v4h-2zM10 4h1v4h-1zM17 4h1v4h-1zM6 5h2v2h-2zM13 5h2v2h-2zM2 8h3v1h-3zM9 8h3v1h-3zM16 8h2v1h-2zM2 9h16v1h-16zM3 10h14v1h-14zM5 11h9v1h-9zM6 12h7v1h-7z",
+        soft: "M2 1h1v1h-1zM17 1h1v1h-1zM2 10h1v1h-1zM17 10h1v1h-1zM5 12h1v1h-1zM13 12h1v1h-1z" })
+    // memory stick: board with three chips, contact pins split by the key notch
+    //   .................
+    //   +###############+
+    //   #################
+    //   ##...##...##...##
+    //   ##...##...##...##
+    //   ##...##...##...##
+    //   ##...##...##...##
+    //   #################
+    //   +###############+
+    //   .................
+    //   .#.#.#.#.#.#.#.#.
+    //   .#.#.#.#...#.#.#.
+    //   .................
+    //   .................
+    readonly property var ram: ({ w: 17, h: 14,
+        d: "M1 1h15v1h-15zM0 2h17v1h-17zM0 3h2v4h-2zM5 3h2v4h-2zM10 3h2v4h-2zM15 3h2v4h-2zM0 7h17v1h-17zM1 8h15v1h-15zM1 10h1v2h-1zM3 10h1v2h-1zM5 10h1v2h-1zM7 10h1v2h-1zM9 10h1v1h-1zM11 10h1v2h-1zM13 10h1v2h-1zM15 10h1v2h-1z",
+        soft: "M0 1h1v1h-1zM16 1h1v1h-1zM0 8h1v1h-1zM16 8h1v1h-1z" })
+    // wired network: Ethernet (RJ45) socket - frame, opening with the latch slot below, four contacts
+    //   +############+
+    //   ##############
+    //   ##..........##
+    //   ##.#.#.#.#..##
+    //   ##.#.#.#.#..##
+    //   ##..........##
+    //   ##..........##
+    //   ##..........##
+    //   ##..........##
+    //   ###........###
+    //   #####....#####
+    //   #####....#####
+    //   ##############
+    //   +############+
+    readonly property var ethernet: ({ w: 14, h: 14,
+        d: "M1 0h12v1h-12zM0 1h14v1h-14zM0 2h2v7h-2zM12 2h2v7h-2zM3 3h1v2h-1zM5 3h1v2h-1zM7 3h1v2h-1zM9 3h1v2h-1zM0 9h3v1h-3zM11 9h3v1h-3zM0 10h5v2h-5zM9 10h5v2h-5zM0 12h14v1h-14zM1 13h12v1h-12z",
+        soft: "M0 0h1v1h-1zM13 0h1v1h-1zM0 13h1v1h-1zM13 13h1v1h-1z" })
+    // Bluetooth: rounded badge with the rune cut out (1 px lines)
+    //   ..+#####+..
+    //   .#########.
+    //   +####.####+
+    //   #####..####
+    //   ##.##.#.###
+    //   ###.#.##.##
+    //   ####..#.###
+    //   #####..####
+    //   #####..####
+    //   ####..#.###
+    //   ###.#.##.##
+    //   ##.##.#.###
+    //   #####..####
+    //   +####.####+
+    //   .#########.
+    //   ..+#####+..
+    readonly property var bluetooth: ({ w: 11, h: 16,
+        d: "M3 0h5v1h-5zM1 1h9v1h-9zM1 2h4v1h-4zM6 2h4v1h-4zM0 3h5v1h-5zM7 3h4v1h-4zM0 4h2v1h-2zM3 4h2v1h-2zM6 4h1v1h-1zM8 4h3v1h-3zM0 5h3v1h-3zM4 5h1v1h-1zM6 5h2v1h-2zM9 5h2v1h-2zM0 6h4v1h-4zM6 6h1v1h-1zM8 6h3v1h-3zM0 7h5v2h-5zM7 7h4v2h-4zM0 9h4v1h-4zM6 9h1v1h-1zM8 9h3v1h-3zM0 10h3v1h-3zM4 10h1v1h-1zM6 10h2v1h-2zM9 10h2v1h-2zM0 11h2v1h-2zM3 11h2v1h-2zM6 11h1v1h-1zM8 11h3v1h-3zM0 12h5v1h-5zM7 12h4v1h-4zM1 13h4v1h-4zM6 13h4v1h-4zM1 14h9v1h-9zM3 15h5v1h-5z",
+        soft: "M2 0h1v1h-1zM8 0h1v1h-1zM0 2h1v1h-1zM10 2h1v1h-1zM0 13h1v1h-1zM10 13h1v1h-1zM2 15h1v1h-1zM8 15h1v1h-1z" })
 }

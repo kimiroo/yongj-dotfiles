@@ -36,7 +36,7 @@ PanelWindow {
         property string glyph: ""
         property string glyphFamily: Theme.icons
         property int glyphSize: 14
-        property var glyphIcon: null      // a drawn icon (Icons.qml) instead of a font glyph, glyphSize tall
+        property var glyphIcon: null      // an Icons.qml icon (pixel grid, its own size) instead of a font glyph
         property string label: ""
         property bool mono: false
         property color tint: Theme.fg
@@ -48,21 +48,20 @@ PanelWindow {
         signal rightClicked()
         signal middleClicked()
         signal wheel(int delta)
-        implicitWidth: row.implicitWidth + padL + padR
+        // whole pixels, so every segment (and its pixel icon) starts on a pixel boundary
+        implicitWidth: Math.ceil(row.implicitWidth) + padL + padR
         Layout.fillHeight: true
         Rectangle { anchors.fill: parent; anchors.bottomMargin: 1; color: Theme.surface2; visible: seg.hoverBg && ma.containsMouse }
         Row {
             id: row
             x: seg.padL
-            anchors.verticalCenter: parent.verticalCenter
+            y: Math.round((seg.height - height) / 2)
             spacing: seg.gap
             C.PathIcon {
                 visible: seg.glyphIcon !== null
-                anchors.verticalCenter: parent.verticalCenter
+                y: Math.round((row.height - height) / 2)
                 icon: seg.glyphIcon
-                size: seg.glyphSize
                 color: seg.tint
-                cutColor: Theme.bg
             }
             Text {
                 visible: seg.glyph !== ""
@@ -258,7 +257,7 @@ PanelWindow {
             readonly property var adapter: Bluetooth.defaultAdapter
             readonly property var conn: adapter ? adapter.devices.values.filter(x => x.connected) : []
             visible: adapter !== null
-            glyphIcon: Icons.bluetooth; glyphSize: 16; gap: 8   // drawn (Icons.qml): Font Awesome's cut-out B smudged
+            glyphIcon: Icons.bluetooth; gap: 8   // Icons.qml
             label: conn.length ? conn[0].name : ""
             tint: !adapter?.enabled ? Theme.muted : conn.length ? Theme.accent : Theme.fg
             onClicked: bar.openPopup("bluetooth", "")
@@ -272,13 +271,13 @@ PanelWindow {
         Sep {}
         Seg {
             visible: bar.st?.gpu !== null
-            glyphIcon: Icons.gpu; glyphSize: 14   // drawn (Icons.qml)
+            glyphIcon: Icons.gpu   // Icons.qml
             label: bar.st ? bar.pad(bar.st.gpu ?? "", 3) + "%" : ""; mono: true; padL: 6; padR: 6
             onClicked: bar.openPopup("sysinfo", "gpu")
         }
         Sep { visible: bar.st?.gpu !== null }
         Seg {
-            glyphIcon: Icons.ram; glyphSize: 14; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
+            glyphIcon: Icons.ram; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
             onClicked: bar.openPopup("sysinfo", "mem")
         }
         Sep {}
@@ -288,7 +287,7 @@ PanelWindow {
             property bool showIp: false
             readonly property var n: bar.st?.net ?? null
             readonly property bool up: n && (n.kind === "ethernet" || n.kind === "wifi")
-            // wired (and the IP view) = drawn Ethernet socket (Icons.qml), Wi-Fi, or a broken link when down
+            // wired (and the IP view) = Ethernet socket (Icons.qml), Wi-Fi, or a broken link when down
             glyphIcon: up && (showIp || n.kind !== "wifi") ? Icons.ethernet : null
             glyph: glyphIcon ? "" : !n ? "" : n.kind === "wifi" ? "\uf1eb" : "\uf127"
             glyphSize: 14

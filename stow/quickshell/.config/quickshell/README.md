@@ -81,7 +81,7 @@
 | `Notifs.qml` | 싱글턴, 알림 서버(`org.freedesktop.Notifications`, swaync 대체). 모든 알림을 센터용으로 보관, 새 알림은 토스트. 방해 금지(`~/.local/state/quickshell/dnd`, 위급은 그래도 뜸). 일시 알림(transient)은 토스트만. `qs ipc call notifications toggleDnd / clear / count`. 소리: 토스트마다 `canberra-gtk-play`, 모든 앱 같은 소리(앱이 요청한 sound-name/sound-file은 무시): 보통 = `sounds/normal.oga`(테마의 message-new-instant "댕" + 잔향을 +6 dB), 위급 = `sounds/critical.oga`(짧은 "삐 삐", 테마의 dialog-warning은 너무 작았음). 조용히 있다 오는 첫 소리 앞부분이 잘리던 것은 소리 장치가 잠들어서 → `stow/wireplumber`. 방해 금지로 토스트가 안 뜰 때, 앱이 suppress-sound를 줄 때(자기 소리를 냄), `quietApps`에 넣은 앱은 소리 없음 |
 | `Toasts.qml` | 토스트: 포커스된 모니터 오른쪽 위(바 아래), 밝은 배경 + 테두리(`Theme.toastBg`·`borderHi`), 다 배치된 뒤(글 줄바꿈·그림, 약 0.1초) 한 번에 보임, 최대 5개, 6초(앱이 정한 시간이 있으면 그것, 위급은 닫을 때까지), 마우스를 올리면 멈춤. 클릭 = 기본 동작, x = 지우기. 시간이 지나 사라진 건 센터에 남음. 레이어 `notifications` |
 | `components/NotifCard.qml` | 토스트·센터 공용 알림 카드 |
-| `Icons.qml` + `components/PathIcon.qml` | 직접 그린 바 아이콘(GPU, 램, 유선 네트워크): SVG 경로를 QML Shape로 그려 글꼴 아이콘처럼 크기·색 지정 |
+| `Icons.qml` + `components/PathIcon.qml` | 픽셀 격자 바 아이콘(GPU, 램, 유선, 블루투스): 1단위 = 1px SVG 경로, 바 색을 따름 |
 | `popups/TrayMenu.qml` | 트레이 아이콘 우클릭 메뉴(DBusMenu)를 우리 메뉴 모양으로. 하위 메뉴는 옆 상자. arg = 트레이 항목 id |
 
 - 태그: 1~4는 늘, 5 이상은 창이 있거나 지금 보고 있을 때만. 클릭 = 보기, 우클릭 = 함께 보기
@@ -95,11 +95,11 @@
   다리 창 크기는 Mango 규칙에서 `width:32,height:32`(1은 100%로 읽혀 화면만 한 창이 됐었음)
 - 카페인 스크립트는 바뀔 때 `qs ipc call bar refresh`를 보냄(Waybar 신호도 남아 있지만 무해)
 - 알림 종: 숫자 = 센터에 있는 알림 수(파란색), 빗금 종 = 방해 금지. 클릭 = 센터, 우클릭 = 방해 금지 켜기/끄기
-- 아이콘: 라이트/다크 = 해/달, 디스플레이 = 모니터, 블루투스·GPU·램·유선 네트워크는
-  직접 그림(`Icons.qml` 경로 + `components/PathIcon.qml`, 바 색을 그대로 따름): Font Awesome에는
-  GPU가 없고, 다들 쓰는 Nerd Font `nf-md-expansion_card`는 이 모노 글꼴에서 너무 작게 나옴. 램은 칩·접점을 또렷하게, 비율은 GPU와 비슷하게.
-  모양 규칙 통일: 바깥 모서리 r48, 구멍·작은 부분 r16(`rr()`), 크기 14(블루투스 16). 블루투스 = 배지에 B를
-  배경색 선으로 새김(`cut`; Font Awesome 것은 안쪽 B가 뭉개짐). 유선 = 이더넷(RJ45) 소켓(틀을 꽉 채운 포트 구멍 + 작은 걸쇠 홈 + 접점 셋)
+- 아이콘: 라이트/다크 = 해/달, 디스플레이 = 모니터, 나머지는 Font Awesome. **GPU·램·유선·블루투스는 픽셀 격자로 그림**
+  (`Icons.qml` + `components/PathIcon.qml`, 12-07): SVG 경로인데 1단위 = 1픽셀, 모든 경계가 정수 좌표 → 1배에서 또렷
+  (정수 배율 2·3배도). 전에는 640×512 좌표로 그려 14px로 줄여서 경계가 픽셀 사이에 떨어져 뭉개졌음(Phosphor도 같은
+  이유로 흐렸음). 둥근 모서리는 반투명 픽셀(`soft`). 각 아이콘 위 주석의 픽셀 그림이 원본.
+  바 칸 너비를 정수로 올림하고(`Math.ceil`) 아이콘 위치도 반올림 → 아이콘이 0.5px 자리에 놓여 흐려지지 않음
 - 한/EN: Fcitx 트레이 항목 대신 글자 배지(Fcitx 아이콘 이름이 한글일 때 `fcitx-hangul` → "한", 아니면 "EN", 색은 늘 같음). 클릭 = 전환.
   Fcitx 원래 아이콘(`input-keyboard-symbolic`)은 Qt 아이콘 테마에 없어 깨진 격자로 나왔음
 - 아직 없음: 툴팁
