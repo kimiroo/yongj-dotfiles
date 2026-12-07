@@ -1,6 +1,8 @@
 // fastfetch (shown when a terminal opens: stow/zsh/.zshrc; the drop-down terminal skips it with NO_FASTFETCH=1).
-// One thin line down the left (╭ ├ ╰) with the three group names (system / hardware / desktop), names in the
-// accent blue, values aligned; no icons. The distro logo and the two-row color palette are fastfetch's own.
+// A tree: group names (System / Hardware / Desktop) in bold blue, items under them with gray ├─ / └─ and their
+// names in blue, values aligned; no icons. One blue only ("94" = bright blue): Ghostty's bold-is-bright made bold
+// blue and plain blue (34) two different blues. Display (one line per monitor) and Font (only in a known
+// terminal) are never the last item, so └─ always shows. The logo and the color palette are fastfetch's own.
 // Left out of the default list: Host (only the board name), Packages (the count of everything installed says
 // little), Theme / Cursor (fixed by this repo), Locale.
 {
@@ -8,93 +10,91 @@
     "display": {
         "separator": "",
         "key": {
-            "width": 13
+            "width": 14
         },
         "color": {
-            "keys": "blue",
-            "title": "blue"
+            "keys": "94",
+            "title": "94",
+            "separator": "90"
         }
     },
     "modules": [
         "title",
+        "separator",
         {
             "type": "custom",
-            "format": "{#blue}╭─ {#1;blue}System{#}"
+            "format": "{#1;94}System{#}"
         },
         {
             "type": "os",
-            "key": "│ OS",
+            "key": "{#90}├─ {#94}OS",
             "format": "{name} {version-id} {arch}"
         },
         {
             "type": "kernel",
-            "key": "│ Kernel",
+            "key": "{#90}├─ {#94}Kernel",
             "format": "{release}"
         },
         {
             "type": "uptime",
-            "key": "│ Uptime"
+            "key": "{#90}└─ {#94}Uptime"
         },
         {
             "type": "custom",
-            "format": "{#blue}├─ {#1;blue}Hardware{#}"
+            "format": "{#1;94}Hardware{#}"
         },
         {
             "type": "cpu",
-            "key": "│ CPU",
+            "key": "{#90}├─ {#94}CPU",
             "format": "{name} ({cores-logical})"
         },
         {
             "type": "gpu",
-            "key": "│ GPU",
+            "key": "{#90}├─ {#94}GPU",
             "format": "{vendor} {name}"
         },
         {
             "type": "memory",
-            "key": "│ Memory"
+            "key": "{#90}├─ {#94}Memory"
         },
         {
             "type": "swap",
-            "key": "│ Swap"
+            "key": "{#90}├─ {#94}Swap"
         },
         {
             "type": "disk",
-            "key": "│ Disk",
+            "key": "{#90}├─ {#94}Disk",
             "folders": "/"
         },
         {
             "type": "localip",
-            "key": "│ IP",
+            "key": "{#90}└─ {#94}IP",
             "format": "{ipv4}  {ifname}"
         },
         {
             "type": "custom",
-            "format": "{#blue}├─ {#1;blue}Desktop{#}"
-        },
-        {
-            "type": "wm",
-            "key": "│ WM"
-        },
-        {
-            "type": "shell",
-            "key": "│ Shell"
-        },
-        {
-            "type": "terminal",
-            "key": "│ Terminal"
-        },
-        {
-            "type": "terminalfont",
-            "key": "│ Font"
+            "format": "{#1;94}Desktop{#}"
         },
         {
             "type": "display",
-            "key": "│ Display",
+            "key": "{#90}├─ {#94}Display",
             "format": "{width}x{height} @ {refresh-rate} Hz  {name}"
         },
         {
-            "type": "custom",
-            "format": "{#blue}╰─{#}"
+            "type": "wm",
+            "key": "{#90}├─ {#94}WM"
+        },
+        {
+            "type": "terminal",
+            "key": "{#90}├─ {#94}Terminal"
+        },
+        {
+            "type": "terminalfont",
+            "key": "{#90}├─ {#94}Font"
+        },
+        {
+            "type": "shell",
+            "key": "{#90}└─ {#94}Shell"
         },
         "break",
         "colors"
