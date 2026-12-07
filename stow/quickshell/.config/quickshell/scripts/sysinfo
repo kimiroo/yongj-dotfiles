@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
 """sysinfo: CPU / GPU / memory numbers for the Quickshell sysinfo popup (bar: CPU, GPU, RAM items).
 
-  sysinfo cpu|gpu|mem   ->  JSON {"title": str, "sections": [{"heading": str|null, "rows": [row, ...]}]}
-  row = [name, bar (0..1 or null), value, extra?]; a bar above 0.9 on a CPU thread is shown red.
-CPU usage is measured over 0.25 s.
+  sysinfo cpu|gpu|mem   ->  JSON:
+    {"title": "AMD Ryzen 5 5600X",          name shown at the top
+     "usage": 0.09, "big": "9%",            main bar (0..1) and the big number next to the title
+     "stats": [{"label": "Temp", "value": "53°C"}, ...],   three small number boxes
+     "threads": [0.08, ...],                CPU only: load per thread (0..1)
+     "note": "Fan 0% · Clock 855 / 5001 MHz",               GPU only: one small line
+     "procs": [{"name": "firefox", "count": 3, ...}]}        apps, processes with the same name added up
+  procs fields: cpu = "cpu" (% of the whole CPU, all cores = 100); mem = "mem" (MiB, resident);
+  gpu = "vram" (MiB) and "util" (% 3D/compute, nvidia-smi pmon; null when the driver gives none).
+  Sorted by the main value (gpu: VRAM); the popup re-sorts GPU by util on a click.
+CPU usage (total, threads, per process) is measured over 0.5 s.
 """
 import glob
 import json
@@ -14,6 +22,19 @@ import sys
 import time
 
 
+def group(items, key):
+    """[(name, {field: number})] -> one entry per name with the fields added up, biggest `key` first."""
+    out = {}
+    for name, vals in items:
+        e = out.setdefault(name, {"name": name, "count": 0, **{k: None for k in vals}})
+        e["count"] += 1
+        for k, v in vals.items():
+            if v is not None:
+                e[k] = (e[k] or 0) + v
+    return sorted(out.values(), key=lambda e: -(e[key] or 0))
+
+
+# ---------- CPU ----------
 def cpu_times():
     out = {}
     with open("/proc/stat") as f:
@@ -25,20 +46,25 @@ def cpu_times():
     return out
 
 
-def cpu():
-    a = cpu_times()
-    time.sleep(0.25)
-    b = cpu_times()
-    u = {k: (0.0 if b[k][0] - a[k][0] <= 0 else 1 - (b[k][1] - a[k][1]) / (b[k][0] - a[k][0])) for k in b}
-    rows = [["all", u["cpu"], f"{u['cpu'] * 100:3.0f}%", ""]]
-    for i in range(sum(1 for k in u if k != "cpu")):
+def proc_ticks():
+    """pid -> (name, utime + stime) for every process."""
+    out = {}
+    for d in os.listdir("/proc"):
+        if not d.isdigit():
+            continue
         try:
-            clk = f"{int(open(f'/sys/devices/system/cpu/cpu{i}/cpufreq/scaling_cur_freq').read()) / 1e6:.2f} GHz"
-        except (OSError, ValueError):
-            clk = ""
-        v = u.get(f"cpu{i}", 0)
-        rows.append([f"cpu{i}", v, f"{v * 100:3.0f}%", clk])
-    temps = []
+            s = open(f"/proc/{d}/stat").read()
+        except OSError:
+            continue
+        r = s.rfind(")")
+        name = s[s.find("(") + 1:r]
+        f = s[r + 2:].split()
+        out[d] = (name, int(f[11]) + int(f[12]))    # fields 14, 15: utime, stime
+    return out
+
+
+def temps_cpu():
+    t = {}
     for hw in glob.glob("/sys/class/hwmon/hwmon*"):
         try:
             if open(f"{hw}/name").read().strip() not in ("k10temp", "coretemp", "zenpower"):
@@ -47,20 +73,53 @@ def cpu():
             continue
         for lab in sorted(glob.glob(f"{hw}/temp*_label")):
             try:
-                temps.append([open(lab).read().strip(), None,
-                              f"{int(open(lab.replace('_label', '_input')).read()) / 1000:.0f}°C"])
+                t[open(lab).read().strip()] = int(open(lab.replace("_label", "_input")).read()) / 1000
             except (OSError, ValueError):
                 pass
+    # AMD: Tctl (control temperature), Intel: Package id 0; else the first one
+    for k in ("Tctl", "Tdie", "Package id 0"):
+        if k in t:
+            return t[k]
+    return next(iter(t.values()), None)
+
+
+def cpu():
+    a, pa = cpu_times(), proc_ticks()
+    time.sleep(0.5)
+    b, pb = cpu_times(), proc_ticks()
+    u = {k: (0.0 if b[k][0] - a[k][0] <= 0 else 1 - (b[k][1] - a[k][1]) / (b[k][0] - a[k][0])) for k in b}
+    n = sum(1 for k in u if k != "cpu")
+    threads = [u.get(f"cpu{i}", 0) for i in range(n)]
+    clocks = []
+    for i in range(n):
+        try:
+            clocks.append(int(open(f"/sys/devices/system/cpu/cpu{i}/cpufreq/scaling_cur_freq").read()) / 1e6)
+        except (OSError, ValueError):
+            pass
+    total = b["cpu"][0] - a["cpu"][0]       # jiffies of all cores together
+    items = []
+    for pid, (name, t) in pb.items():
+        if pid in pa and total > 0:
+            d = t - pa[pid][1]
+            if d > 0:
+                items.append((name, {"cpu": 100 * d / total}))
+    procs = group(items, "cpu")
+    for p in procs:
+        p["cpu"] = round(p["cpu"], 1)
     model = "CPU"
     for line in open("/proc/cpuinfo"):
         if line.startswith("model name"):
-            model = line.split(":", 1)[1].strip()
+            model = re.sub(r"\s+\d+-Core Processor$", "", line.split(":", 1)[1].strip())
             break
-    return model, [{"heading": "Temperature", "rows": temps or [["(no sensor)", None, ""]]},
-                   {"heading": "Load per thread", "rows": rows},
-                   {"heading": "Load average", "rows": [[" ".join(open("/proc/loadavg").read().split()[:3]), None, ""]]}]
+    temp = temps_cpu()
+    return {"title": model, "usage": u["cpu"], "big": f"{u['cpu'] * 100:.0f}%",
+            "stats": [{"label": "Temperature", "value": f"{temp:.0f}°C" if temp is not None else "-"},
+                      {"label": "Max clock", "value": f"{max(clocks):.2f} GHz" if clocks else "-"},
+                      {"label": "Load average", "value": open("/proc/loadavg").read().split()[0]}],
+            "threads": threads, "procs": procs[:40]}
 
 
+# ---------- GPU ----------
 GPU_Q = ("name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit,"
          "fan.speed,clocks.gr,clocks.mem")
 
@@ -71,27 +130,34 @@ def gpu():
                            capture_output=True, text=True, timeout=3).stdout.strip().split("\n")[0]
         name, util, mu, mt, temp, pw, pl, fan, cg, cm = [x.strip() for x in q.split(",")]
     except Exception as e:  # noqa: BLE001
-        return "GPU", [{"heading": None, "rows": [[f"nvidia-smi failed: {e}", None, ""]]}]
+        return {"title": "GPU", "usage": 0, "big": "", "stats": [], "note": f"nvidia-smi failed: {e}", "procs": []}
     f = lambda x: float(x) if re.match(r"^[\d.]+$", x) else 0.0  # noqa: E731
-    rows = [
-        ["Usage", f(util) / 100, f"{f(util):3.0f}%"],
-        ["VRAM", f(mu) / max(f(mt), 1), f"{f(mu) / 1024:.1f} / {f(mt) / 1024:.1f} GiB"],
-        ["Temperature", None, f"{f(temp):.0f}°C"],
-        ["Power", None, f"{f(pw):.0f} / {f(pl):.0f} W"],
-        ["Fan", None, f"{fan}%" if fan.replace(".", "").isdigit() else fan],
-        ["Clock", None, f"{cg} / {cm} MHz"],
-    ]
-    procs = []
-    out = subprocess.run(["nvidia-smi"], capture_output=True, text=True, timeout=3).stdout
-    for line in out.split("Processes:")[-1].splitlines():
-        m = re.match(r"\|\s+\d+\s+\S+\s+\S+\s+(\d+)\s+(\S+)\s+(.+?)\s+(\d+)MiB\s*\|", line)
-        if m:
-            procs.append((int(m.group(4)), os.path.basename(m.group(3))))
-    procs.sort(reverse=True)
-    prow = [[n, None, f"{mib} MiB"] for mib, n in procs[:8]] or [["(none)", None, ""]]
-    return name, [{"heading": None, "rows": rows}, {"heading": "Processes (VRAM)", "rows": prow}]
+    # per process: VRAM (fb, MB) and 3D/compute use (sm, %); "-" = none reported
+    items = []
+    try:
+        out = subprocess.run(["nvidia-smi", "pmon", "-c", "1", "-s", "um"], capture_output=True, text=True,
+                             timeout=3).stdout
+        for line in out.splitlines():
+            if line.startswith("#"):
+                continue
+            c = line.split()
+            if len(c) < 11:
+                continue
+            sm, fb = c[3], c[9]
+            items.append((" ".join(c[11:]) if len(c) > 11 else c[-1],
+                          {"vram": int(fb) if fb.isdigit() else 0, "util": int(sm) if sm.isdigit() else None}))
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    procs = group(items, "vram")
+    fan_s = f"{fan}%" if fan.replace(".", "").isdigit() else fan
+    return {"title": name.replace("NVIDIA ", ""), "usage": f(util) / 100, "big": f"{f(util):.0f}%",
+            "stats": [{"label": "Temperature", "value": f"{f(temp):.0f}°C"},
+                      {"label": "Power", "value": f"{f(pw):.0f}/{f(pl):.0f} W"},
+                      {"label": "VRAM", "value": f"{f(mu) / 1024:.1f}/{f(mt) / 1024:.0f} GiB"}],
+            "note": f"Fan {fan_s} · Clock {cg} / {cm} MHz", "procs": procs[:40]}
 
 
+# ---------- memory ----------
 def gib(b):
     return f"{b / 2**30:.1f} GiB"
 
@@ -103,18 +169,22 @@ def mem():
         m[k] = int(v.split()[0]) * 1024
     used = m["MemTotal"] - m["MemAvailable"]
     sw = m["SwapTotal"] - m["SwapFree"]
-    rows = [
-        ["Used", used / m["MemTotal"], f"{gib(used)} / {gib(m['MemTotal'])}"],
-        ["Available", None, gib(m["MemAvailable"])],
-        ["Cache", None, gib(m.get("Cached", 0) + m.get("Buffers", 0))],
-        ["Swap", sw / m["SwapTotal"] if m["SwapTotal"] else None, f"{gib(sw)} / {gib(m['SwapTotal'])}"],
-    ]
-    ps = subprocess.run(["ps", "-eo", "rss=,comm=", "--sort=-rss"], capture_output=True, text=True).stdout
-    top = [[c, None, f"{int(r) / 1024:.0f} MiB"] for r, c in (l.split(None, 1) for l in ps.splitlines()[:8])]
-    return "Memory", [{"heading": None, "rows": rows}, {"heading": "Processes (memory)", "rows": top}]
+    ps = subprocess.run(["ps", "-eo", "rss=,comm="], capture_output=True, text=True).stdout
+    items = []
+    for line in ps.splitlines():
+        r, _, c = line.strip().partition(" ")
+        if r.isdigit() and int(r) > 0:
+            items.append((c.strip(), {"mem": int(r) / 1024}))
+    procs = group(items, "mem")
+    for p in procs:
+        p["mem"] = round(p["mem"])
+    return {"title": "Memory", "usage": used / m["MemTotal"], "big": f"{100 * used / m['MemTotal']:.0f}%",
+            "stats": [{"label": "Used", "value": f"{used / 2**30:.1f}/{m['MemTotal'] / 2**30:.0f} GiB"},
+                      {"label": "Cache", "value": gib(m.get("Cached", 0) + m.get("Buffers", 0))},
+                      {"label": "Swap", "value": gib(sw) if m["SwapTotal"] else "-"}],
+            "procs": procs[:40]}
 
 
 if __name__ == "__main__":
     kind = sys.argv[1] if len(sys.argv) > 1 else "cpu"
-    title, sections = {"cpu": cpu, "gpu": gpu, "mem": mem}.get(kind, cpu)()
-    print(json.dumps({"title": title, "sections": sections}))
+    print(json.dumps({"cpu": cpu, "gpu": gpu, "mem": mem}.get(kind, cpu)()))

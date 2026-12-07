@@ -1,4 +1,8 @@
 // CPU / GPU / memory details (bar items). arg = cpu | gpu | mem. Numbers: scripts/sysinfo, every 2 s.
+// One layout for all three, fixed width: title + big number, usage bar, three small number boxes,
+// (CPU: one small bar per thread; GPU: fan/clock line), then the top 5 apps (same-name processes added up).
+// Tabs at the top: Overview / Processes (the whole list, scrolls). GPU: click the app list to sort by
+// VRAM <-> Utilization (3D/compute %); the heading shows the current order.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -11,80 +15,216 @@ ColumnLayout {
     property string arg: ""           // set by the host right after creation
     property string corner: "cursor"
     signal done()
-    spacing: 8
+    spacing: 0
+    property int panelWidth: 380
+    implicitWidth: panelWidth         // fixed: long names elide instead of widening the popup
+    readonly property int inner: panelWidth - Theme.padL - Theme.padR
+
     // the last numbers (SysCache) are shown at once as a placeholder with the final layout;
     // the fresh ones replace them in place
     property var fresh: null
-    readonly property var info: fresh || SysCache.data[arg] || ({ title: "", sections: [] })
+    readonly property var info: fresh || SysCache.data[arg] || ({ title: "", usage: 0, big: "", stats: [], procs: [] })
     readonly property bool loaded: !!fresh || !!SysCache.data[arg]   // the host shows the popup when true
+
+    property string tab: "overview"   // overview | processes
+    property bool byUtil: false       // GPU: sort apps by utilization instead of VRAM
+
+    // the app list's value column: CPU %, MiB, or GPU VRAM / utilization
+    readonly property string key: arg === "cpu" ? "cpu" : arg === "mem" ? "mem" : byUtil ? "util" : "vram"
+    readonly property var procs: {
+        const l = (info.procs || []).slice();
+        if (arg === "gpu") l.sort((a, b) => (b[key] ?? -1) - (a[key] ?? -1));
+        return l;
+    }
+    function value(x) {
+        const v = x[key];
+        if (v === null || v === undefined) return "-";
+        return key === "cpu" ? v.toFixed(1) + "%" : key === "util" ? v + "%" : v + " MiB";
+    }
+    readonly property string order: arg === "cpu" ? "CPU" : arg === "mem" ? "Memory" : byUtil ? "Utilization" : "VRAM"
 
     Process {
         id: q
         command: [Quickshell.env("HOME") + "/.config/quickshell/scripts/sysinfo", p.arg || "cpu"]
         stdout: StdioCollector {
             onStreamFinished: {
-                try { const o = JSON.parse(text); p.fresh = o; SysCache.store(p.arg, o); }
-                catch (e) { p.fresh = p.fresh || ({ title: "No data", sections: [] }); }
+                try { const o = JSON.parse(text); if (o.title !== undefined) { p.fresh = o; SysCache.store(p.arg, o); } }
+                catch (e) { p.fresh = p.fresh || ({ title: "No data", usage: 0, big: "", stats: [], procs: [] }); }
             }
         }
     }
     // the host sets arg right after creating the popup: start once that is in (callLater = after
     // the command binding has caught up; several calls in a row run once)
-    function start() { if (p.arg !== "") q.running = true; }
+    function start() { if (p.arg !== "" && !q.running) q.running = true; }
     onArgChanged: Qt.callLater(start)
     Component.onCompleted: Qt.callLater(start)
     Timer { interval: 2000; repeat: true; running: true; onTriggered: p.start() }
 
-    Text {
-        Layout.topMargin: 12; Layout.leftMargin: 14; Layout.rightMargin: 14
+    // ---- title + tabs ----
+    Heading {
+        title: true
         text: p.info.title || " "
-        font.family: Theme.font; font.pixelSize: Theme.size; font.weight: 600; color: Theme.fg
+        Btn { text: "Overview"; checkable: true; checked: p.tab === "overview"; onClicked: p.tab = "overview" }
+        Btn { text: "Processes"; checkable: true; checked: p.tab === "processes"; onClicked: p.tab = "processes" }
     }
-    Repeater {
-        model: p.info.sections
-        ColumnLayout {
-            required property var modelData
-            required property int index
-            Layout.leftMargin: 14; Layout.rightMargin: 14
-            Layout.bottomMargin: index === p.info.sections.length - 1 ? 12 : 0
-            spacing: 4
-            Text {
-                visible: !!modelData.heading
-                Layout.topMargin: 4
-                text: modelData.heading || ""
-                font.family: Theme.font; font.pixelSize: Theme.small; font.weight: 600; color: Theme.muted
+
+    // ---- overview ----
+    ColumnLayout {
+        visible: p.tab === "overview"
+        Layout.leftMargin: Theme.padL; Layout.rightMargin: Theme.padR
+        Layout.preferredWidth: p.inner
+        spacing: 0
+        // big number + bar
+        RowLayout {
+            Layout.topMargin: 4
+            spacing: 12
+            Level {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                implicitHeight: 8
+                frac: p.info.usage || 0
+                hot: (p.info.usage || 0) > 0.9
             }
-            GridLayout {
-                columns: 4
-                columnSpacing: 14
-                rowSpacing: 4
-                Repeater {
-                    model: modelData.rows.length * 4
-                    Item {
-                        required property int index
-                        readonly property var r: modelData.rows[Math.floor(index / 4)]
-                        readonly property int c: index % 4
-                        implicitWidth: c === 1 ? (r[1] === null ? 0 : 140) : t.implicitWidth
-                        implicitHeight: t.implicitHeight
-                        Layout.alignment: c === 0 ? Qt.AlignLeft : Qt.AlignRight
+            Text {
+                text: p.info.big || ""
+                Layout.minimumWidth: 52
+                horizontalAlignment: Text.AlignRight
+                font.family: Theme.mono; font.pixelSize: 22; font.weight: 600
+                color: Theme.fg
+            }
+        }
+        // three number boxes
+        RowLayout {
+            Layout.topMargin: 10
+            spacing: 8
+            Repeater {
+                model: p.info.stats || []
+                Rectangle {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1          // equal thirds
+                    implicitHeight: col.implicitHeight + 14
+                    color: Theme.surface
+                    border.width: 1; border.color: Theme.border
+                    ColumnLayout {
+                        id: col
+                        anchors.left: parent.left; anchors.right: parent.right
+                        anchors.leftMargin: 10; anchors.rightMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
                         Text {
-                            id: t
-                            visible: c !== 1
-                            anchors.right: c === 0 ? undefined : parent.right
-                            text: c === 0 ? r[0] : (r[c] ?? "")
-                            font.family: c === 0 ? Theme.font : Theme.mono
-                            font.pixelSize: Theme.size
-                            color: Theme.fg
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
+                            text: modelData.value
+                            font.family: Theme.mono; font.pixelSize: Theme.size; font.weight: 600; color: Theme.fg
                         }
-                        Level {
-                            visible: c === 1 && r[1] !== null
-                            anchors.verticalCenter: parent.verticalCenter
-                            frac: r[1] ?? 0
-                            hot: p.arg === "cpu" && r[0] !== "all" && (r[1] ?? 0) > 0.9
+                        Text {
+                            text: modelData.label
+                            font.family: Theme.font; font.pixelSize: Theme.small; color: Theme.muted
                         }
                     }
                 }
             }
+        }
+        // CPU: one small bar per thread
+        Item {
+            visible: !!p.info.threads
+            Layout.fillWidth: true
+            Layout.topMargin: 12
+            implicitHeight: 34
+            Row {
+                id: th
+                anchors.fill: parent
+                readonly property int n: (p.info.threads || []).length
+                spacing: 3
+                Repeater {
+                    model: p.info.threads || []
+                    Item {
+                        required property real modelData
+                        width: (th.width - th.spacing * (th.n - 1)) / Math.max(1, th.n)
+                        height: th.height
+                        Rectangle { anchors.fill: parent; color: Theme.surface2 }
+                        Rectangle {
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            height: Math.max(1, Math.round(parent.height * Math.min(1, modelData)))
+                            color: modelData > 0.9 ? Theme.urgent : Theme.accent
+                        }
+                    }
+                }
+            }
+        }
+        Text {
+            visible: !!p.info.threads
+            Layout.topMargin: 4
+            text: "Load per thread"
+            font.family: Theme.font; font.pixelSize: Theme.small; color: Theme.muted
+        }
+        // GPU: fan / clocks
+        Text {
+            visible: !!p.info.note
+            Layout.topMargin: 8
+            text: p.info.note || ""
+            font.family: Theme.font; font.pixelSize: Theme.small; color: Theme.muted
+        }
+    }
+
+    // ---- app list: top 5 on Overview, all on Processes ----
+    Heading {
+        text: p.tab === "overview" ? "Top apps" : "Apps (" + p.procs.length + ")"
+        Text {
+            // the current order; GPU: click the list (or this) to switch
+            text: "[" + p.order + "]"
+            font.family: Theme.font; font.pixelSize: Theme.small
+            color: p.arg === "gpu" && (sortMa.containsMouse || listMa.containsMouse) ? Theme.accent : Theme.muted
+            MouseArea { id: sortMa; anchors.fill: parent; hoverEnabled: p.arg === "gpu"; enabled: p.arg === "gpu"; onClicked: p.byUtil = !p.byUtil }
+        }
+    }
+    Item {
+        Layout.fillWidth: true
+        Layout.leftMargin: Theme.padL; Layout.rightMargin: Theme.padR; Layout.bottomMargin: 10
+        readonly property int rowH: 22
+        readonly property int rows: p.tab === "overview" ? 5 : 14
+        implicitHeight: rowH * rows
+        ListView {
+            id: list
+            anchors.fill: parent
+            clip: true
+            interactive: p.tab === "processes"
+            boundsBehavior: Flickable.StopAtBounds
+            model: p.tab === "overview" ? p.procs.slice(0, 5) : p.procs
+            delegate: RowLayout {
+                required property var modelData
+                width: list.width
+                height: 22
+                spacing: 6
+                Text {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: modelData.name
+                    font.family: Theme.font; font.pixelSize: Theme.size; color: Theme.fg
+                }
+                Text {
+                    visible: modelData.count > 1
+                    text: "×" + modelData.count
+                    font.family: Theme.font; font.pixelSize: Theme.small; color: Theme.muted
+                }
+                Text {
+                    Layout.minimumWidth: 70
+                    horizontalAlignment: Text.AlignRight
+                    text: p.value(modelData)
+                    font.family: Theme.mono; font.pixelSize: Theme.size; color: Theme.fg
+                }
+            }
+        }
+        MouseArea {
+            id: listMa
+            anchors.fill: parent
+            enabled: p.arg === "gpu"
+            hoverEnabled: p.arg === "gpu"
+            acceptedButtons: Qt.LeftButton
+            onClicked: p.byUtil = !p.byUtil
+            onWheel: w => w.accepted = false     // let the list scroll
         }
     }
 }

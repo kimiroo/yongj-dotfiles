@@ -15,7 +15,7 @@
 | bluetooth | `popups/Bluetooth.qml` | 켜기/끄기, 페어링된 기기 연결·해제·배터리, Scan 10초 → Pair(신뢰+연결) — BlueZ |
 | network | `popups/Network.qml` | 유선(IP/서브넷, 우클릭 = 실시간 속도), VPN/WireGuard(클릭 = 연결/끊기, 우클릭 = Connect/Disconnect·Auto-connect), Wi-Fi — `scripts/net`(nmcli). Wi-Fi 우클릭 = 연결/끊기·잊기·자동 연결 켜고 끄기, 새로 연결할 때 "Auto" 선택, 자동 연결 꺼진 저장 망은 "Manual" 표시. 끊기는 저장은 그대로(NetworkManager가 다시 연결할 때까지 자동 재연결 안 함) |
 | media | `popups/Media.qml` | 앨범 아트, 제목·가수·앨범, 탐색 막대, 이전/재생/다음 — MPRIS |
-| sysinfo | `popups/SysInfo.qml` | 인자 cpu / gpu / mem — `scripts/sysinfo`, 2초마다 |
+| sysinfo | `popups/SysInfo.qml` | 인자 cpu / gpu / mem — `scripts/sysinfo`(JSON), 2초마다. 세 팝업 같은 틀·고정 너비: 이름 + 큰 숫자, 사용률 막대, 숫자 칸 3개(CPU 온도·최고 클럭·부하 평균 / GPU 온도·전력·VRAM / 메모리 사용·캐시·스왑), CPU는 스레드별 작은 막대, GPU는 팬·클럭 한 줄, 아래 상위 5개 앱(같은 이름 프로세스는 합침, `×n`). 탭: Overview / Processes(전체 목록, 스크롤). GPU는 앱 목록(또는 `[VRAM]`)을 클릭하면 VRAM ↔ Utilization(3D/연산 %, `nvidia-smi pmon`) 정렬 전환. CPU 앱 %는 전체 CPU 기준(0.5초 측정) |
 | power | `popups/Power.qml` | 잠금·로그아웃·절전·최대 절전·재시작·끄기(가능한 것만, `~/.config/power`). 마우스 전용 |
 | caffeine | `popups/Caffeine.qml` | Disabled(끄기, 달 아이콘)·무기한·프리셋·직접 입력·화면 켜 두기(체크) (`~/.config/caffeine`) |
 | screenshot | `popups/Screenshot.qml` | Region/Window/Monitor/All, R W M A (`~/.config/screenshot`) |
