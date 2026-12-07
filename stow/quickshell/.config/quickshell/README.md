@@ -115,10 +115,12 @@
 
 ## 소리 파일
 
-`sounds/critical.oga`(위급 알림, 2 kHz 0.07초 × 2, 사이 0.05초) 만든 명령:
+`sounds/critical.oga`(위급 알림, 2 kHz + 6 kHz 배음(더 날카롭게) 0.07초 × 2, 사이 0.05초, 최대 −1.4 dB까지 키움 —
+파일로 낼 수 있는 거의 최대. 더 크게는 시스템 볼륨) 만든 명령:
 
 ```
-ffmpeg -f lavfi -i "sine=frequency=2000:duration=0.07" -f lavfi -i "anullsrc=r=44100:cl=mono" \
-  -filter_complex "[0]volume=13dB,afade=t=in:d=0.005,afade=t=out:st=0.065:d=0.005,aresample=44100[b];[1]atrim=duration=0.05[s];[b]asplit[b1][b2];[b1][s][b2]concat=n=3:v=0:a=1" \
+ffmpeg -f lavfi -i "sine=frequency=2000:duration=0.07" -f lavfi -i "sine=frequency=6000:duration=0.07" \
+  -f lavfi -i "anullsrc=r=44100:cl=mono" \
+  -filter_complex "[0][1]amix=inputs=2:weights=1 0.33:normalize=0,volume=16dB,alimiter=limit=0.95:level=disabled,afade=t=in:d=0.005,afade=t=out:st=0.065:d=0.005,aresample=44100[b];[2]atrim=duration=0.05[s];[b]asplit[b1][b2];[b1][s][b2]concat=n=3:v=0:a=1" \
   -c:a libvorbis sounds/critical.oga
 ```
