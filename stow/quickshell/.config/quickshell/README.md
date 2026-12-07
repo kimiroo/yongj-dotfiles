@@ -97,8 +97,8 @@
 - 알림 종: 숫자 = 센터에 있는 알림 수(파란색), 빗금 종 = 방해 금지. 클릭 = 센터, 우클릭 = 방해 금지 켜기/끄기
 - 아이콘: 라이트/다크 = 해/달, 디스플레이 = 모니터, 블루투스 = Font Awesome 배지를 16px로(14px에선 안쪽 B가 뭉개짐).
   GPU·램·유선 네트워크는 직접 그림(`Icons.qml` 경로 + `components/PathIcon.qml`, 바 색을 그대로 따름): Font Awesome에는
-  GPU가 없고, 다들 쓰는 Nerd Font `nf-md-expansion_card`는 이 모노 글꼴에서 너무 작게 나옴. 램은 본체를 위아래로 길게,
-  CPU·GPU보다 커 보이지 않게 폭을 줄임. 유선 = 이더넷(RJ45) 소켓(포트 구멍이 틀을 꽉 채움)
+  GPU가 없고, 다들 쓰는 Nerd Font `nf-md-expansion_card`는 이 모노 글꼴에서 너무 작게 나옴. 램은 칩·접점을 또렷하게,
+  비율은 GPU 아이콘과 비슷하게. 유선 = 이더넷(RJ45) 소켓(포트 구멍 + 걸쇠 홈 + 접점 셋)
 - 한/EN: Fcitx 트레이 항목 대신 글자 배지(Fcitx 아이콘 이름이 한글일 때 `fcitx-hangul` → "한", 아니면 "EN", 색은 늘 같음). 클릭 = 전환.
   Fcitx 원래 아이콘(`input-keyboard-symbolic`)은 Qt 아이콘 테마에 없어 깨진 격자로 나왔음
 - 아직 없음: 툴팁
