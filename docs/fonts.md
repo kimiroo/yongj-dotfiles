@@ -2,6 +2,38 @@
 
 나중에 다른 배포판이나 Nix로 옮길 때 "웹에서 글꼴이 이상하게 나오는" 문제를 피하려고 정리.
 
+## 새로 설치할 때 깔 것 (Fedora 최소 설치 / NixOS, 12-07 정리)
+
+최소 설치(Fedora Everything netinstall "Minimal")에는 글꼴이 거의 없음(Workstation의 `default-fonts-*` 그룹이 없음).
+아래만 깔면 지금과 같게 나옴. **필수** = 이 저장소 설정이 이름으로 부르는 글꼴, 없으면 글자·아이콘이 깨짐.
+
+| 역할 | 누가 부르나 | Fedora | nixpkgs(추정, 옮길 때 확인) |
+|---|---|---|---|
+| **sans** Pretendard JP Variable | Quickshell `Theme.font`, GTK, fontconfig sans | 직접(`/usr/local/share/fonts`, 아래 표) | `pretendard`(JP판 여부 확인) 또는 직접 |
+| **mono** CodexMono EA Nerd | Ghostty, Quickshell `Theme.mono`(Nerd 아이콘), fontconfig mono | 직접(사용자 저장소) | 직접 패키징 |
+| **아이콘** Font Awesome 7 Free | Quickshell `Theme.icons`(바·메뉴 아이콘 전부) | `fontawesome-7-free-fonts` | `font-awesome`(7 버전인지 확인) |
+| 이모지 | 알림·웹·터미널 | `google-noto-color-emoji-fonts` | `noto-fonts-color-emoji` |
+| 중국어 한자·기타 CJK 대체 | Pretendard JP에 없는 글자 | `google-noto-sans-cjk-vf-fonts` | `noto-fonts-cjk-sans` |
+| serif(웹) | fontconfig serif | `google-noto-serif-vf-fonts`, `google-noto-serif-cjk-vf-fonts` | `noto-fonts`, `noto-fonts-cjk-serif` |
+| 라틴 기본·기호 대체 | 글자가 없을 때 | `google-noto-sans-vf-fonts`, `google-noto-sans-symbols-vf-fonts`, `google-noto-sans-symbols-2-fonts` | `noto-fonts` |
+| MS 글꼴 대체(Arial, Calibri…) | 웹·문서 | `liberation-{sans,serif,mono}-fonts`, `google-carlito-fonts`, `google-crosextra-caladea-fonts` | `liberation_ttf`, `carlito`, `caladea` |
+
+- 빼도 되는 것: Noto Sans Mono(·CJK), Adwaita Sans/Mono, Cantarell, urw-base35, 수학 글꼴 — 우리 설정이 안 부름
+  (GNOME 앱 기본값·PDF용; 필요해지면 그때).
+- Fedora 한 줄(직접 설치 2개는 따로):
+  ```sh
+  sudo dnf install fontawesome-7-free-fonts google-noto-color-emoji-fonts google-noto-sans-cjk-vf-fonts \
+    google-noto-sans-vf-fonts google-noto-serif-vf-fonts google-noto-serif-cjk-vf-fonts \
+    google-noto-sans-symbols-vf-fonts google-noto-sans-symbols-2-fonts \
+    liberation-sans-fonts liberation-serif-fonts liberation-mono-fonts google-carlito-fonts google-crosextra-caladea-fonts
+  ```
+- NixOS: `fonts.packages = [ ... ]`에 위 nixpkgs 이름 + 직접 글꼴 2개(`stdenvNoCC.mkDerivation`로 ttf 복사),
+  `fonts.enableDefaultPackages = false`로 두고 `fonts.fontconfig.defaultFonts`는 안 써도 됨 —
+  `stow/fontconfig`의 `fonts.conf`가 sans/mono/한글 사이트 이름을 정함(그건 그대로 stow).
+- 확인: 아래 "다른 배포판/Nix로 옮길 때"의 `fc-match` 명령이 이렇게 나오면 됨:
+  sans-serif → Pretendard JP Variable, serif → Noto Serif, monospace → CodexMono EA Nerd, emoji → Noto Color Emoji,
+  Arial → Liberation Sans, Calibri → Carlito, 그리고 `fc-list | grep -c "Font Awesome 7"`가 0이 아님.
+
 ## 왜 Fedora에서는 serif로 잘못 대체되는 일이 거의 없나
 
 웹페이지가 `Arial`, `Calibri`처럼 **설치돼 있지 않은 글꼴**을 요청하면 fontconfig가 대신할 글꼴을 고른다.
@@ -48,7 +80,7 @@ Fedora는 이걸 세 겹으로 막아 둔다.
 |---|---|---|---|
 | Pretendard JP Variable | `PretendardJPVariable.ttf` | https://github.com/orioncactus/pretendard/releases/latest (v1.3.9, `PretendardJP-1.3.9.zip`) | 한글·가나·한자, 가변 굵기 |
 | CodexMono EA Nerd | `CodexMono-EA-Nerd.ttf` | https://github.com/kimiroo/yongj-custom-fonts (`dst/codexmono`) | 고정폭, 한글 포함, Nerd 아이콘, 0에 빗금·합자 끔(사용자 변환) |
-| Monoplex KR Nerd | `MonoplexKRNerd-*.ttf` (16개) | 같은 저장소 (`dst/monoplex_kr`) | 고정폭 후보 |
+| Monoplex KR Nerd | `MonoplexKRNerd-*.ttf` (16개) | 같은 저장소 (`dst/monoplex_kr`) | 고정폭 후보였음, 설정에서 안 씀 → 새 설치엔 불필요 |
 
 - 사용자 저장소(yongj-custom-fonts)는 나중에 라이선스 파일 추가, 깨진 글자 수정 예정.
 - 확인용 SHA-256(설치 시점):
@@ -70,8 +102,8 @@ Nix 패키지 이름은 nixpkgs 기준 **추정** — 옮길 때 확인할 것.
 | PostScript 35종 대체(Helvetica 등) | urw-base35-fonts | (ghostscript 글꼴 / gyre-fonts) |
 | GNOME UI | adwaita-sans-fonts, adwaita-mono-fonts, abattis-cantarell-fonts | adwaita-fonts, cantarell-fonts |
 | 수학/기호 | google-noto-sans-math-fonts, stix-fonts, gdouros-symbola-fonts, google-noto-sans-symbols* | stix-two, symbola, noto-fonts (기호 포함) |
-| 아이콘(Waybar) | fontawesome-7-free-fonts | font-awesome |
-| 직접 설치 예정 | Pretendard, Codex Mono | pretendard, (Codex Mono는 확인 필요) |
+| 아이콘(Quickshell 바) | fontawesome-7-free-fonts | font-awesome |
+| 직접 설치 | Pretendard JP, CodexMono EA Nerd | pretendard, (CodexMono는 직접 패키징) |
 
 - **규칙도 같이 옮겨야 함**: 글꼴만 깔면 1번(별칭)이 빠질 수 있음. NixOS는 `fonts.enableDefaultPackages`와
   `fonts.fontconfig.defaultFonts.{sansSerif,serif,monospace,emoji}`로 2번을, liberation/carlito/caladea 패키지에

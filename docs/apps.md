@@ -39,7 +39,7 @@ sudo dnf config-manager setopt rpmfusion-nonfree-nvidia-driver.enabled=1
 | greetd, greetd-selinux, cage | 로그인 화면(cage 안에서 Quickshell 그리터, `system/etc/greetd`) | selinux 없으면 greetd가 막힘 |
 | systemd-boot-unsigned | 부트로더(GRUB 대신, `system/boot/efi/loader`) | |
 | swaybg | 바탕화면 그림(`stow/wallpaper`) | |
-| fontawesome-7-free-fonts | 바 아이콘 글꼴 | |
+| fontawesome-7-free-fonts | 바 아이콘 글꼴 | 글꼴 전체 목록(최소 설치·NixOS): `docs/fonts.md` 맨 위 |
 | fcitx5, fcitx5-hangul, fcitx5-configtool, fcitx5-gtk, fcitx5-qt | 한글 입력 | |
 | cliphist, wl-clipboard, wtype, jq | 클립보드 기록·바로 붙여넣기 | |
 | grim, slurp | 스크린샷, 화면 공유 모니터 선택 | |

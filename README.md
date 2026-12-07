@@ -101,6 +101,7 @@ desktop-baseline/
 | wireplumber | `stow/wireplumber/` (`~/.config/wireplumber`) | 소리 출력이 조용할 때 잠들지 않게: 모니터 스피커(HDMI/DP)가 깨는 동안 알림 소리 앞부분이 잘리던 것 (12-07) |
 | zsh | `stow/zsh/` (`~/.zshrc`, `~/.zshenv`) | 기본 셸: 순수 zsh(프레임워크 없음), 히스토리·자동완성·venv 자동·fzf·제안·색 (12-07) |
 | starship | `stow/starship/` (`~/.config/starship*.toml`) | zsh 프롬프트 두 줄(경로·git·venv / ❯), 예전 레포 설정, 바이너리는 `~/.local/bin` (12-07) |
+| fastfetch | `stow/fastfetch/` | 새 터미널의 시스템 정보: 시스템·데스크톱·하드웨어 묶음, 정렬, 불필요한 줄(Host·Theme·Cursor·Locale) 뺌(12-07) |
 | session-env | `stow/session-env/` (`~/.config/environment.d`) | systemd 사용자 서비스(Quickshell 등) 환경: PATH 앞에 `~/.local/bin`(런처 폴더 열기 → yazi, 12-07). 로그인 때 읽힘 |
 | wine-vdesktop | `stow/wine-vdesktop/` (`~/.config/wine-vdesktop`) | Steam(Proton) 게임을 Wine 가상 데스크톱에서(주 모니터 크기): 포커스를 잃으면 다시 로딩하는 게임용, 한글 입력 유지. 목록에서 골라 켜고 끔 (12-07) |
 | yazi | `stow/yazi/` (README만, 설정은 기본값) | 터미널 파일 관리자, `y`로 실행(끝내면 그 폴더로 cd), 바이너리는 `~/.local/bin` (12-07) |

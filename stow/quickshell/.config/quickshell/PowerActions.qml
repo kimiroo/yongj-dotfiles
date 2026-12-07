@@ -19,7 +19,7 @@ Singleton {
         { id: "lock", label: "Lock", glyph: "", group: 0, cap: null, danger: false, key: "L", words: "screen" },
         { id: "logout", label: "Log out", glyph: "", group: 0, cap: null, danger: false, key: "E", words: "exit quit session sign out" },
         { id: "suspend", label: "Suspend", glyph: "", group: 1, cap: "Suspend", danger: false, key: "S", words: "sleep" },
-        { id: "hibernate", label: "Hibernate", glyph: "", group: 1, cap: "Hibernate", danger: false, key: "H", words: "" },
+        { id: "hibernate", label: "Hibernate", glyph: "", group: 1, cap: "Hibernate", danger: false, key: "H", words: "" },
         { id: "reboot", label: "Reboot", glyph: "", group: 2, cap: "Reboot", danger: true, key: "R", words: "restart" },
         { id: "poweroff", label: "Power off", glyph: "", group: 2, cap: "PowerOff", danger: true, key: "P", words: "shutdown shut down turn off" },
     ]
