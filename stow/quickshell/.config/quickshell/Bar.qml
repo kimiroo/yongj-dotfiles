@@ -4,9 +4,11 @@
 //   right:  tray | caffeine, GTK light/dark, bluetooth | cpu | gpu | memory | network | volume | clock | notifications | power
 // Clicks open the popups (signal openPopup -> shell.qml). Data: Mango.qml, BarData.qml, Quickshell services.
 // Tooltips: hover a segment (or tray icon) for 0.5 s -> a small box under it (`tip`); gone on leave or click.
+// They show state only; the mouse actions (right-click, wheel) are listed in README.md, not in the tooltips.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Services.Mpris
@@ -85,6 +87,7 @@ PanelWindow {
         property bool hoverBg: false
         property string tip: ""           // tooltip text (several lines ok); "" = none
         signal clicked()
+        signal hovered(bool on)
         signal rightClicked()
         signal middleClicked()
         signal wheel(int delta)
@@ -123,7 +126,7 @@ PanelWindow {
             anchors.fill: parent
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-            onContainsMouseChanged: bar.tipHover(seg, containsMouse)
+            onContainsMouseChanged: { bar.tipHover(seg, containsMouse); seg.hovered(containsMouse); }
             onPressed: bar.tipHide()
             onClicked: e => e.button === Qt.RightButton ? seg.rightClicked()
                           : e.button === Qt.MiddleButton ? seg.middleClicked() : seg.clicked()
@@ -297,7 +300,7 @@ PanelWindow {
             readonly property bool on: ["timer", "until", "indefinite"].includes(c?.class ?? "")
             glyph: ""; label: c?.text ?? ""
             tint: on ? Theme.accent : Theme.fg
-            tip: (c?.tooltip ?? "Caffeine") + "\nRight-click: on/off"
+            tip: "Caffeine: " + (c?.tooltip ?? "Off")
             onClicked: bar.openPopup("caffeine", "")
             onRightClicked: Quickshell.execDetached([BarData.home + "/.config/caffeine/caffeine", "right-click"])
         }
@@ -309,9 +312,21 @@ PanelWindow {
         // displays (like Twinkle Tray): brightness per monitor, turn off. Scroll = all monitors +-5
         Seg {
             glyph: "\ue163"; glyphSize: 13   // monitor
-            tip: "Displays\nScroll: brightness"
+            // brightness per monitor, read (DDC/CI, ~0.4 s) when the mouse comes onto the button, inside the tooltip
+            // delay - not polled: DDC/CI is slow and some monitors hiccup when asked too often
+            id: dispSeg
+            property var mons: []
+            tip: mons.map(x => x.label + "  " + (!x.on ? "off" : x.brightness === null ? "-" : Math.round(100 * x.brightness / (x.max || 100)) + "%")).join("\n")
+            onHovered: on => { if (on) dispRead.running = true; }
+            Process {
+                id: dispRead
+                command: [BarData.home + "/.config/quickshell/scripts/display", "list"]
+                stdout: StdioCollector { onStreamFinished: { try { dispSeg.mons = JSON.parse(text); } catch (e) {} } }
+            }
+            // after a wheel step the value changed: read again (the set takes a moment)
+            Timer { id: dispReread; interval: 700; onTriggered: dispRead.running = true }
             onClicked: bar.openPopup("display", "")
-            onWheel: d => Quickshell.execDetached([BarData.home + "/.config/quickshell/scripts/display", "step", d > 0 ? "+5" : "-5"])
+            onWheel: d => { Quickshell.execDetached([BarData.home + "/.config/quickshell/scripts/display", "step", d > 0 ? "+5" : "-5"]); dispReread.restart(); }
         }
         Seg {
             readonly property var adapter: Bluetooth.defaultAdapter
@@ -321,7 +336,7 @@ PanelWindow {
             label: conn.length ? conn[0].name : ""
             tip: (!adapter?.enabled ? "Bluetooth off"
                   : conn.length ? conn.map(x => x.name + (x.batteryAvailable ? "  " + Math.round(x.battery * 100) + "%" : "")).join("\n")
-                  : "Bluetooth on · nothing connected") + "\nRight-click: on/off"
+                  : "Bluetooth on · nothing connected")
             tint: !adapter?.enabled ? Theme.muted : conn.length ? Theme.accent : Theme.fg
             onClicked: bar.openPopup("bluetooth", "")
             onRightClicked: adapter.enabled = !adapter.enabled
@@ -361,9 +376,12 @@ PanelWindow {
             label: !up ? "" : showIp ? n.ip : "↓" + bar.pad(bar.rate(n.rx), 5) + " ↑" + bar.pad(bar.rate(n.tx), 5)
             mono: true; padL: 6; padR: 6
             tint: up ? Theme.fg : Theme.muted
+            // link speed: Ethernet = negotiated (2.5 Gbit/s), Wi-Fi = current rate
+            function speed(m) { return !m ? "" : m >= 1000 ? (m / 1000) + " Gbit/s" : m + " Mbit/s"; }
             tip: !up ? "Disconnected"
                  : (n.kind === "wifi" ? "Wi-Fi · " + n.ssid + "  " + n.signal + "%" : "Ethernet · " + n.dev)
-                   + "\n" + n.ip + "\n↓ " + bar.rate(n.rx) + "/s  ↑ " + bar.rate(n.tx) + "/s\nRight-click: show IP"
+                   + (n.speed ? "\nLink " + speed(n.speed) : "")
+                   + "\n" + n.ip + "\n↓ " + bar.rate(n.rx) + "/s  ↑ " + bar.rate(n.tx) + "/s"
             onClicked: bar.openPopup("network", "")
             onRightClicked: showIp = !showIp
         }
@@ -398,9 +416,8 @@ PanelWindow {
             glyph: Notifs.dnd ? "" : ""; gap: 5
             label: Notifs.count > 0 ? String(Notifs.count) : ""
             tint: Notifs.count > 0 ? Theme.accent : Theme.fg
-            tip: (Notifs.count > 0 ? Notifs.count + (Notifs.count === 1 ? " notification" : " notifications") : "No notifications")
-                 + (Notifs.dnd ? "\nDo not disturb" : Mango.fullscreen ? "\nQuiet: fullscreen" : "")
-                 + "\nRight-click: do not disturb"
+            tip: (Notifs.count > 0 ? Notifs.count + (Notifs.count === 1 ? " new notification" : " new notifications") : "No new notifications")
+                 + "\nDo not disturb: " + (Notifs.dnd ? "on" : Mango.fullscreen ? "on (fullscreen)" : "off")
             onClicked: bar.openPopup("notifications", "")
             onRightClicked: Notifs.setDnd(!Notifs.dnd)
         }

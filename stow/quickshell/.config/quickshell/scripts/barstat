@@ -2,12 +2,14 @@
 """barstat: numbers for the Quickshell bar, one JSON line every 2 s on stdout (runs while the bar runs).
 
   {"cpu": 12, "mem": 18, "gpu": 3, "net": {"kind": "ethernet|wifi|linked|none|off", "dev": "enp5s0",
-   "ssid": "", "signal": 0, "ip": "192.168.0.2/24", "rx": 1234.0, "tx": 56.0}}
+   "ssid": "", "signal": 0, "ip": "192.168.0.2/24", "speed": 1000, "rx": 1234.0, "tx": 56.0}}
+#   speed = link speed in Mbit/s (Ethernet: negotiated, Wi-Fi: current rate), 0 = unknown
 
 cpu/mem: /proc. gpu: nvidia-smi every other line (null without NVIDIA). net: the first connected
 ethernet/Wi-Fi device (nmcli every 10 s), rate in bytes/s from /sys/class/net/<dev>/statistics.
 """
 import json
+import re
 import subprocess
 import sys
 import time
@@ -46,7 +48,7 @@ def nm(*args):
 
 
 def net_info():
-    """kind, dev, ssid, signal, ip of the first connected wired / Wi-Fi device."""
+    """kind, dev, ssid, signal, ip, speed of the first connected wired / Wi-Fi device."""
     if nm("-t", "-f", "WIFI", "radio").strip() == "disabled":
         wifi_off = True
     else:
@@ -62,18 +64,26 @@ def net_info():
             for l in nm("-t", "-f", "IP4.ADDRESS", "device", "show", dev).splitlines():
                 ip = l.split(":", 1)[1]
                 break
-            ssid, sig = "", 0
+            ssid, sig, speed = "", 0, 0
             if kind == "wifi":
-                for l in nm("-t", "-f", "ACTIVE,SSID,SIGNAL", "device", "wifi", "list", "ifname", dev,
+                for l in nm("-t", "-f", "ACTIVE,SSID,SIGNAL,RATE", "device", "wifi", "list", "ifname", dev,
                             "--rescan", "no").splitlines():
                     if l.startswith("yes:"):
-                        q = l.rsplit(":", 1)
+                        q = l.rsplit(":", 2)        # RATE = "540 Mbit/s"
                         ssid, sig = q[0][4:].replace("\\:", ":"), int(q[1] or 0)
+                        m = re.match(r"(\d+)", q[2])
+                        speed = int(m.group(1)) if m else 0
                         break
-            return {"kind": kind, "dev": dev, "ssid": ssid, "signal": sig, "ip": ip}
+            else:
+                try:
+                    with open(f"/sys/class/net/{dev}/speed") as f:
+                        speed = max(0, int(f.read()))
+                except (OSError, ValueError):
+                    speed = 0
+            return {"kind": kind, "dev": dev, "ssid": ssid, "signal": sig, "ip": ip, "speed": speed}
         if p[2].startswith("connecting") or p[2] == "disconnected" and p[1] == "ethernet":
             linked = linked or p[0]
-    return {"kind": "off" if wifi_off and not linked else "none", "dev": "", "ssid": "", "signal": 0, "ip": ""}
+    return {"kind": "off" if wifi_off and not linked else "none", "dev": "", "ssid": "", "signal": 0, "ip": "", "speed": 0}
 
 
 def counters(dev):
