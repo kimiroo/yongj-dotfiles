@@ -93,7 +93,7 @@ desktop-baseline/
 |---|---|---|
 | fuzzel-spotlight | `stow/fuzzel-spotlight/` (링크 `~/.config/fuzzel-spotlight`) | 런처의 파일 검색(`f 검색어`, plocate 색인, systemd 타이머). 이름만 옛것 |
 | quickshell | `stow/quickshell/` (`~/.config/quickshell`) | 셸 UI(Quickshell/QML): 바, 앱 메뉴, 바 팝업, 런처, 클립보드, 알림, 키보드 전원 메뉴, 디스플레이(밝기·끄기), 잠금 화면 |
-| screenshot | `stow/screenshot/` (`~/.config/screenshot`) | 캡처: Super+Shift+S 선택 창(자유/창/모니터/전체), Super+PrtScr 모니터 저장+복사, PrtScr 모니터 복사 |
+| screenshot | `stow/screenshot/` (`~/.config/screenshot`) | 캡처: Super+Shift+S 화면을 멈추고 선택 창(자유/창/모니터/전체), Super+PrtScr 모니터 저장+복사, PrtScr 모니터 복사 |
 | wallpaper | `stow/wallpaper/` (`~/.config/wallpaper`) | 배경화면 하나로 바탕화면(swaybg)·잠금 화면(Quickshell)·로그인 화면. `wallpaper set <이미지>` (jxl 등 → PNG). 지금은 Fedora 45 기본(밤) 임시 |
 | wine-sni-bridge | `stow/wine-sni-bridge/` (`~/.config/wine-sni-bridge`) | Wine/Proton 옛 트레이 아이콘 → 바 트레이 (외부 단일 파이썬 파일, 커밋 고정) |
 | power | `stow/power/` (`~/.config/power`) | 잠금·로그아웃·절전·재부팅·종료. 바 전원 버튼·Super+Shift+Esc 메뉴 + 런처 항목(로그인 때 가능한 것만 생성) |
@@ -541,10 +541,10 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [x] git 원격 저장소(12-07): https://github.com/kimiroo/yongj-dotfiles (공개). 비밀(WireGuard 설정·키 등)은 절대 넣지 않음
 - [x] Hibernate 준비(12-07): 디스크 스왑파일 32G(`/swap`, btrfs 서브볼륨, SELinux swapfile_t) + dracut resume, `CanHibernate=yes`, 런처·메뉴에 Hibernate 생김
 - [x] 확인(12-07): 실제 Hibernate → 꺼짐 → 디스크 암호 → 창·앱 그대로
-- [ ] (맨 나중, 지금도 충분) 캡처 개선 (`stow/screenshot`):
-  - [ ] "누른 순간 고정": Super+Shift+S 누르는 즉시 전체를 찍어 모니터마다 덮어(화면 멈춤) 그 위에서 메뉴·드래그·창 클릭,
-        Region/Monitor/All은 그 사진에서 자름. Window는 (a) 멈춘 사진에서 자르기(시점 정확, 가려진 부분은 그대로)
-        vs (b) 지금처럼 창 단위 캡처(가려져도 온전, 고른 순간 내용) 중 선택
+- [ ] 캡처 개선 (`stow/screenshot`):
+  - [x] "누른 순간 고정"(12-07): Super+Shift+S 누르는 즉시 전체를 찍어(0.1초) Quickshell `Freeze.qml`이 모니터마다 덮음(화면 멈춤),
+        그 위에서 선택 창·Region 드래그. Region/Monitor/All은 그 사진에서 자름. Window는 (b) 지금처럼 창 단위 캡처로 결정
+  - [ ] 확인: 영상·툴팁이 누른 순간 그대로 찍히는지, Region 드래그(크기 표시), Esc·바깥 클릭 취소, 두 모니터, R W M A
   - [ ] GNOME식 창 고르기: 창마다 `grim -T` 미리보기를 격자로 펼쳐 고르기. Firefox는 Mango 0.19에서 창 단위 캡처가
         `Invalid stride`로 실패해 미리보기가 보이는 부분만 → Mango 수정 후가 나음
 

@@ -6,11 +6,15 @@
                                  windows cover it (grim -T); if the app refuses that, the visible area
   screenshot monitor  [--save]   the monitor under the mouse
   screenshot all      [--save]   every monitor
-  --delay <seconds>              wait first (the chooser uses it so its own panel is gone)
+  screenshot freeze              Super+Shift+S: grab the whole desktop now and show it frozen with the
+                                 chooser (Quickshell Freeze.qml), which then runs one of:
+  screenshot frozen <png> <x,y WxH|all> [--save]
+                                 cut a rectangle (picture coordinates) from that frozen picture
+  --delay <seconds>              wait first (Window from the chooser uses it so the cover is gone)
 
 Always copies the PNG to the clipboard; --save also writes it to
 $(xdg-user-dir PICTURES)/Screenshots/YYYYMMDD_HHMMSS.png. A notification shows the result
-(with an Open button when saved). Tools: grim, slurp, wl-copy, mmsg (Mango).
+(with an Open button when saved). Tools: grim, slurp, wl-copy, magick, mmsg (Mango), qs (Quickshell).
 """
 import json
 import os
@@ -83,6 +87,24 @@ def grim_args(mode):
     return tries
 
 
+def freeze():
+    """Grab every monitor into one picture and hand it to Quickshell (Freeze.qml)."""
+    path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "screenshot-freeze.png")
+    if run(["grim", "-l", "0", path]).returncode != 0:     # -l 0: no compression, fastest
+        run(["notify-send", "-u", "critical", "-a", "Screenshot", "Screenshot failed"])
+        return 1
+    mons = mmsg("get", "all-monitors")
+    mons = mons.get("monitors", mons) if isinstance(mons, dict) else mons
+    ox = min((m["x"] for m in mons), default=0)     # grim's picture starts at the layout's top-left
+    oy = min((m["y"] for m in mons), default=0)
+    mon = mmsg("get", "cursorpos").get("monitor") or ""
+    if run(["qs", "ipc", "call", "shot", "freeze", path, mon, str(ox), str(oy)]).returncode != 0:
+        run(["notify-send", "-u", "critical", "-a", "Screenshot", "Screenshot chooser failed",
+             "Quickshell is not running"])
+        return 1
+    return 0
+
+
 def notify(path, saved, note=""):
     title = "Screenshot copied" + (" and saved" if saved else "") + note
     body = path if saved else "In the clipboard"
@@ -101,11 +123,18 @@ def main(argv):
         print(__doc__)
         return 0
     mode, save = argv[0], "--save" in argv
+    if mode == "freeze":
+        return freeze()
     if "--delay" in argv:
         time.sleep(float(argv[argv.index("--delay") + 1]))
-    tries = grim_args(mode)
-    if tries is None:
-        return 1  # cancelled
+    if mode == "frozen":
+        if len(argv) < 3:
+            raise SystemExit(__doc__)
+        src, geom = argv[1], argv[2]
+    else:
+        tries = grim_args(mode)
+        if tries is None:
+            return 1  # cancelled
     if save:
         d = pictures_dir()
         os.makedirs(d, exist_ok=True)
@@ -114,13 +143,25 @@ def main(argv):
         fd, path = tempfile.mkstemp(prefix="screenshot-", suffix=".png",
                                     dir=os.environ.get("XDG_RUNTIME_DIR"))
         os.close(fd)
-    for n, args in enumerate(tries):
-        if run(["grim", *args, path]).returncode == 0:
-            break
+    note = ""
+    if mode == "frozen":
+        if geom == "all":
+            cmd = ["magick", src, path]
+        else:
+            xy, wh = geom.split()
+            x, y = xy.split(",")
+            cmd = ["magick", src, "-crop", f"{wh}+{x}+{y}", "+repage", path]
+        if run(cmd).returncode != 0:
+            run(["notify-send", "-u", "critical", "-a", "Screenshot", "Screenshot failed"])
+            return 1
     else:
-        run(["notify-send", "-u", "critical", "-a", "Screenshot", "Screenshot failed"])
-        return 1
-    note = " (visible area)" if mode == "window" and n > 0 else ""
+        for n, args in enumerate(tries):
+            if run(["grim", *args, path]).returncode == 0:
+                break
+        else:
+            run(["notify-send", "-u", "critical", "-a", "Screenshot", "Screenshot failed"])
+            return 1
+        note = " (visible area)" if mode == "window" and n > 0 else ""
     with open(path, "rb") as f:
         subprocess.run(["wl-copy", "--type", "image/png"], stdin=f)
     notify(path, save, note)
