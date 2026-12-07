@@ -1,13 +1,24 @@
 #!/bin/sh
 # lock: lock the screen with Quickshell (lock/Lock.qml) and return once every screen is covered
 # (swayidle's before-sleep waits for this, so the machine never sleeps unlocked).
-# Quickshell not running -> gtklock, the old locker, as a fallback.
-if qs ipc call lock lock >/dev/null 2>&1; then
+# Quickshell not answering (crashed, being restarted): restart its service and try again for up to ~5 s.
+# There is no second locker: if Quickshell can't come up, this fails (exit 1) and logs it.
+try() {
+    qs ipc call lock lock >/dev/null 2>&1 || return 1
     i=0
-    while [ $i -lt 30 ]; do                 # up to 3 s
-        [ "$(qs ipc call lock isLocked 2>/dev/null)" = "true" ] && exit 0
+    while [ $i -lt 30 ]; do                 # up to 3 s until every screen is covered
+        [ "$(qs ipc call lock isLocked 2>/dev/null)" = "true" ] && return 0
         sleep 0.1; i=$((i + 1))
     done
-    exit 0
-fi
-exec gtklock -d -b "$("$HOME/.config/wallpaper/wallpaper" path)"
+    return 0
+}
+try && exit 0
+systemctl --user restart quickshell
+i=0
+while [ $i -lt 10 ]; do
+    sleep 0.5
+    try && exit 0
+    i=$((i + 1))
+done
+echo "lock: Quickshell lock screen did not come up" | systemd-cat -t lock -p err
+exit 1

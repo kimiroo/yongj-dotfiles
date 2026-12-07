@@ -11,5 +11,5 @@
 | `.config/gtk-3.0/gtk.css` | GTK3 직각(사용자 우선순위라 어떤 테마·앱 CSS보다 우선) |
 | `.config/gtk-4.0/gtk.css` | GTK4/libadwaita 색(라이트 기본 + `@media (prefers-color-scheme: dark)`) + 직각 |
 
-필요 패키지: `adw-gtk3-theme`(fedora, 이미 설치). gtklock도 `Baseline-dark` 사용.
+필요 패키지: `adw-gtk3-theme`(fedora, 이미 설치).
 Flatpak 앱은 이 파일들을 못 봄(필요하면 나중에 override).

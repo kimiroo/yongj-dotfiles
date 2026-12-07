@@ -15,7 +15,7 @@
 
 | 동작 | 명령 |
 |---|---|
-| lock | `~/.config/quickshell/scripts/lock` (Quickshell 잠금 화면, Quickshell이 없으면 gtklock) |
+| lock | `~/.config/quickshell/scripts/lock` (Quickshell 잠금 화면, 응답 없으면 Quickshell 재시작 후 다시) |
 | logout | `mmsg dispatch quit` (Mango 종료) |
 | suspend / hibernate | `systemctl suspend` / `hibernate` (swayidle `before-sleep`가 먼저 잠금) |
 | reboot / poweroff | `systemctl reboot` / `poweroff` |

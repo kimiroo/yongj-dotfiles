@@ -62,14 +62,14 @@
 | 파일 | 하는 일 |
 |---|---|
 | `lock/Lock.qml` | ext-session-lock(모든 모니터를 덮음) + PAM(`/etc/pam.d/login`, 글자 로그인과 같은 비밀번호 확인). 로그인 화면과 같은 모양: 처음엔 배경화면 + 시계(모든 모니터), 클릭/키 = 어두워지며 비밀번호 칸(첫 글자도 들어감), Esc·30초 = 처음으로. 비밀번호 칸은 마우스 포인터가 있는 모니터에만(잠글 때는 `mmsg get cursorpos`의 모니터), 옮겨도 입력한 글자는 그대로(`typed` 하나를 같이 씀). 키보드 포커스가 다른 모니터에 있어도 입력·Backspace·Enter·Esc 됨 |
-| `scripts/lock` | `qs ipc call lock lock` 후 화면이 다 덮일 때까지(`isLocked`, 최대 3초) 기다림. Quickshell이 없으면 gtklock |
+| `scripts/lock` | `qs ipc call lock lock` 후 화면이 다 덮일 때까지(`isLocked`, 최대 3초) 기다림. Quickshell이 응답 없으면 서비스 재시작 후 다시(~5초), 그래도 안 되면 실패(저널 `-t lock`). 다른 잠금 프로그램 없음 |
 
 - 부르는 곳: Super+Esc, swayidle(10분, 절전 직전), `power lock`
 - 잠겨 있는 동안 `$XDG_RUNTIME_DIR/quickshell-locked` 있음 → Quickshell이 죽어도(Mango는 화면을 계속 가림)
   systemd가 다시 띄우고 다시 잠금. 헤드리스 Mango에서 확인함(잠금 → 강제 종료 → 다시 실행 → 다시 잠김)
-- 잠금 화면 비상 해제(비밀번호가 안 먹는 등): Ctrl+Alt+F3 → 로그인 →
-  `systemctl --user stop quickshell; rm -f $XDG_RUNTIME_DIR/quickshell-locked; WAYLAND_DISPLAY=wayland-0 gtklock -d`
-  → 원래 화면(Ctrl+Alt+F1/F2)에서 gtklock으로 풀고 → `systemctl --user start quickshell`
+- 잠금 화면 비상(화면이 멈춤·비밀번호 칸이 안 뜸 등): Ctrl+Alt+F3 → 로그인 → `systemctl --user restart quickshell`
+  → 원래 화면(Ctrl+Alt+F1/F2)에 새 잠금 화면. 비밀번호 자체가 안 먹으면(PAM 고장) `loginctl terminate-user $USER`
+  (세션 종료, 열린 창 잃음). 비상용 gtklock은 12-07 지움(설정은 git 기록 `e6b5a6e:stow/gtklock`)
 
 ## 바 (12-07, Waybar 대체)
 

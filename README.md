@@ -82,7 +82,7 @@ desktop-baseline/
 | 런처 | Quickshell 런처(Super+Space) + 파일 검색 색인 [fuzzel-spotlight 모듈](stow/fuzzel-spotlight/.config/fuzzel-spotlight/README.md) |
 | 알림 | Quickshell 알림 서버(토스트 + 바 종 아이콘의 알림 센터, 방해 금지) |
 | 클립보드 | cliphist 0.7.0 + Quickshell 클립보드 창(Super+V → 고르면 바로 붙여넣기) |
-| 잠금/유휴 | Quickshell 잠금 화면(비상용 gtklock) + swayidle, 모니터 끄기 wlopm (swaylock은 비상용으로 남김) |
+| 잠금/유휴 | Quickshell 잠금 화면 + swayidle, 모니터 끄기 wlopm (gtklock·swaylock은 12-07 지움) |
 | 스크린샷 | grim + slurp |
 | 암호 창(polkit) | mate-polkit |
 | 화면 공유 | xdg-desktop-portal-wlr (Mango 기본 portal 설정이 요구) |
@@ -125,7 +125,7 @@ desktop-baseline/
 | grim, slurp | fedora | 스크린샷 | slurp는 portal-wlr의 모니터 선택에도 쓰임 |
 | wtype | fedora | 붙여넣기 키 대신 누르기 | Quickshell 클립보드(`scripts/clip`)용 |
 | swayidle | fedora | 자동 잠금 | swaylock은 원래 설치돼 있었음 |
-| gtklock | fedora | 잠금 화면(12-07부터 비상용: Quickshell이 꺼져 있을 때) | swaylock은 원 하나뿐이라 시계·비밀번호 칸이 있는 gtklock으로. 기본 모양(CSS 없음). swaylock-effects는 Terra에만, hyprlock은 둘 다 없음 |
+| ~~gtklock~~ | fedora | 잠금 화면(12-07 Quickshell로 바꾸고 지움) | swaylock은 원 하나뿐이라 시계·비밀번호 칸이 있는 gtklock으로. 기본 모양(CSS 없음). swaylock-effects는 Terra에만, hyprlock은 둘 다 없음 |
 | wlrctl | fedora | 로그인 화면에서 마우스를 주 모니터 가운데로(가상 포인터) | `/usr/local/bin/greeter`. 모니터 모드 전환 때 포인터가 다른 모니터로 밀려나서 |
 | wlopm | fedora | 모니터 끄기/켜기 | wlroots output-power 프로토콜(Mango 지원). 컴포지터 무관 |
 
@@ -157,7 +157,7 @@ desktop-baseline/
 - 12-07 홈 정리: DMS가 남긴 설정 `~/.config/alacritty/dank-theme.toml`, `~/.config/cava/`(셰이더),
   `~/.local/share/color-schemes/DankMatugen*.colors` 삭제. 옛 캐시 `~/.cache/waybar.log`·`app-menu.log`·`fuzzel`·
   `rofi-entry-history.txt`·`ghostty-template.config.ghostty`·`pip` 삭제. 남겨 둔 것: `~/.steampath`(Steam이 만든
-  끊긴 링크, Steam이 다시 씀), gtklock·swaylock(비상 잠금), fontawesome(바 아이콘).
+  끊긴 링크, Steam이 다시 씀), gtklock·swaylock(12-07 지움), fontawesome(바 아이콘).
 
 ### ghostty 출처 이전, Terra 제한 정리 (2026-12-06)
 

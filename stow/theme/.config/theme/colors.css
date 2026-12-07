@@ -1,6 +1,5 @@
-/* desktop-baseline palette — shell UI (dark). Single source of truth for CSS-based apps
-   (gtklock): @import this file, then use @bl_*.
-   Non-CSS apps (Quickshell Theme.qml, the greeter, Mango) copy these hex values; keep them in sync by hand.
+/* desktop-baseline palette — shell UI (dark). The single source of truth: CSS apps can @import this file
+   and use @bl_*; the rest (Quickshell Theme.qml, the greeter, Mango) copy these hex values; keep them in sync by hand.
    Direction: minimal, square corners, one accent (NixOS logo blue). Docs: README "꾸미기". */
 @define-color bl_bg        #14161a;  /* base background */
 @define-color bl_surface   #1c1f25;  /* panels, inputs */

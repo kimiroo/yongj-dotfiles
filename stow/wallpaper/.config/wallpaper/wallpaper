@@ -1,10 +1,10 @@
 #!/bin/sh
-# wallpaper: one background image for the desktop (swaybg), the lock screen (gtklock -b) and the login screen.
+# wallpaper: one background image for the desktop (swaybg), the lock screen (Quickshell) and the login screen.
 #   wallpaper set <image>   use this image (any format ImageMagick reads, e.g. jxl): saved as PNG to
 #                           ~/.local/share/wallpaper/current.png, shown at once; prints the sudo command
 #                           that copies it to the login screen (greetd runs as another user)
 #   wallpaper start         show it (Mango exec_once); falls back to the theme background color
-#   wallpaper path          print the image path (gtklock -b "$(wallpaper path)")
+#   wallpaper path          print the image path
 # Docs: README.md next to this file.
 set -eu
 DIR=${XDG_DATA_HOME:-$HOME/.local/share}/wallpaper

@@ -42,7 +42,6 @@ sudo dnf config-manager setopt rpmfusion-nonfree-nvidia-driver.enabled=1
 | cliphist, wl-clipboard, wtype, jq | 클립보드 기록·바로 붙여넣기 | |
 | grim, slurp | 스크린샷, 화면 공유 모니터 선택 | |
 | swayidle, wlopm | 자동 잠금, 모니터 끄기(바 디스플레이 팝업) | |
-| gtklock | 비상용 잠금(Quickshell이 죽었을 때, `scripts/lock`) | |
 | kanshi, wlr-randr, xrandr | 모니터 배치 저장·복원, XWayland 주 모니터(`stow/kanshi`) | |
 | ddcutil | 모니터 밝기(DDC/CI) | 선택 |
 | wlrctl | 로그인 때 마우스를 주 모니터 가운데로 | |
@@ -63,7 +62,7 @@ sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
   quickshell greetd cage fontawesome-7-free-fonts \
   fcitx5 fcitx5-hangul fcitx5-configtool fcitx5-gtk fcitx5-qt \
   cliphist wl-clipboard wtype jq grim slurp \
-  swayidle wlopm gtklock kanshi wlr-randr xrandr ddcutil wlrctl playerctl \
+  swayidle wlopm kanshi wlr-randr xrandr ddcutil wlrctl playerctl \
   mate-polkit xdg-desktop-portal-wlr xorg-x11-server-Xwayland adw-gtk3-theme \
   python3-dbus python3-gobject python3-xlib libnotify plocate python3 glib2 \
   zsh zsh-autosuggestions zsh-syntax-highlighting fzf fastfetch \
@@ -77,7 +76,7 @@ sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
 | nautilus | Workstation 기본 | 파일 관리자. 다른 걸 쓸지 |
 | 설치 이미지 | Fedora Workstation(GNOME)에서 시작 | 새 설치도 Workstation으로 할지, 최소 설치에서 시작할지 |
 
-지운 것(12-07): swaylock(안 씀, 비상 잠금은 gtklock), gtkgreet(그리터가 Quickshell로 바뀜). 안 쓰는 설정 파일도 저장소에서 지움(git 기록에 남음).
+지운 것(12-07): swaylock·gtklock(잠금은 Quickshell만, 죽으면 `scripts/lock`이 재시작), gtkgreet(그리터가 Quickshell로 바뀜). 안 쓰는 설정 파일도 저장소에서 지움(git 기록에 남음).
 
 ## 4. 설치 후
 

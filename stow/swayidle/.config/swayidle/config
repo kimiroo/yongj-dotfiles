@@ -1,4 +1,4 @@
-# swayidle (locker: Quickshell lock screen, ~/.config/quickshell/scripts/lock; gtklock if Quickshell is down): lock after 10 min, monitors off after 15 min, lock before sleep.
+# swayidle (locker: Quickshell lock screen, ~/.config/quickshell/scripts/lock): lock after 10 min, monitors off after 15 min, lock before sleep.
 # wlopm works on any wlroots compositor that supports output power management (Mango does).
 # `caffeine held ||`: skip lock / monitors off while caffeine keeps the screen on (~/.config/caffeine).
 timeout 600 '~/.config/caffeine/caffeine held || ~/.config/quickshell/scripts/lock'
