@@ -502,7 +502,8 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   Ctrl+Shift+V)·Shift+Enter·Del / `notify-send hi` 토스트(오른쪽 위, 6초, 호버 시 유지)·종 숫자·센터 Clear all·방해 금지(종에 빗금)·
   `notify-send -u critical` 안 사라짐 / Super+Shift+Esc ↑↓·글자 키 / Super+Shift+S 선택 창 / 바 모니터 아이콘(밝기·끄기)
 - [x] 패키지 정리(사용자, 12-07 완료): `sudo dnf remove waybar SwayNotificationCenter fuzzel` (texlive-phosphoricons는 12-07 설치했다 지움)
-- [ ] 바 툴팁(네트워크 SSID/IP, 블루투스 기기, 카페인 남은 시간 등 Waybar에 있던 것)
+- [x] 바 툴팁(12-07) + 전체 화면일 때 알림 자동 조용(위급만)
+- [ ] 툴팁 확인: 항목마다 0.5초 뒤 뜨고 떼거나 클릭하면 사라지는지, 트레이(스팀·카톡) 툴팁 / 게임·영상 전체 화면 중 보통 알림 안 뜨고 소리 없음, 위급은 뜸
 - [ ] CPU·GPU·메모리 팝업(`popups/SysInfo.qml`) 레이아웃 더 보기 좋게: 지금은 표 + 막대만 늘어놓은 모양
   (12-07 보고: GPU 팝업은 열 때 너비가 고정 안 되고 더 넓어지기도 함 — 값 길이에 따라 늘어남. 개편 때 너비 고정)
 - [ ] Mango 전용 Quickshell 연동은 없음(태그·창 정보는 `mmsg`로). Mango 쪽 IPC가 굳으면 생길 수 있음 — 지켜보기

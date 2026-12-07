@@ -3,6 +3,7 @@
 //   center: focused window title (of this monitor)
 //   right:  tray | caffeine, GTK light/dark, bluetooth | cpu | gpu | memory | network | volume | clock | notifications | power
 // Clicks open the popups (signal openPopup -> shell.qml). Data: Mango.qml, BarData.qml, Quickshell services.
+// Tooltips: hover a segment (or tray icon) for 0.5 s -> a small box under it (`tip`); gone on leave or click.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -28,6 +29,44 @@ PanelWindow {
     WlrLayershell.namespace: "bar"
 
     Rectangle { anchors.fill: parent; color: Theme.bg; opacity: 0.94 }
+
+    // ---------- tooltip: one per bar, for the hovered item (any Item with a `tip` string) ----------
+    property Item tipItem: null
+    property bool tipShown: false
+    readonly property string tipText: tipItem?.tip ?? ""     // live: follows the item's tip while shown
+    function tipHover(item, on) {
+        if (on) { tipItem = item; tipShown = false; tipTimer.restart(); }
+        else if (tipItem === item) { tipTimer.stop(); tipShown = false; }
+    }
+    function tipHide() { tipTimer.stop(); tipShown = false; }
+    Timer { id: tipTimer; interval: 500; onTriggered: bar.tipShown = true }
+    PopupWindow {
+        visible: bar.tipShown && bar.tipText !== "" && bar.tipItem !== null
+        anchor.item: bar.tipItem
+        anchor.rect.x: (bar.tipItem?.width ?? 0) / 2
+        anchor.rect.y: bar.tipItem?.height ?? 0
+        anchor.edges: Edges.Top
+        anchor.gravity: Edges.Bottom
+        anchor.margins.top: 4
+        implicitWidth: tipBox.width
+        implicitHeight: tipBox.height
+        color: "transparent"
+        Rectangle {
+            id: tipBox
+            width: Math.ceil(tipLabel.implicitWidth) + 20
+            height: Math.ceil(tipLabel.implicitHeight) + 12
+            color: Theme.surface
+            border.color: Theme.border; border.width: 1
+            Text {
+                id: tipLabel
+                anchors.centerIn: parent
+                text: bar.tipText
+                font.family: Theme.font; font.pixelSize: 13
+                color: Theme.fg
+                lineHeight: 1.15
+            }
+        }
+    }
     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border }
 
     // one clickable bar segment: [glyph][label], padded, optional hover background
@@ -44,6 +83,7 @@ PanelWindow {
         property int padR: 7
         property int gap: 0
         property bool hoverBg: false
+        property string tip: ""           // tooltip text (several lines ok); "" = none
         signal clicked()
         signal rightClicked()
         signal middleClicked()
@@ -83,6 +123,8 @@ PanelWindow {
             anchors.fill: parent
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+            onContainsMouseChanged: bar.tipHover(seg, containsMouse)
+            onPressed: bar.tipHide()
             onClicked: e => e.button === Qt.RightButton ? seg.rightClicked()
                           : e.button === Qt.MiddleButton ? seg.middleClicked() : seg.clicked()
             onWheel: e => seg.wheel(e.angleDelta.y)
@@ -212,11 +254,17 @@ PanelWindow {
                 IconImage {
                     id: ti
                     required property var modelData
+                    // the app's own tooltip (title + text), else its name
+                    readonly property string tip: [modelData.tooltipTitle || modelData.title, modelData.tooltipDescription]
+                        .filter(x => x).join("\n")
                     implicitSize: 20
                     source: modelData.icon
                     MouseArea {
                         anchors.fill: parent
+                        hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        onContainsMouseChanged: bar.tipHover(ti, containsMouse)
+                        onPressed: bar.tipHide()
                         onClicked: e => {
                             const it = ti.modelData;
                             if (e.button === Qt.MiddleButton) it.secondaryActivate();
@@ -240,6 +288,7 @@ PanelWindow {
             readonly property bool ko: String(fx?.icon ?? "").includes("hangul")
             visible: fx !== null
             label: ko ? "한" : "EN"
+            tip: ko ? "Korean input" : "English input"
             padL: 4; padR: 9
             onClicked: fx.activate()
         }
@@ -248,16 +297,19 @@ PanelWindow {
             readonly property bool on: ["timer", "until", "indefinite"].includes(c?.class ?? "")
             glyph: ""; label: c?.text ?? ""
             tint: on ? Theme.accent : Theme.fg
+            tip: (c?.tooltip ?? "Caffeine") + "\nRight-click: on/off"
             onClicked: bar.openPopup("caffeine", "")
             onRightClicked: Quickshell.execDetached([BarData.home + "/.config/caffeine/caffeine", "right-click"])
         }
         Seg {
             glyph: BarData.dark ? "\uf186" : "\uf185"; glyphSize: 13   // moon / sun = GTK dark / light
+            tip: BarData.dark ? "Dark theme" : "Light theme"
             onClicked: Quickshell.execDetached([BarData.home + "/.config/gtk-mode/gtk-mode", "toggle"])
         }
         // displays (like Twinkle Tray): brightness per monitor, turn off. Scroll = all monitors +-5
         Seg {
             glyph: "\ue163"; glyphSize: 13   // monitor
+            tip: "Displays\nScroll: brightness"
             onClicked: bar.openPopup("display", "")
             onWheel: d => Quickshell.execDetached([BarData.home + "/.config/quickshell/scripts/display", "step", d > 0 ? "+5" : "-5"])
         }
@@ -267,6 +319,9 @@ PanelWindow {
             visible: adapter !== null
             glyph: "\uf293"; glyphFamily: "Font Awesome 7 Brands"; glyphSize: 16; gap: 8   // Font Awesome (the drawn pixel badges looked worse)
             label: conn.length ? conn[0].name : ""
+            tip: (!adapter?.enabled ? "Bluetooth off"
+                  : conn.length ? conn.map(x => x.name + (x.batteryAvailable ? "  " + Math.round(x.battery * 100) + "%" : "")).join("\n")
+                  : "Bluetooth on · nothing connected") + "\nRight-click: on/off"
             tint: !adapter?.enabled ? Theme.muted : conn.length ? Theme.accent : Theme.fg
             onClicked: bar.openPopup("bluetooth", "")
             onRightClicked: adapter.enabled = !adapter.enabled
@@ -274,6 +329,7 @@ PanelWindow {
         Sep {}
         Seg {
             glyph: ""; label: bar.st ? bar.pad(bar.st.cpu, 3) + "%" : ""; mono: true; padL: 10; padR: 6
+            tip: bar.st ? "CPU " + bar.st.cpu + "%" : ""
             onClicked: bar.openPopup("sysinfo", "cpu")
         }
         Sep {}
@@ -281,11 +337,13 @@ PanelWindow {
             visible: bar.st?.gpu !== null
             glyphIcon: Icons.gpu   // Icons.qml
             label: bar.st ? bar.pad(bar.st.gpu ?? "", 3) + "%" : ""; mono: true; padL: 6; padR: 6
+            tip: bar.st?.gpu != null ? "GPU " + bar.st.gpu + "%" : ""
             onClicked: bar.openPopup("sysinfo", "gpu")
         }
         Sep { visible: bar.st?.gpu !== null }
         Seg {
             glyphIcon: Icons.ram; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
+            tip: bar.st ? "Memory " + bar.st.mem + "%" : ""
             onClicked: bar.openPopup("sysinfo", "mem")
         }
         Sep {}
@@ -303,6 +361,9 @@ PanelWindow {
             label: !up ? "" : showIp ? n.ip : "↓" + bar.pad(bar.rate(n.rx), 5) + " ↑" + bar.pad(bar.rate(n.tx), 5)
             mono: true; padL: 6; padR: 6
             tint: up ? Theme.fg : Theme.muted
+            tip: !up ? "Disconnected"
+                 : (n.kind === "wifi" ? "Wi-Fi · " + n.ssid + "  " + n.signal + "%" : "Ethernet · " + n.dev)
+                   + "\n" + n.ip + "\n↓ " + bar.rate(n.rx) + "/s  ↑ " + bar.rate(n.tx) + "/s\nRight-click: show IP"
             onClicked: bar.openPopup("network", "")
             onRightClicked: showIp = !showIp
         }
@@ -317,6 +378,8 @@ PanelWindow {
             label: muted ? " mute" : bar.pad(Math.round(vol * 100), 3) + "%"
             mono: true; padL: 6; padR: 10
             tint: muted ? Theme.urgent : Theme.fg
+            tip: (sink?.description || sink?.nickname || sink?.name || "No output")
+                 + "\nVolume: " + (muted ? "muted" : Math.round(vol * 100) + "%")
             onClicked: bar.openPopup("volume", "")
             onRightClicked: if (sink?.audio) sink.audio.muted = !sink.audio.muted
             onWheel: d => { if (sink?.audio) sink.audio.volume = Math.max(0, Math.min(1, Math.round(vol * 100 + (d > 0 ? 1 : -1)) / 100)); }
@@ -326,6 +389,8 @@ PanelWindow {
             property bool date: false
             SystemClock { id: clock; precision: SystemClock.Minutes }
             label: Qt.formatDateTime(clock.date, date ? "yyyy-MM-dd" : "HH:mm"); mono: true
+            // ISO date, English weekday (not the system locale)
+            tip: clock.date.toLocaleString(Qt.locale("en_US"), "yyyy-MM-dd ddd HH:mm")
             onClicked: date = !date
         }
         Seg {
@@ -333,11 +398,15 @@ PanelWindow {
             glyph: Notifs.dnd ? "" : ""; gap: 5
             label: Notifs.count > 0 ? String(Notifs.count) : ""
             tint: Notifs.count > 0 ? Theme.accent : Theme.fg
+            tip: (Notifs.count > 0 ? Notifs.count + (Notifs.count === 1 ? " notification" : " notifications") : "No notifications")
+                 + (Notifs.dnd ? "\nDo not disturb" : Mango.fullscreen ? "\nQuiet: fullscreen" : "")
+                 + "\nRight-click: do not disturb"
             onClicked: bar.openPopup("notifications", "")
             onRightClicked: Notifs.setDnd(!Notifs.dnd)
         }
         Seg {
             glyph: ""; tint: Theme.accent; padL: 12; padR: 12; hoverBg: true
+            tip: "Power"
             onClicked: bar.openPopup("power", "")
         }
     }

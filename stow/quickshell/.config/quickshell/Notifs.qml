@@ -1,9 +1,10 @@
 // Notification daemon (replaces swaync): owns org.freedesktop.Notifications while the shell runs.
 // Every notification is kept (tracked) for the center (popups/Notifications.qml) until dismissed there;
-// new ones also show as a toast (Toasts.qml) unless Do Not Disturb is on (critical ones always do).
+// new ones also show as a toast (Toasts.qml) unless Do Not Disturb is on or the focused window is fullscreen
+// (a game or a video; Mango.fullscreen) - critical ones always do.
 // DND is kept across restarts in ~/.local/state/quickshell/dnd.
 // Sound: each toast plays sounds/normal.oga (critical: critical.oga) through canberra-gtk-play - the same for every
-// app (sounds apps ask for are ignored). None when DND hides the toast, when the app says suppress-sound
+// app (sounds apps ask for are ignored). None when DND (or fullscreen) hides the toast, when the app says suppress-sound
 // (it plays its own), or for apps in quietApps below.
 pragma Singleton
 import Quickshell
@@ -17,6 +18,10 @@ Singleton {
     readonly property var list: server.trackedNotifications.values.filter(x => !x.transient).reverse()
     readonly property int count: list.length
     property bool dnd: false
+    // no toasts / sounds (except critical): DND, or automatically while a fullscreen window has the focus
+    readonly property bool quiet: dnd || Mango.fullscreen
+    onQuietChanged: if (quiet) hideNormalToasts()
+    function hideNormalToasts() { for (const x of toasts) if (x.urgency !== NotificationUrgency.Critical) hideToast(x); }
     property var toasts: []        // notifications showing as a toast now (newest first)
     // the same, minus ones already closed (by the app, or dismissed in the center)
     readonly property var shownToasts: toasts.filter(x => server.trackedNotifications.values.includes(x))
@@ -49,7 +54,7 @@ Singleton {
             const t = Object.assign({}, n.times);
             t[notif.id] = new Date();
             n.times = t;
-            if (!n.dnd || notif.urgency === NotificationUrgency.Critical) {
+            if (!n.quiet || notif.urgency === NotificationUrgency.Critical) {
                 n.toasts = [notif].concat(n.toasts.filter(x => x !== notif)).slice(0, 5);
                 n.ring(notif);
             } else if (notif.transient)
@@ -84,7 +89,7 @@ Singleton {
              : Qt.formatDateTime(t, "MM-dd");
     }
 
-    function setDnd(on) { dnd = on; dndFile.setText(on ? "1" : "0"); if (on) for (const x of toasts) if (x.urgency !== NotificationUrgency.Critical) hideToast(x); }
+    function setDnd(on) { dnd = on; dndFile.setText(on ? "1" : "0"); }
     FileView {
         id: dndFile
         path: Quickshell.env("HOME") + "/.local/state/quickshell/dnd"

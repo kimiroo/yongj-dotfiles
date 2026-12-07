@@ -78,7 +78,7 @@
 | `Bar.qml` | 모니터마다 하나(위쪽, top 레이어, 높이 30). 배치·모양은 Waybar 그대로. 클릭 → 팝업(`openPopup` → `shell.qml`의 toggle) |
 | `Mango.qml` | 싱글턴. `mmsg watch all-monitors` 한 줄씩 → 모니터별 태그·레이아웃·포커스 창. `onMonitor(이름, dispatch...)` = 그 모니터로 `focusmon` 후 실행 |
 | `BarData.qml` | 싱글턴. `scripts/barstat`(CPU·메모리·GPU·네트워크, 2초마다 JSON 한 줄), 카페인(30초 + `qs ipc call bar refresh`), GTK 다크(`gsettings monitor`) |
-| `Notifs.qml` | 싱글턴, 알림 서버(`org.freedesktop.Notifications`, swaync 대체). 모든 알림을 센터용으로 보관, 새 알림은 토스트. 방해 금지(`~/.local/state/quickshell/dnd`, 위급은 그래도 뜸). 일시 알림(transient)은 토스트만. `qs ipc call notifications toggleDnd / clear / count`. 소리: 토스트마다 `canberra-gtk-play`, 모든 앱 같은 소리(앱이 요청한 sound-name/sound-file은 무시): 보통 = `sounds/normal.oga`(테마의 message-new-instant "댕" + 잔향을 +6 dB), 위급 = `sounds/critical.oga`(짧은 "삐 삐", 테마의 dialog-warning은 너무 작았음). 조용히 있다 오는 첫 소리 앞부분이 잘리던 것은 소리 장치가 잠들어서 → `stow/wireplumber`. 방해 금지로 토스트가 안 뜰 때, 앱이 suppress-sound를 줄 때(자기 소리를 냄), `quietApps`에 넣은 앱은 소리 없음 |
+| `Notifs.qml` | 싱글턴, 알림 서버(`org.freedesktop.Notifications`, swaync 대체). 모든 알림을 센터용으로 보관, 새 알림은 토스트. 방해 금지(`~/.local/state/quickshell/dnd`, 위급은 그래도 뜸). 포커스된 창이 전체 화면(게임·영상, 가짜 전체 화면 제외)이면 자동으로 방해 금지처럼 조용(`Mango.fullscreen`, 위급만 뜸, 알림은 센터에 남음). 일시 알림(transient)은 토스트만. `qs ipc call notifications toggleDnd / clear / count`. 소리: 토스트마다 `canberra-gtk-play`, 모든 앱 같은 소리(앱이 요청한 sound-name/sound-file은 무시): 보통 = `sounds/normal.oga`(테마의 message-new-instant "댕" + 잔향을 +6 dB), 위급 = `sounds/critical.oga`(짧은 "삐 삐", 테마의 dialog-warning은 너무 작았음). 조용히 있다 오는 첫 소리 앞부분이 잘리던 것은 소리 장치가 잠들어서 → `stow/wireplumber`. 방해 금지로 토스트가 안 뜰 때, 앱이 suppress-sound를 줄 때(자기 소리를 냄), `quietApps`에 넣은 앱은 소리 없음 |
 | `Toasts.qml` | 토스트: 포커스된 모니터 오른쪽 위(바 아래), 밝은 배경 + 테두리(`Theme.toastBg`·`borderHi`), 다 배치된 뒤(글 줄바꿈·그림, 약 0.1초) 한 번에 보임, 최대 5개, 6초(앱이 정한 시간이 있으면 그것, 위급은 닫을 때까지), 마우스를 올리면 멈춤. 클릭 = 기본 동작, x = 지우기. 시간이 지나 사라진 건 센터에 남음. 레이어 `notifications` |
 | `components/NotifCard.qml` | 토스트·센터 공용 알림 카드 |
 | `Icons.qml` + `components/PathIcon.qml` | 픽셀 격자 바 아이콘(GPU, 램, 유선, 블루투스): 1단위 = 1px SVG 경로, 바 색을 따름 |
@@ -102,7 +102,7 @@
   바 칸 너비를 정수로 올림하고(`Math.ceil`) 아이콘 위치도 반올림 → 아이콘이 0.5px 자리에 놓여 흐려지지 않음
 - 한/EN: Fcitx 트레이 항목 대신 글자 배지(Fcitx 아이콘 이름이 한글일 때 `fcitx-hangul` → "한", 아니면 "EN", 색은 늘 같음). 클릭 = 전환.
   Fcitx 원래 아이콘(`input-keyboard-symbolic`)은 Qt 아이콘 테마에 없어 깨진 격자로 나왔음
-- 아직 없음: 툴팁
+- 툴팁: 항목(트레이 아이콘 포함)에 0.5초 올리면 아래에 작은 상자, 떼거나 클릭하면 사라짐(`Seg`의 `tip`, 바마다 하나의 `PopupWindow`). 시계는 ISO 날짜 + 영어 요일(`2026-12-07 Mon 13:51`), 볼륨은 출력 장치 이름 + `Volume: nn%`, 트레이는 앱이 주는 툴팁. 클릭 안내는 넣지 않고 우클릭·휠 같은 숨은 동작만
 
 ## 실행 (12-07부터 systemd 사용자 서비스)
 
