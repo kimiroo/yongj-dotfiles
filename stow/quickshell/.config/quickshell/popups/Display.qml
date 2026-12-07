@@ -87,8 +87,8 @@ ColumnLayout {
                 visible: mon.modelData.brightness !== null
                 spacing: 10
                 Text {
-                    text: ""   // sun
-                    font.family: Theme.icons; font.pixelSize: 14
+                    text: ""   // sun
+                    font.family: Theme.icons; font.weight: 900; font.pixelSize: 12
                     color: Theme.muted
                 }
                 Slider {
@@ -108,7 +108,7 @@ ColumnLayout {
     Sep {}
     MenuRow {
         text: "Turn off displays"
-        glyph: ""   // moon
+        glyph: ""   // moon
         trail: "until input"
         onClicked: { Quickshell.execDetached([p.script, "off"]); p.done(); }
     }

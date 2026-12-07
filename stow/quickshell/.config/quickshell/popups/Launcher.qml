@@ -157,7 +157,7 @@ ColumnLayout {
             maxTextWidth: modelData.kind === "app" ? 300 : 280
             iconSource: modelData.kind === "app" ? Quickshell.iconPath(modelData.entry.icon, true) : ""
             iconSlot: modelData.kind === "app"
-            glyph: modelData.kind === "file" ? (modelData.dir ? "" : "") : ""
+            glyph: modelData.kind === "file" ? (modelData.dir ? "" : "") : ""
             trail: modelData.kind === "file" ? modelData.where
                    : modelData.entry.genericName !== modelData.entry.name ? (modelData.entry.genericName || "") : ""
             trailMaxWidth: 260

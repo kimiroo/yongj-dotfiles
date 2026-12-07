@@ -20,15 +20,7 @@ Singleton {
 
     readonly property string font: "Pretendard JP Variable"
     readonly property string mono: "CodexMono EA Nerd"
-    // icons: Phosphor (Fill), Fedora package texlive-phosphoricons, loaded from its file (the TeX font folder is
-    // not in fontconfig). Codepoints: names in .../tex/latex/phosphoricons/phosphoricons-mapping.def
-    // (the bar's ones: README). PHOSPHOR_FONT overrides the file (tests).
-    readonly property string icons: phosphor.name
-    readonly property int iconSize: 16   // list rows; the bar uses the same
-    property FontLoader phosphor: FontLoader {
-        source: "file://" + (Quickshell.env("PHOSPHOR_FONT")
-            || "/usr/share/texlive/texmf-dist/fonts/truetype/public/phosphoricons/Phosphor-Fill.ttf")
-    }
+    readonly property string icons: "Font Awesome 7 Free"
     readonly property int size: 14       // rows, titles
     readonly property int small: 12      // headings, buttons, notes
 

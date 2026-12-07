@@ -8,7 +8,7 @@ import qs
 Item {
     id: row
     property string text: ""
-    property string glyph: ""          // lead icon (Phosphor, Theme.icons)
+    property string glyph: ""          // Font Awesome lead icon
     property string glyphFont: Theme.icons   // or Theme.mono for a Nerd Font glyph
     property bool glyphSlot: glyph !== ""   // keep the icon space even when glyph is empty (checkmarks)
     property string iconSource: ""     // image lead icon (apps)
@@ -51,7 +51,7 @@ Item {
             text: row.glyph
             Layout.preferredWidth: 18
             horizontalAlignment: Text.AlignHCenter
-            font.family: row.glyphFont; font.pixelSize: row.glyphFont === Theme.icons ? Theme.iconSize : Theme.size
+            font.family: row.glyphFont; font.weight: row.glyphFont === Theme.icons ? 900 : 400; font.pixelSize: Theme.size
             color: row.danger && mouse.containsMouse ? Theme.urgent : row.hot ? Theme.fg : Theme.muted
         }
         IconImage {
@@ -72,7 +72,7 @@ Item {
             visible: row.after !== ""
             text: row.after
             Layout.leftMargin: -4
-            font.family: Theme.icons; font.pixelSize: 13
+            font.family: Theme.icons; font.weight: 900; font.pixelSize: 11
             color: Theme.muted
         }
         Item { Layout.fillWidth: true; Layout.minimumWidth: row.trail !== "" ? 24 : 0 }
@@ -102,7 +102,7 @@ Item {
         anchors.right: parent.right; anchors.rightMargin: Theme.padR
         anchors.verticalCenter: parent.verticalCenter
         width: 20; horizontalAlignment: Text.AlignHCenter
-        font.family: Theme.icons; font.pixelSize: 14
+        font.family: Theme.icons; font.weight: 900; font.pixelSize: 12
         color: act.containsMouse ? Theme.fg : row.actionOn ? Theme.accent : Theme.muted
         MouseArea {   // above the row's own area: a click here is only the action
             id: act

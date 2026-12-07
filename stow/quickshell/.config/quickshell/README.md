@@ -95,12 +95,11 @@
   다리 창 크기는 Mango 규칙에서 `width:32,height:32`(1은 100%로 읽혀 화면만 한 창이 됐었음)
 - 카페인 스크립트는 바뀔 때 `qs ipc call bar refresh`를 보냄(Waybar 신호도 남아 있지만 무해)
 - 알림 종: 숫자 = 센터에 있는 알림 수(파란색), 빗금 종 = 방해 금지. 클릭 = 센터, 우클릭 = 방해 금지 켜기/끄기
-- 아이콘: **Phosphor (Fill)** 하나로 통일(12-07, Font Awesome·직접 그린 아이콘 대체). Fedora `texlive-phosphoricons`의
-  TTF를 `Theme.qml`의 FontLoader가 직접 읽음(TeX 글꼴 폴더는 fontconfig에 없음). 이름 → 코드: 패키지의
-  `tex/latex/phosphoricons/phosphoricons-mapping.def`. 바: 커피 e1c2, 해/달 e472/e330, 모니터 e32e, 블루투스 e0da,
-  CPU e610, GPU(graphics-card) e612, 램(memory) e9c4, 유선(network) edde / 와이파이 e4ea / 끊김(network-slash) eddc,
-  스피커 e44e/e44c/e44a/e45c, 종 e0ce/e0d4, 전원 e3da. 크기 `Theme.iconSize`(16). Fill의 x는 상자 모양이라
-  알림 닫기는 글자 ×. (전에 그린 GPU/램/랜/블루투스: git 기록 `Icons.qml`)
+- 아이콘: 라이트/다크 = 해/달, 디스플레이 = 모니터, 블루투스·GPU·램·유선 네트워크는
+  직접 그림(`Icons.qml` 경로 + `components/PathIcon.qml`, 바 색을 그대로 따름): Font Awesome에는
+  GPU가 없고, 다들 쓰는 Nerd Font `nf-md-expansion_card`는 이 모노 글꼴에서 너무 작게 나옴. 램은 칩·접점을 또렷하게, 비율은 GPU와 비슷하게.
+  모양 규칙 통일: 바깥 모서리 r48, 구멍·작은 부분 r16(`rr()`), 크기 14(블루투스 16). 블루투스 = 배지에 B를
+  배경색 선으로 새김(`cut`; Font Awesome 것은 안쪽 B가 뭉개짐). 유선 = 이더넷(RJ45) 소켓(틀을 꽉 채운 포트 구멍 + 작은 걸쇠 홈 + 접점 셋)
 - 한/EN: Fcitx 트레이 항목 대신 글자 배지(Fcitx 아이콘 이름이 한글일 때 `fcitx-hangul` → "한", 아니면 "EN", 색은 늘 같음). 클릭 = 전환.
   Fcitx 원래 아이콘(`input-keyboard-symbolic`)은 Qt 아이콘 테마에 없어 깨진 격자로 나왔음
 - 아직 없음: 툴팁
