@@ -497,7 +497,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] **12-07 전환 확인**(한 번에): Super+Space 앱 실행·한글 입력·`f 이름` 파일 열기·Ctrl+Enter 폴더 / Super+V 붙여넣기(터미널은
   Ctrl+Shift+V)·Shift+Enter·Del / `notify-send hi` 토스트(오른쪽 위, 6초, 호버 시 유지)·종 숫자·센터 Clear all·방해 금지(종에 빗금)·
   `notify-send -u critical` 안 사라짐 / Super+Shift+Esc ↑↓·글자 키 / Super+Shift+S 선택 창 / 바 모니터 아이콘(밝기·끄기)
-- [ ] 패키지 정리(사용자): `sudo dnf remove waybar SwayNotificationCenter fuzzel` — 12-07 전환 확인 뒤 (texlive-phosphoricons는 12-07 설치했다 지움)
+- [x] 패키지 정리(사용자, 12-07 완료): `sudo dnf remove waybar SwayNotificationCenter fuzzel` (texlive-phosphoricons는 12-07 설치했다 지움)
 - [ ] 바 툴팁(네트워크 SSID/IP, 블루투스 기기, 카페인 남은 시간 등 Waybar에 있던 것)
 - [ ] CPU·GPU·메모리 팝업(`popups/SysInfo.qml`) 레이아웃 더 보기 좋게: 지금은 표 + 막대만 늘어놓은 모양
   (12-07 보고: GPU 팝업은 열 때 너비가 고정 안 되고 더 넓어지기도 함 — 값 길이에 따라 늘어남. 개편 때 너비 고정)
