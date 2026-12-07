@@ -3,10 +3,10 @@
 
   sysinfo cpu|gpu|mem   ->  JSON:
     {"title": "AMD Ryzen 5 5600X",          name shown at the top
-     "usage": 0.09, "big": "9%",            main bar (0..1) and the big number next to the title
+     "bars": [{"label": "Overall", "frac": 0.09, "value": "9%"}, ...],   named usage bars (0..1)
      "stats": [{"label": "Temp", "value": "53°C"}, ...],   three small number boxes
-     "threads": [0.08, ...],                CPU only: load per thread (0..1)
-     "note": "Fan 0% · Clock 855 / 5001 MHz",               GPU only: one small line
+     "threads": [0.08, ...],                CPU only: load per thread (0..1), shown as C00, C01, ...
+     "note": "Clock 855 / 5001 MHz · PCIe 4.0 x16",          GPU only: one small line
      "procs": [{"name": "firefox", "count": 3, ...}]}        apps, processes with the same name added up
   procs fields: cpu = "cpu" (% of the whole CPU, all cores = 100); mem = "mem" (MiB, resident);
   gpu = "vram" (MiB) and "util" (% 3D/compute, nvidia-smi pmon; null when the driver gives none).
@@ -112,7 +112,7 @@ def cpu():
             model = re.sub(r"\s+\d+-Core Processor$", "", line.split(":", 1)[1].strip())
             break
     temp = temps_cpu()
-    return {"title": model, "usage": u["cpu"], "big": f"{u['cpu'] * 100:.0f}%",
+    return {"title": model, "bars": [{"label": "Overall", "frac": u["cpu"], "value": f"{u['cpu'] * 100:.0f}%"}],
             "stats": [{"label": "Temperature", "value": f"{temp:.0f}°C" if temp is not None else "-"},
                       {"label": "Max clock", "value": f"{max(clocks):.2f} GHz" if clocks else "-"},
                       {"label": "Load average", "value": open("/proc/loadavg").read().split()[0]}],
@@ -121,17 +121,32 @@ def cpu():
 
 # ---------- GPU ----------
 GPU_Q = ("name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit,"
-         "fan.speed,clocks.gr,clocks.mem")
+         "fan.speed,clocks.gr,clocks.mem,utilization.memory,utilization.encoder,utilization.decoder,"
+         "pcie.link.gen.gpucurrent,pcie.link.width.current,pcie.link.gen.max")
+# PCIe MB/s per lane, one direction, by generation (after encoding)
+PCIE_LANE = {1: 250, 2: 500, 3: 985, 4: 1969, 5: 3938, 6: 7563}
 
 
 def gpu():
     try:
         q = subprocess.run(["nvidia-smi", f"--query-gpu={GPU_Q}", "--format=csv,noheader,nounits"],
                            capture_output=True, text=True, timeout=3).stdout.strip().split("\n")[0]
-        name, util, mu, mt, temp, pw, pl, fan, cg, cm = [x.strip() for x in q.split(",")]
+        name, util, mu, mt, temp, pw, pl, fan, cg, cm, umem, uenc, udec, pgen, pwid, pmax = [x.strip() for x in q.split(",")]
     except Exception as e:  # noqa: BLE001
-        return {"title": "GPU", "usage": 0, "big": "", "stats": [], "note": f"nvidia-smi failed: {e}", "procs": []}
+        return {"title": "GPU", "bars": [], "stats": [], "note": f"nvidia-smi failed: {e}", "procs": []}
     f = lambda x: float(x) if re.match(r"^[\d.]+$", x) else 0.0  # noqa: E731
+    # PCIe traffic (MB/s) = the closest to Windows' "Copy" graph (NVIDIA doesn't report its copy engines)
+    rx = tx = 0.0
+    try:
+        for line in subprocess.run(["nvidia-smi", "dmon", "-c", "1", "-s", "t"], capture_output=True, text=True,
+                                   timeout=3).stdout.splitlines():
+            c = line.split()
+            if c and not line.startswith("#") and len(c) >= 3:
+                rx, tx = f(c[1]), f(c[2])
+                break
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    pcie_max = PCIE_LANE.get(int(f(pgen)), 0) * int(f(pwid))
     # per process: VRAM (fb, MB) and 3D/compute use (sm, %); "-" = none reported
     items = []
     try:
@@ -150,11 +165,21 @@ def gpu():
         pass
     procs = group(items, "vram")
     fan_s = f"{fan}%" if fan.replace(".", "").isdigit() else fan
-    return {"title": name.replace("NVIDIA ", ""), "usage": f(util) / 100, "big": f"{f(util):.0f}%",
+    pct = lambda x: {"frac": f(x) / 100, "value": f"{f(x):.0f}%"}  # noqa: E731
+    return {"title": name.replace("NVIDIA ", ""),
+            "bars": [{"label": "3D", **pct(util)},
+                     {"label": "VRAM", "frac": f(mu) / max(f(mt), 1), "value": f"{f(mu) / 1024:.1f}/{f(mt) / 1024:.0f} GiB"},
+                     {"label": "Memory bus", **pct(umem)},
+                     {"label": "Encode", **pct(uenc)},
+                     {"label": "Decode", **pct(udec)},
+                     {"label": "PCIe", "frac": max(rx, tx) / pcie_max if pcie_max else 0,
+                      "value": f"↓{rx:.0f} ↑{tx:.0f} MB/s"}],
             "stats": [{"label": "Temperature", "value": f"{f(temp):.0f}°C"},
                       {"label": "Power", "value": f"{f(pw):.0f}/{f(pl):.0f} W"},
-                      {"label": "VRAM", "value": f"{f(mu) / 1024:.1f}/{f(mt) / 1024:.0f} GiB"}],
-            "note": f"Fan {fan_s} · Clock {cg} / {cm} MHz", "procs": procs[:40]}
+                      {"label": "Fan", "value": fan_s}],
+            # the link drops to a lower PCIe generation when idle (power saving): show the max and, if lower, now
+            "note": f"Clock {cg} / {cm} MHz · PCIe {pmax}.0 x{pwid}" + (f" (now {pgen}.0)" if pgen != pmax else ""),
+            "procs": procs[:40]}
 
 
 # ---------- memory ----------
@@ -178,10 +203,14 @@ def mem():
     procs = group(items, "mem")
     for p in procs:
         p["mem"] = round(p["mem"])
-    return {"title": "Memory", "usage": used / m["MemTotal"], "big": f"{100 * used / m['MemTotal']:.0f}%",
-            "stats": [{"label": "Used", "value": f"{used / 2**30:.1f}/{m['MemTotal'] / 2**30:.0f} GiB"},
-                      {"label": "Cache", "value": gib(m.get("Cached", 0) + m.get("Buffers", 0))},
-                      {"label": "Swap", "value": gib(sw) if m["SwapTotal"] else "-"}],
+    return {"title": "Memory",
+            "bars": [{"label": "RAM", "frac": used / m["MemTotal"],
+                      "value": f"{used / 2**30:.1f}/{m['MemTotal'] / 2**30:.0f} GiB"}]
+                    + ([{"label": "Swap", "frac": sw / m["SwapTotal"],
+                         "value": f"{sw / 2**30:.1f}/{m['SwapTotal'] / 2**30:.0f} GiB"}] if m["SwapTotal"] else []),
+            "stats": [{"label": "Used", "value": f"{100 * used / m['MemTotal']:.0f}%"},
+                      {"label": "Available", "value": gib(m["MemAvailable"])},
+                      {"label": "Cache", "value": gib(m.get("Cached", 0) + m.get("Buffers", 0))}],
             "procs": procs[:40]}
 
 

@@ -1,5 +1,5 @@
 // CPU / GPU / memory details (bar items). arg = cpu | gpu | mem. Numbers: scripts/sysinfo, every 2 s.
-// One layout for all three, fixed width: title + big number, usage bar, three small number boxes,
+// One layout for all three, fixed width: title, named usage bars, three small number boxes,
 // (CPU: one small bar per thread; GPU: fan/clock line), then the top 5 apps (same-name processes added up).
 // Tabs at the top: Overview / Processes (the whole list, scrolls). GPU: click the app list to sort by
 // VRAM <-> Utilization (3D/compute %); the heading shows the current order.
@@ -23,7 +23,7 @@ ColumnLayout {
     // the last numbers (SysCache) are shown at once as a placeholder with the final layout;
     // the fresh ones replace them in place
     property var fresh: null
-    readonly property var info: fresh || SysCache.data[arg] || ({ title: "", usage: 0, big: "", stats: [], procs: [] })
+    readonly property var info: fresh || SysCache.data[arg] || ({ title: "", bars: [], stats: [], procs: [] })
     readonly property bool loaded: !!fresh || !!SysCache.data[arg]   // the host shows the popup when true
 
     property string tab: "overview"   // overview | processes
@@ -49,7 +49,7 @@ ColumnLayout {
         stdout: StdioCollector {
             onStreamFinished: {
                 try { const o = JSON.parse(text); if (o.title !== undefined) { p.fresh = o; SysCache.store(p.arg, o); } }
-                catch (e) { p.fresh = p.fresh || ({ title: "No data", usage: 0, big: "", stats: [], procs: [] }); }
+                catch (e) { p.fresh = p.fresh || ({ title: "No data", bars: [], stats: [], procs: [] }); }
             }
         }
     }
@@ -74,23 +74,33 @@ ColumnLayout {
         Layout.leftMargin: Theme.padL; Layout.rightMargin: Theme.padR
         Layout.preferredWidth: p.inner
         spacing: 0
-        // big number + bar
-        RowLayout {
-            Layout.topMargin: 4
-            spacing: 12
-            Level {
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                implicitHeight: 8
-                frac: p.info.usage || 0
-                hot: (p.info.usage || 0) > 0.9
-            }
-            Text {
-                text: p.info.big || ""
-                Layout.minimumWidth: 52
-                horizontalAlignment: Text.AlignRight
-                font.family: Theme.mono; font.pixelSize: 22; font.weight: 600
-                color: Theme.fg
+        // named usage bars: label, bar, value (CPU: Overall; GPU: 3D, VRAM, Memory bus, Encode, Decode, PCIe;
+        // memory: RAM, Swap)
+        Repeater {
+            model: p.info.bars || []
+            RowLayout {
+                required property var modelData
+                required property int index
+                Layout.topMargin: index === 0 ? 2 : 0
+                Layout.preferredHeight: 22
+                spacing: 10
+                Text {
+                    Layout.preferredWidth: 78
+                    text: modelData.label
+                    font.family: Theme.font; font.pixelSize: Theme.size; color: Theme.fg
+                }
+                Level {
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    frac: modelData.frac || 0
+                    hot: (modelData.frac || 0) > 0.9
+                }
+                Text {
+                    Layout.preferredWidth: 96
+                    horizontalAlignment: Text.AlignRight
+                    text: modelData.value
+                    font.family: Theme.mono; font.pixelSize: Theme.size; color: Theme.fg
+                }
             }
         }
         // three number boxes
@@ -131,7 +141,7 @@ ColumnLayout {
             visible: !!p.info.threads
             Layout.fillWidth: true
             Layout.topMargin: 12
-            implicitHeight: 34
+            implicitHeight: 46
             Row {
                 id: th
                 anchors.fill: parent
@@ -141,14 +151,26 @@ ColumnLayout {
                     model: p.info.threads || []
                     Item {
                         required property real modelData
+                        required property int index
                         width: (th.width - th.spacing * (th.n - 1)) / Math.max(1, th.n)
                         height: th.height
-                        Rectangle { anchors.fill: parent; color: Theme.surface2 }
-                        Rectangle {
+                        // bar on top, the thread's name (C00, C01 ... = Linux cpu0, cpu1 ...) under it
+                        Item {
+                            id: barBox
+                            width: parent.width; height: parent.height - 14
+                            Rectangle { anchors.fill: parent; color: Theme.surface2 }
+                            Rectangle {
+                                anchors.bottom: parent.bottom
+                                width: parent.width
+                                height: Math.max(1, Math.round(parent.height * Math.min(1, modelData)))
+                                color: modelData > 0.9 ? Theme.urgent : Theme.accent
+                            }
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom
-                            width: parent.width
-                            height: Math.max(1, Math.round(parent.height * Math.min(1, modelData)))
-                            color: modelData > 0.9 ? Theme.urgent : Theme.accent
+                            text: "C" + String(index).padStart(2, "0")
+                            font.family: Theme.mono; font.pixelSize: 9; color: Theme.muted
                         }
                     }
                 }
@@ -157,7 +179,7 @@ ColumnLayout {
         Text {
             visible: !!p.info.threads
             Layout.topMargin: 4
-            text: "Load per thread"
+            text: "Threads"
             font.family: Theme.font; font.pixelSize: Theme.small; color: Theme.muted
         }
         // GPU: fan / clocks
