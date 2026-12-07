@@ -37,7 +37,7 @@ Item {
             blurEnabled: true
             blurMax: 32
             blur: 1.0
-            saturation: 0.1
+            saturation: 0.7                 // more color: the gray toning below washes it out
         }
     }
     // tone: 0.3 x + 0.04 = mixing in gray 0.057 at 70 % (more = darker bar)
