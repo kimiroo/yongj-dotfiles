@@ -16,15 +16,16 @@
 | 중국어 한자·기타 CJK 대체 | Pretendard JP에 없는 글자 | `google-noto-sans-cjk-vf-fonts` | `noto-fonts-cjk-sans` |
 | serif(웹) | fontconfig serif | `google-noto-serif-vf-fonts`, `google-noto-serif-cjk-vf-fonts` | `noto-fonts`, `noto-fonts-cjk-serif` |
 | 라틴 기본·기호 대체 | 글자가 없을 때 | `google-noto-sans-vf-fonts`, `google-noto-sans-symbols-vf-fonts`, `google-noto-sans-symbols-2-fonts` | `noto-fonts` |
+| 수학(수식·기호) | 웹 수식(MathML, Wikipedia), 문서 | `google-noto-sans-math-fonts`, `stix-fonts` | `noto-fonts`(Math 포함 여부 확인), `stix-two` |
 | MS 글꼴 대체(Arial, Calibri…) | 웹·문서 | `liberation-{sans,serif,mono}-fonts`, `google-carlito-fonts`, `google-crosextra-caladea-fonts` | `liberation_ttf`, `carlito`, `caladea` |
 
-- 빼도 되는 것: Noto Sans Mono(·CJK), Adwaita Sans/Mono, Cantarell, urw-base35, 수학 글꼴 — 우리 설정이 안 부름
+- 빼도 되는 것: Noto Sans Mono(·CJK), Adwaita Sans/Mono, Cantarell, urw-base35 — 우리 설정이 안 부름
   (GNOME 앱 기본값·PDF용; 필요해지면 그때).
 - Fedora 한 줄(직접 설치 2개는 따로):
   ```sh
   sudo dnf install fontawesome-7-free-fonts google-noto-color-emoji-fonts google-noto-sans-cjk-vf-fonts \
     google-noto-sans-vf-fonts google-noto-serif-vf-fonts google-noto-serif-cjk-vf-fonts \
-    google-noto-sans-symbols-vf-fonts google-noto-sans-symbols-2-fonts \
+    google-noto-sans-symbols-vf-fonts google-noto-sans-symbols-2-fonts google-noto-sans-math-fonts stix-fonts \
     liberation-sans-fonts liberation-serif-fonts liberation-mono-fonts google-carlito-fonts google-crosextra-caladea-fonts
   ```
 - NixOS: `fonts.packages = [ ... ]`에 위 nixpkgs 이름 + 직접 글꼴 2개(`stdenvNoCC.mkDerivation`로 ttf 복사),
