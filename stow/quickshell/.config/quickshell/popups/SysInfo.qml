@@ -156,7 +156,7 @@ ColumnLayout {
                         required property int index
                         width: (th.width - th.spacing * (th.n - 1)) / Math.max(1, th.n)
                         height: th.height
-                        // bar on top, the thread's number (0, 1 ... = Linux cpu0, cpu1 ...) under it. With many
+                        // bar on top, the thread's number (00, 01 ... = Linux cpu0, cpu1 ...) under it. With many
                         // threads the bars get narrow: then only every n-th number, so they never overlap
                         Item {
                             id: barBox
@@ -173,7 +173,7 @@ ColumnLayout {
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom
                             visible: index % th.step === 0
-                            text: String(index)
+                            text: String(index).padStart(String(th.n - 1).length, "0")   // 00 .. 11
                             font.family: Theme.mono; font.pixelSize: 11; color: Theme.muted
                         }
                     }

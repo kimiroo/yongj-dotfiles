@@ -180,9 +180,9 @@ def nvidia_info(c, dt):
                       {"util": int(sm) if sm.isdigit() else None, "vram": int(fb) if fb.isdigit() else 0}))
     cuda = min(cuda, f(util))
     link = PCIE_LANE.get(int(f(pgen)), 0) * int(f(pwid))
-    bars = [pct("3D", f(util) - cuda), pct("CUDA", cuda),
+    bars = [pct("3D", f(util) - cuda),
             bar("VRAM", f(mu) / max(f(mt), 1), f"{f(mu) / 1024:.1f}/{f(mt) / 1024:.0f} GiB"),
-            pct("Memory bus", f(umem)), pct("Encode", f(uenc)), pct("Decode", f(udec))]
+            pct("Memory bus", f(umem)), pct("CUDA", cuda), pct("Encode", f(uenc)), pct("Decode", f(udec))]
     if link:
         bars.append(bar("PCIe", max(rx, tx) / link, f"↓{rx:.0f} ↑{tx:.0f} MB/s"))
     stats = [{"label": "Temperature", "value": f"{f(temp):.0f}°C"},
