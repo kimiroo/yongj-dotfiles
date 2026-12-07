@@ -3,7 +3,7 @@
 // (blur_optimized=0) darkens a 30 px strip at the screen edge and flickers there whenever another part of
 // the screen redraws (cursor blink, focus change). Here: the wallpaper, placed like swaybg's `fill`
 // (centered, cropped), blurred at 1/4 size (cheap, and the screen edge repeats instead of fading to black),
-// then darkened (x -> 0.4 x + 0.04: a little lighter than the terminal, whose blur also darkens what is
+// then darkened (x -> 0.3 x + 0.04: about than the terminal, whose blur also darkens what is
 // behind) and covered with Theme.barBg.
 import QtQuick
 import QtQuick.Effects
@@ -40,7 +40,7 @@ Item {
             saturation: 0.1
         }
     }
-    // tone: 0.4 x + 0.04 = mixing in gray 0.067 at 60 % (more = darker bar)
-    Rectangle { anchors.fill: parent; color: Qt.rgba(0.067, 0.067, 0.067, 0.6) }
+    // tone: 0.3 x + 0.04 = mixing in gray 0.057 at 70 % (more = darker bar)
+    Rectangle { anchors.fill: parent; color: Qt.rgba(0.057, 0.057, 0.057, 0.7) }
     Rectangle { anchors.fill: parent; color: Theme.barBg }
 }
