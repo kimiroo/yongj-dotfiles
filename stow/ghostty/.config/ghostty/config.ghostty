@@ -11,7 +11,7 @@ bold-is-bright = true
 
 # See-through background: what is behind (windows, wallpaper) shows through, blurred by Mango (blur=1 in
 # stow/mango config.conf). Text and cell colors stay solid; only the background is see-through
-background-opacity = 0.6
+background-opacity = 0.5
 
 # Square look to match the desktop
 window-decoration = none
