@@ -17,7 +17,32 @@
 
 ## 1. Fedora 설치
 
-- Fedora 45 Workstation 설치. 디스크는 기본(btrfs) + 원하면 암호화(LUKS).
+- Fedora 45 Workstation 설치. 디스크는 아래 "파티션"대로(데스크톱과 같은 모양).
+
+### 파티션 (설치 화면: 저장소 → 직접 설정(Advanced/Custom), GPT)
+
+| 파티션 | 크기 | 형식 | 마운트 | 왜 |
+|---|---|---|---|---|
+| EFI | **2 GiB** | FAT32 (EFI System) | `/boot/efi` | systemd-boot로 바꾸면 커널·initramfs가 여기 들어감. 데스크톱은 954 MiB에 커널 3개로 절반(469 MB) 사용 → 노트북은 넉넉히 |
+| boot | 2 GiB | ext4 | `/boot` | Fedora 기본, GRUB용(systemd-boot로 바꾼 뒤엔 비상용 옛 커널) |
+| 나머지 전부 | 남은 공간 | **LUKS2 암호화** → btrfs | (아래 서브볼륨) | 노트북은 잃어버릴 수 있으니 암호화 권장. 깨어날 때·켤 때 디스크 암호를 물음 |
+
+btrfs 서브볼륨(설치 화면에서 "+"로, 이름은 데스크톱 문서와 같게):
+
+| 서브볼륨 이름 | 마운트 | 언제 |
+|---|---|---|
+| `root` | `/` | 설치 때 |
+| `home` | `/home` | 설치 때 |
+| `log` | `/var/log` | 설치 때 (스냅샷 되돌려도 로그는 그대로) |
+| `cache` | `/var/cache` | 설치 때 (스냅샷에 안 들어가게) |
+| `snapshots` | `/.snapshots` | **나중에** — snapper가 자기 폴더를 만들려 해서 README 4.6 순서대로 |
+| `swap` | `/swap` | **나중에, Hibernate를 쓸 때만** — 7번(스왑파일 크기 = RAM 이상) |
+
+- 스왑 파티션은 만들지 않음: 평소엔 Fedora 기본 zram(메모리 압축), Hibernate용 디스크 스왑은 btrfs 스왑파일로.
+- 압축(`compress=zstd:1`)은 Fedora가 알아서 붙임.
+- 윈도우와 같이 쓰는 디스크라면: 기존 EFI 파티션을 `/boot/efi`로 재사용(포맷 안 함 체크 해제 주의)하고 나머지만 위처럼.
+
+### 설치 직후
 - 호스트 이름: `sudo hostnamectl hostname <이름>` (fastfetch·프롬프트에 나옴)
 - 업데이트 후 재부팅: `sudo dnf upgrade --refresh && sudo reboot`
 
