@@ -21,5 +21,14 @@
 | reboot / poweroff | `systemctl reboot` / `poweroff` |
 
 ## Hibernate
-지금은 불가: 스왑이 zram(메모리 안)뿐이라 logind가 `CanHibernate=na` → 팝업·메뉴·런처에서 숨김. 쓰려면 RAM(31G) 이상 디스크 스왑(btrfs 스왑파일) + `resume=` 커널 인자 +
-dracut resume 모듈이 필요 → 원하면 따로 진행.
+zram(메모리 안)만으로는 불가(logind `CanHibernate=na`) → 디스크 스왑파일 32G(RAM 31G 이상)를 따로 둠(12-07).
+- 위치: btrfs 최상위 서브볼륨 `swap` → `/swap/swapfile`. home·log처럼 따로라 루트 스냅샷에 안 들어가고
+  snapper 롤백해도 그대로. `btrfs filesystem mkswapfile`이 압축 끔(NOCOW)·미리 할당까지 해 줌.
+- 우선순위 pri=10(zram은 100): 평소엔 zram 먼저, 디스크는 zram이 다 찼을 때와 hibernate 때만.
+- SELinux: 파일에 `swapfile_t` 레이블(`semanage fcontext`) — 없으면 swapon/hibernate가 막힘.
+- 깨어날 위치: systemd(262)가 hibernate 때 EFI 변수 `HibernateLocation`에 적어 두고 initramfs가 읽음 →
+  커널 인자 `resume=`/`resume_offset=` 필요 없음. initramfs에 dracut `resume` 모듈(`system/etc/dracut.conf.d/`).
+- 디스크가 LUKS라 깨어날 때도 디스크 암호를 물음(정상).
+- 파일: `system/etc/fstab`(마지막 두 줄), `system/etc/dracut.conf.d/90-desktop-baseline.conf`.
+- 되돌리기: `sudo swapoff /swap/swapfile`, fstab 두 줄 지우기, `sudo umount /swap`, 최상위 마운트 후
+  `btrfs subvolume delete <top>/swap`, dracut 줄 지우고 `sudo dracut -f --regenerate-all`.

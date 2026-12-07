@@ -529,7 +529,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
 - [ ] git 원격 저장소 정하기(지금은 로컬만, push 안 함)
 - [ ] (선택) Firefox 탭·주소창도 직각으로: `userChrome.css` 모듈
-- [ ] (선택) Hibernate: 디스크 스왑파일 + resume 설정(지금 zram만, `stow/power/.config/power/README.md`)
+- [ ] Hibernate(12-07 준비): 디스크 스왑파일 32G(`/swap`, btrfs 서브볼륨) + dracut resume — 명령은 `stow/power/.config/power/README.md`. 확인: `swapon --show`, 런처/전원 메뉴에 Hibernate 생김, 실제 hibernate → 디스크 암호 → 창 그대로
 - [ ] (맨 나중, 지금도 충분) 캡처 개선 (`stow/screenshot`):
   - [ ] "누른 순간 고정": Super+Shift+S 누르는 즉시 전체를 찍어 모니터마다 덮어(화면 멈춤) 그 위에서 메뉴·드래그·창 클릭,
         Region/Monitor/All은 그 사진에서 자름. Window는 (a) 멈춘 사진에서 자르기(시점 정확, 가려진 부분은 그대로)

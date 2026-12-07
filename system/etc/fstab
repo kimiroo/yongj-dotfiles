@@ -16,3 +16,8 @@ UUID=ec656593-dca5-46e1-aaf0-cd36f535a36d /home btrfs subvol=home,compress=zstd:
 UUID=ec656593-dca5-46e1-aaf0-cd36f535a36d /var/cache btrfs subvol=cache,compress=zstd:1,x-systemd.device-timeout=0 0 0
 UUID=ec656593-dca5-46e1-aaf0-cd36f535a36d /var/log btrfs subvol=log,compress=zstd:1,x-systemd.device-timeout=0 0 0
 UUID=ec656593-dca5-46e1-aaf0-cd36f535a36d /.snapshots btrfs subvol=snapshots,compress=zstd:1,x-systemd.device-timeout=0 0 0
+# desktop-baseline: disk swap for hibernate (stow/power/.config/power/README.md). Own top-level subvolume (like
+# home, log): not in root snapshots, survives a snapper rollback; no compression (swap files can't be compressed).
+# pri=10 < zram's 100: zram (in memory, fast) is used first, the disk only when that is full and for hibernate
+UUID=ec656593-dca5-46e1-aaf0-cd36f535a36d /swap btrfs subvol=swap,x-systemd.device-timeout=0 0 0
+/swap/swapfile none swap defaults,pri=10 0 0
