@@ -108,7 +108,12 @@ stow -d $B -t ~ $(ls $B)
 1. **로그인 화면(greetd)** — [system/etc/greetd/README.md](../system/etc/greetd/README.md). `mango-session`·`greeter`도 같이 설치.
    여기서 `gdm`을 끄고 `greetd`를 켬. **재부팅 전에** 한 번 GNOME에서 Mango를 시험해 볼 것: GDM 로그인 화면 톱니바퀴 → Mango.
 2. 파일 검색 색인 설정: `sudo install -m 644 system/etc/updatedb.conf /etc/`
-3. 선택: snapper 스냅샷(README 4.6), akmods 알림(NVIDIA 있을 때), Hibernate(아래).
+3. 노트북 OLED 화면(갤럭시북 등, 12-08): 밝기 값은 바뀌는데 화면이 그대로면 패널이 PWM이 아니라 DisplayPort(DPCD)로
+   밝기를 받는 것 → i915에 Intel DPCD 방식을 강제(`=1`은 안 되는 보고가 많음), 재부팅:
+   `sudo grubby --update-kernel=ALL --args=i915.enable_dpcd_backlight=3`
+   (되돌리기 `--remove-args=i915.enable_dpcd_backlight`. 데스크톱의 `system/etc/kernel/cmdline`은 건드리지 말 것 — 0번 표)
+4. 노트북: 전원 버튼 = 절전, 절전 = S3 — [system/etc/systemd/README.md](../system/etc/systemd/README.md)
+5. 선택: snapper 스냅샷(README 4.6), akmods 알림(NVIDIA 있을 때), Hibernate(아래).
 
 **Hibernate**: 노트북 RAM 크기 이상 스왑파일이 필요하고, fstab·UUID가 다르니 [stow/power/.config/power/README.md](../stow/power/.config/power/README.md)
 "Hibernate"의 **명령을 노트북 값으로 바꿔서**(`UUID=` = `findmnt -no UUID /`, 크기 = RAM 이상) 실행.
@@ -124,6 +129,6 @@ stow -d $B -t ~ $(ls $B)
 ## 9. 노트북에서 아직 안 되는 것 (데스크톱 기준으로 만들어서)
 
 - ~~배터리~~: 12-08 바에 추가(잔량, 클릭 = 전원 프로필, 우클릭 = 다음 프로필).
-- **화면 밝기**: 바 디스플레이 팝업·밝기 휠은 외부 모니터용(DDC/CI, ddcutil)이라 노트북 화면(백라이트)엔 안 먹음. 밝기 키도 없음.
+- ~~화면 밝기~~: 12-08 노트북 화면(백라이트)도 바 디스플레이 팝업·휠·밝기 키로 조절(systemd-logind, sudo 불필요).
 - 터치패드는 Mango 설정에 이미 있음(탭 클릭, 입력 중 끄기, 12-08부터 자연 스크롤·스크롤 속도 0.5배 `trackpad_scroll_factor` — 다시 로그인해야 적용).
 - 덮개 닫기 = 절전(systemd 기본값)이고, 잠금 화면은 절전 전에 걸림(swayidle).
