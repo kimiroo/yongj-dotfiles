@@ -28,6 +28,8 @@ case "${1:-}" in
         magick "$2" -resize '3840x3840>' "$DIR/new.png"
         mv "$DIR/new.png" "$IMG"
         start
+        # the Quickshell bar draws its own blurred copy of the wallpaper: tell it to reload
+        qs ipc call wallpaper changed >/dev/null 2>&1 || true
         echo "Desktop and lock screen: done ($IMG)"
         echo "Login screen (greetd) - run:"
         echo "  sudo install -m 644 \"$IMG\" /etc/greetd/background.png"

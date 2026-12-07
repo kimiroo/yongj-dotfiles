@@ -65,6 +65,10 @@ ShellRoot {
     }
     // `qs ipc call bar refresh`: re-read caffeine now (called by the caffeine script after a change)
     IpcHandler {
+        target: "wallpaper"
+        function changed(): void { Wallpaper.changed(); }   // called by `wallpaper set`
+    }
+    IpcHandler {
         target: "bar"
         function refresh(): void { BarData.refresh(); }
     }
