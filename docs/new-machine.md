@@ -112,7 +112,7 @@ stow -d $B -t ~ $(ls $B)
    밝기를 받는 것 → i915에 Intel DPCD 방식을 강제(`=1`은 안 되는 보고가 많음), 재부팅:
    `sudo grubby --update-kernel=ALL --args=i915.enable_dpcd_backlight=3`
    (되돌리기 `--remove-args=i915.enable_dpcd_backlight`. 데스크톱의 `system/etc/kernel/cmdline`은 건드리지 말 것 — 0번 표)
-4. 노트북: 전원 버튼 = 절전, 절전 = S3 — [system/etc/systemd/README.md](../system/etc/systemd/README.md)
+4. 노트북: 전원 버튼 = 절전 — [system/etc/systemd/README.md](../system/etc/systemd/README.md)
 5. 선택: snapper 스냅샷(README 4.6), akmods 알림(NVIDIA 있을 때), Hibernate(아래).
 
 **Hibernate**: 노트북 RAM 크기 이상 스왑파일이 필요하고, fstab·UUID가 다르니 [stow/power/.config/power/README.md](../stow/power/.config/power/README.md)
