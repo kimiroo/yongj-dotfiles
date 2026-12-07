@@ -4,7 +4,7 @@
 
 | 파일 | 내용 |
 |---|---|
-| `config.ghostty` | 글꼴(CodexMono EA Nerd 12), 창 테두리 없음, 여백, `theme = xterm`, `bold-is-bright`(굵은 글씨 = 밝은 색, 콘솔처럼) |
+| `config.ghostty` | 글꼴(CodexMono EA Nerd 12), 창 테두리 없음, 여백, 배경 반투명 0.85(뒤 흐림은 Mango `blur=1`), `theme = xterm`, `bold-is-bright`(굵은 글씨 = 밝은 색, 콘솔처럼) |
 | `themes/xterm` | xterm·텍스트 콘솔(kmscon) 기본 팔레트 그대로: 배경만 진한 회색 `#1a1a1a`(검정은 너무 시커매서), 빨강 `#cd0000` / 밝은 빨강 `#ff0000`, 초록 `#00cd00` / `#00ff00` … (값은 `man kmscon`의 `--palette-*` 기본값) |
 
 - 12-07: Ghostty 기본 색(`plain`)·데스크톱 팔레트(`baseline`) 테마는 지움 → git 기록 `667c95f`
