@@ -5,7 +5,7 @@
 
 - 실행: `y` (끝낼 때 마지막 폴더로 셸도 이동, `.zshrc`의 함수) 또는 `yazi`(이동 안 함)
 - **기본 파일 관리자**(12-07, nautilus 대신): Super+E = 새 Ghostty 창에서 yazi. 폴더 열기(런처 Ctrl+Enter, 다른 앱의
-  "폴더 열기")도 yazi: `.local/share/applications/yazi.desktop`(`ghostty -e yazi <폴더>`) + 기본 앱 지정
+  "폴더 열기")도 yazi: `.local/share/applications/yazi.desktop`(`ghostty --confirm-close-surface=false -e yazi <폴더>`; 닫을 때 "실행 중인데 닫을까요?" 확인 없음) + 기본 앱 지정
   `xdg-mime default yazi.desktop inode/directory`(→ `~/.config/mimeapps.list`, 저장소 밖이라 새 설치 때 한 번 실행)
 - **휴대폰(MTP)·공유 폴더(SMB)**: gvfs가 연결하고 yazi는 그 폴더를 엶(`/run/user/$UID/gvfs/…`, `cd`로도).
   `gio mount -li`(연결된 MTP 기기 보기) → `gio mount mtp://<기기>/`, `gio mount smb://서버/공유` (암호를 물음),
