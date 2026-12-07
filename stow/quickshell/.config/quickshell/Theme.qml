@@ -9,7 +9,9 @@ Singleton {
     readonly property color surface: "#1c1f25"
     readonly property color surface2: "#252a33"
     readonly property color border: "#2e333d"
-    readonly property color borderHi: "#454c5a"   // things floating over windows (notification toasts); Quickshell only
+    // notification toasts float over windows: a clearly lighter box + border (Quickshell only, not in colors.css)
+    readonly property color toastBg: "#333944"
+    readonly property color borderHi: "#5a6272"
     readonly property color fg: "#dfe3ea"
     readonly property color muted: "#8a919e"
     readonly property color accent: "#7ebae4"

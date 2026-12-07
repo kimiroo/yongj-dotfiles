@@ -1,0 +1,30 @@
+// A drawn icon (Icons.qml) in one color, like a font glyph: `size` = its height in px, the width follows
+// the icon's own box. Fill icons use the even-odd rule (holes = inner shapes); stroke icons are lines.
+import QtQuick
+import QtQuick.Shapes
+
+Item {
+    id: ic
+    property var icon: null        // an entry of Icons.qml: { w, h, d, stroke? }
+    property real size: 14
+    property color color: "white"
+    readonly property real k: icon ? size / icon.h : 1
+    implicitWidth: icon ? Math.round(icon.w * k) : 0
+    implicitHeight: size
+    Shape {
+        width: ic.icon ? ic.icon.w : 0
+        height: ic.icon ? ic.icon.h : 0
+        scale: ic.k
+        transformOrigin: Item.TopLeft
+        preferredRendererType: Shape.CurveRenderer   // smooth edges at small sizes
+        ShapePath {
+            fillRule: ShapePath.OddEvenFill
+            fillColor: ic.icon?.stroke ? "transparent" : ic.color
+            strokeColor: ic.icon?.stroke ? ic.color : "transparent"
+            strokeWidth: ic.icon?.stroke ?? 0
+            joinStyle: ShapePath.MiterJoin
+            capStyle: ShapePath.SquareCap
+            PathSvg { path: ic.icon?.d ?? "" }
+        }
+    }
+}

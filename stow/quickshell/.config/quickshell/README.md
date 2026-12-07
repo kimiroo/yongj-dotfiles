@@ -20,7 +20,7 @@
 | caffeine | `popups/Caffeine.qml` | Disabled(끄기, 달 아이콘)·무기한·프리셋·직접 입력·화면 켜 두기(체크) (`~/.config/caffeine`) |
 | screenshot | `popups/Screenshot.qml` | Region/Window/Monitor/All, R W M A (`~/.config/screenshot`) |
 | launcher | `popups/Launcher.qml` | Super+Space(fuzzel 대체). 화면 가운데 위쪽 상자, 입력 = 앱 찾기(이름 정확 → 시작 → 단어 시작 → 포함 → 설명·키워드 → 글자 순서 "ffx"), 자주 실행한 앱이 위(`~/.local/state/quickshell/launcher.json`). `f ` 또는 `'`로 시작 = 파일(fuzzel-spotlight 색인, `spotlight --search-typed`, 열 때 홈 색인 갱신), Enter 열기·Ctrl+Enter 폴더 열기. ↑↓·Ctrl+J/K·Tab·PgUp/PgDn. Quickshell이 없으면 Super+Space는 예전 fuzzel |
-| display | `popups/Display.qml` + `scripts/display` | 바의 모니터 아이콘(트윙클 트레이처럼). 모니터마다 밝기 슬라이더(DDC/CI, ddcutil; 드래그 중 0.12초마다 전송)와 끄기/켜기(wlopm), "Turn off displays" = 전부 끄고 마우스·키보드 입력 시 다시 켜짐(swayidle; 켜진 마지막 모니터를 끄면 같은 방식). 바 아이콘 위 스크롤 = 전체 밝기 ±5. DDC/CI가 없는 모니터는 슬라이더 대신 안내. 모니터→I2C 버스 대응은 `$XDG_RUNTIME_DIR/display-ddc.json`에 캐시. 바 아이콘은 해(밝기) |
+| display | `popups/Display.qml` + `scripts/display` | 바의 모니터 아이콘(트윙클 트레이처럼). 모니터마다 밝기 슬라이더(DDC/CI, ddcutil; 드래그 중 0.12초마다 전송)와 끄기/켜기(wlopm), "Turn off displays" = 전부 끄고 마우스·키보드 입력 시 다시 켜짐(swayidle; 켜진 마지막 모니터를 끄면 같은 방식). 바 아이콘 위 스크롤 = 전체 밝기 ±5. DDC/CI가 없는 모니터는 슬라이더 대신 안내. 모니터→I2C 버스 대응은 `$XDG_RUNTIME_DIR/display-ddc.json`에 캐시. 바 아이콘은 모니터 |
 | clipboard | `popups/Clipboard.qml` + `scripts/clip` | Super+V(cliphist-paste 대체). 가운데 상자, cliphist 기록 최신순, 입력 = 거르기. Enter·클릭 = 원래 창에 바로 붙여넣기(터미널은 Ctrl+Shift+V, `wtype`), Shift+Enter = 복사만, Del·우클릭 = 지우기, Clear = 기록 전부(고정은 남음). 이미지는 "Image 크기" 줄. **고정(pin)**: Ctrl+P 또는 줄 오른쪽 압정 → 맨 위에 늘 표시, 내용 사본을 `~/.local/share/quickshell/clip-pins/`에 따로 보관(기록 비우기·cliphist 개수 제한과 무관). 드롭다운 터미널(Super+`, `baseline.dropdown`)도 터미널로 침 |
 | notifications | `popups/Notifications.qml` | 알림 센터(swaync 대체): 바 종 아이콘 / Super+Shift+N. 최신순 카드(앱 아이콘·이름·시간, 제목, 본문 4줄, 그림, 버튼), 클릭 = 앱의 기본 동작, x = 지우기. 위에 Do not disturb·Clear all |
 | power-menu | `popups/PowerMenu.qml` | Super+Shift+Esc 키보드 전원 메뉴. 가운데, 선택은 Lock부터. ↑↓/JK/Tab + Enter·Space, 또는 글자 L E S H R P 바로. 바 버튼의 power 팝업(마우스 전용)과 같은 동작 |
@@ -79,8 +79,9 @@
 | `Mango.qml` | 싱글턴. `mmsg watch all-monitors` 한 줄씩 → 모니터별 태그·레이아웃·포커스 창. `onMonitor(이름, dispatch...)` = 그 모니터로 `focusmon` 후 실행 |
 | `BarData.qml` | 싱글턴. `scripts/barstat`(CPU·메모리·GPU·네트워크, 2초마다 JSON 한 줄), 카페인(30초 + `qs ipc call bar refresh`), GTK 다크(`gsettings monitor`) |
 | `Notifs.qml` | 싱글턴, 알림 서버(`org.freedesktop.Notifications`, swaync 대체). 모든 알림을 센터용으로 보관, 새 알림은 토스트. 방해 금지(`~/.local/state/quickshell/dnd`, 위급은 그래도 뜸). 일시 알림(transient)은 토스트만. `qs ipc call notifications toggleDnd / clear / count`. 소리: 토스트마다 `canberra-gtk-play`(message-new-instant, 위급 = dialog-warning, 앱이 sound-name/sound-file을 주면 그것). 방해 금지로 토스트가 안 뜰 때, 앱이 suppress-sound를 줄 때(자기 소리를 냄), `quietApps`에 넣은 앱은 소리 없음 |
-| `Toasts.qml` | 토스트: 포커스된 모니터 오른쪽 위(바 아래), 밝은 배경 + 테두리(`Theme.borderHi`), 다 배치된 뒤(글 줄바꿈·그림, 약 0.1초) 한 번에 보임, 최대 5개, 6초(앱이 정한 시간이 있으면 그것, 위급은 닫을 때까지), 마우스를 올리면 멈춤. 클릭 = 기본 동작, x = 지우기. 시간이 지나 사라진 건 센터에 남음. 레이어 `notifications` |
+| `Toasts.qml` | 토스트: 포커스된 모니터 오른쪽 위(바 아래), 밝은 배경 + 테두리(`Theme.toastBg`·`borderHi`), 다 배치된 뒤(글 줄바꿈·그림, 약 0.1초) 한 번에 보임, 최대 5개, 6초(앱이 정한 시간이 있으면 그것, 위급은 닫을 때까지), 마우스를 올리면 멈춤. 클릭 = 기본 동작, x = 지우기. 시간이 지나 사라진 건 센터에 남음. 레이어 `notifications` |
 | `components/NotifCard.qml` | 토스트·센터 공용 알림 카드 |
+| `Icons.qml` + `components/PathIcon.qml` | 직접 그린 바 아이콘(GPU, 램): SVG 경로를 QML Shape로 그려 글꼴 아이콘처럼 크기·색 지정 |
 | `popups/TrayMenu.qml` | 트레이 아이콘 우클릭 메뉴(DBusMenu)를 우리 메뉴 모양으로. 하위 메뉴는 옆 상자. arg = 트레이 항목 id |
 
 - 태그: 1~4는 늘, 5 이상은 창이 있거나 지금 보고 있을 때만. 클릭 = 보기, 우클릭 = 함께 보기
@@ -94,8 +95,9 @@
   다리 창 크기는 Mango 규칙에서 `width:32,height:32`(1은 100%로 읽혀 화면만 한 창이 됐었음)
 - 카페인 스크립트는 바뀔 때 `qs ipc call bar refresh`를 보냄(Waybar 신호도 남아 있지만 무해)
 - 알림 종: 숫자 = 센터에 있는 알림 수(파란색), 빗금 종 = 방해 금지. 클릭 = 센터, 우클릭 = 방해 금지 켜기/끄기
-- 아이콘: 밝기(디스플레이 팝업) = 해, 라이트/다크 전환 = 반원(해가 겹쳐서), GPU = `icons/gpu.svg`(직접 그린 그래픽카드:
-  Font Awesome에는 없고, 다들 쓰는 Nerd Font `nf-md-expansion_card`는 이 모노 글꼴에서 너무 작게 나옴)
+- 아이콘: 라이트/다크 = 해/달, 디스플레이 = 모니터, 블루투스 = B 룬만(Font Awesome의 동그란 배지는 안쪽 B가 뭉개짐).
+  GPU·램은 직접 그림(`Icons.qml` 경로 + `components/PathIcon.qml`, 바 색을 그대로 따름): Font Awesome에는 GPU가
+  없고, 다들 쓰는 Nerd Font `nf-md-expansion_card`는 이 모노 글꼴에서 너무 작게 나옴. 램은 FA 것보다 칩·접점을 크게
 - 한/EN: Fcitx 트레이 항목 대신 글자 배지(Fcitx 아이콘 이름이 한글일 때 `fcitx-hangul` → "한", 아니면 "EN", 색은 늘 같음). 클릭 = 전환.
   Fcitx 원래 아이콘(`input-keyboard-symbolic`)은 Qt 아이콘 테마에 없어 깨진 격자로 나왔음
 - 아직 없음: 툴팁

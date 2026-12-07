@@ -13,6 +13,7 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
 import Quickshell.Bluetooth
 import qs
+import qs.components as C
 
 PanelWindow {
     id: bar
@@ -35,7 +36,7 @@ PanelWindow {
         property string glyph: ""
         property string glyphFamily: Theme.icons
         property int glyphSize: 14
-        property string glyphImage: ""   // an SVG in icons/ instead of a font glyph (drawn glyphSize tall)
+        property var glyphIcon: null      // a drawn icon (Icons.qml) instead of a font glyph, glyphSize tall
         property string label: ""
         property bool mono: false
         property color tint: Theme.fg
@@ -55,14 +56,12 @@ PanelWindow {
             x: seg.padL
             anchors.verticalCenter: parent.verticalCenter
             spacing: seg.gap
-            Image {
-                visible: seg.glyphImage !== ""
+            C.PathIcon {
+                visible: seg.glyphIcon !== null
                 anchors.verticalCenter: parent.verticalCenter
-                source: seg.glyphImage
-                height: seg.glyphSize
-                width: Math.round(height * 1.25)   // the SVGs here are 640x512, like Font Awesome's wide icons
-                sourceSize: Qt.size(width * 2, height * 2)
-                smooth: true; mipmap: true
+                icon: seg.glyphIcon
+                size: seg.glyphSize
+                color: seg.tint
             }
             Text {
                 visible: seg.glyph !== ""
@@ -245,12 +244,12 @@ PanelWindow {
             onRightClicked: Quickshell.execDetached([BarData.home + "/.config/caffeine/caffeine", "right-click"])
         }
         Seg {
-            glyph: "\uf042"; glyphSize: 13   // half circle = light/dark (the sun is the displays button)
+            glyph: BarData.dark ? "\uf186" : "\uf185"; glyphSize: 13   // moon / sun = GTK dark / light
             onClicked: Quickshell.execDetached([BarData.home + "/.config/gtk-mode/gtk-mode", "toggle"])
         }
         // displays (like Twinkle Tray): brightness per monitor, turn off. Scroll = all monitors +-5
         Seg {
-            glyph: "\uf185"; glyphSize: 14   // sun (brightness), as Twinkle Tray / waybar backlight
+            glyph: "\ue163"; glyphSize: 13   // monitor
             onClicked: bar.openPopup("display", "")
             onWheel: d => Quickshell.execDetached([BarData.home + "/.config/quickshell/scripts/display", "step", d > 0 ? "+5" : "-5"])
         }
@@ -258,7 +257,7 @@ PanelWindow {
             readonly property var adapter: Bluetooth.defaultAdapter
             readonly property var conn: adapter ? adapter.devices.values.filter(x => x.connected) : []
             visible: adapter !== null
-            glyph: ""; glyphFamily: "Font Awesome 7 Brands"; glyphSize: 14; gap: 8
+            glyph: "\uf294"; glyphFamily: "Font Awesome 7 Brands"; glyphSize: 14; gap: 8   // bare B rune: the round badge's cut-out B smudged
             label: conn.length ? conn[0].name : ""
             tint: !adapter?.enabled ? Theme.muted : conn.length ? Theme.accent : Theme.fg
             onClicked: bar.openPopup("bluetooth", "")
@@ -272,15 +271,13 @@ PanelWindow {
         Sep {}
         Seg {
             visible: bar.st?.gpu !== null
-            // graphics card, drawn for this bar (icons/gpu.svg): Font Awesome has none and the Nerd Font one
-            // (nf-md-expansion_card, what waybar setups use) comes out tiny in the mono font
-            glyphImage: Qt.resolvedUrl("icons/gpu.svg"); glyphSize: 14
+            glyphIcon: Icons.gpu; glyphSize: 14   // drawn (Icons.qml)
             label: bar.st ? bar.pad(bar.st.gpu ?? "", 3) + "%" : ""; mono: true; padL: 6; padR: 6
             onClicked: bar.openPopup("sysinfo", "gpu")
         }
         Sep { visible: bar.st?.gpu !== null }
         Seg {
-            glyph: ""; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
+            glyphIcon: Icons.ram; glyphSize: 14; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
             onClicked: bar.openPopup("sysinfo", "mem")
         }
         Sep {}

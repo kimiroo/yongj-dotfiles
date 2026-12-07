@@ -18,7 +18,7 @@ Rectangle {
     signal closeClicked()
     implicitHeight: lay.implicitHeight + 20
     // toasts float over windows: a lighter box with a visible border; in the center it is a plain row
-    color: toast ? (hover.hovered ? "#2c323c" : Theme.surface2) : hover.hovered ? Theme.surface : Theme.bg
+    color: toast ? (hover.hovered ? "#3b4250" : Theme.toastBg) : hover.hovered ? Theme.surface : Theme.bg
     border.width: toast ? 1 : 0
     border.color: Theme.borderHi
 
