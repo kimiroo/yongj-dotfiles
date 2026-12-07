@@ -9,8 +9,8 @@
      "note": "Clock 855 / 5001 MHz · PCIe 4.0 x16",          GPU only: one small line
      "procs": [{"name": "firefox", "count": 3, ...}]}        apps, processes with the same name added up
   procs fields: cpu = "cpu" (% of the whole CPU, all cores = 100); mem = "mem" (MiB, resident);
-  gpu = "vram" (MiB) and "util" (% 3D/compute, nvidia-smi pmon; null when the driver gives none).
-  Sorted by the main value (gpu: VRAM); the popup re-sorts GPU by util on a click.
+  gpu = "vram" (MiB) and "util" (% 3D/compute = the 3D bar, nvidia-smi pmon; null when the driver gives none).
+  Sorted by the main value (gpu: VRAM); the popup sorts GPU apps by util (3D) and switches to VRAM on a click.
 CPU usage (total, threads, per process) is measured over 0.5 s.
 """
 import glob

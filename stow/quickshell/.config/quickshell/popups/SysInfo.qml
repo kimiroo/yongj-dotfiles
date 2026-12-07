@@ -1,8 +1,8 @@
 // CPU / GPU / memory details (bar items). arg = cpu | gpu | mem. Numbers: scripts/sysinfo, every 2 s.
 // One layout for all three, fixed width: title, named usage bars, three small number boxes,
 // (CPU: one small bar per thread; GPU: fan/clock line), then the top 5 apps (same-name processes added up).
-// Tabs at the top: Overview / Processes (the whole list, scrolls). GPU: click the app list to sort by
-// VRAM <-> Utilization (3D/compute %); the heading shows the current order.
+// Tabs at the top: Overview / Processes (the whole list, scrolls). GPU: apps sorted by 3D (3D/compute %, like
+// the 3D bar); click the app list to sort by VRAM and back; the heading shows the current order.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -27,7 +27,7 @@ ColumnLayout {
     readonly property bool loaded: !!fresh || !!SysCache.data[arg]   // the host shows the popup when true
 
     property string tab: "overview"   // overview | processes
-    property bool byUtil: false       // GPU: sort apps by utilization instead of VRAM
+    property bool byUtil: true        // GPU: sort apps by 3D (default) or by VRAM
 
     // the app list's value column: CPU %, MiB, or GPU VRAM / utilization
     readonly property string key: arg === "cpu" ? "cpu" : arg === "mem" ? "mem" : byUtil ? "util" : "vram"
@@ -41,7 +41,7 @@ ColumnLayout {
         if (v === null || v === undefined) return "-";
         return key === "cpu" ? v.toFixed(1) + "%" : key === "util" ? v + "%" : v + " MiB";
     }
-    readonly property string order: arg === "cpu" ? "CPU" : arg === "mem" ? "Memory" : byUtil ? "Utilization" : "VRAM"
+    readonly property string order: arg === "cpu" ? "CPU" : arg === "mem" ? "Memory" : byUtil ? "3D" : "VRAM"
 
     Process {
         id: q
