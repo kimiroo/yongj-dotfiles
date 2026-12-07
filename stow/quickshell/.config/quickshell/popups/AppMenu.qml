@@ -110,7 +110,7 @@ Item {
         id: main
         width: 240
         height: mainCol.implicitHeight + 2
-        color: Theme.bgGlass
+        color: Theme.bg
         border.width: 1
         border.color: Theme.border
         MouseArea { anchors.fill: parent }   // clicks on the menu never close it
@@ -170,7 +170,7 @@ Item {
         y: Math.max(0, Math.min(menu.subRowY - 5, menu.maxHeight - height - 4))
         width: 260
         height: subList.height + 10
-        color: Theme.bgGlass
+        color: Theme.bg
         border.width: 1
         border.color: Theme.border
         MouseArea { anchors.fill: parent }

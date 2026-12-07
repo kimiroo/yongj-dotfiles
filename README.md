@@ -443,10 +443,10 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   "태그는 있는데 안 보이는" 상태로 굳고 두 번째 창이 생겼음(kanshi에서 닫던 첫 방법은 다른 경우를 놓침) → Super+` 가
   `~/.config/mango/scripts/dropdown`을 거쳐, 누를 때마다 굳은·여분 창을 닫고 보여 줄 때 크기·위치를 다시 맞춤.
   확인: Hibernate 뒤 Super+` 가 위쪽 가운데에 하나만
-- [ ] **반투명·흐림(12-07)**: 터미널·팝업·메뉴 뒤가 흐리게 비침(Mango `blur_optimized=0` = 실제 뒤 창까지), 상단바는 Quickshell이
+- [ ] **반투명·흐림(12-07)**: 터미널 뒤가 흐리게 비침(Mango `blur_optimized=0` = 실제 뒤 창까지), 상단바는 Quickshell이
   바탕화면을 직접 흐림(`components/BarBackdrop.qml`, 깜박임 없음). 시험: `wallpaper set ~/.config/wallpaper/blur-test.png`
   → 밝은 줄 위 글씨가 읽히는지 → 원래 이미지로 다시 `set`. 바탕화면을 바꾸면 상단바도 따라 바뀌는지
-- [ ] 팝업 안쪽 칸(버튼·입력칸·숫자 칸·막대·호버 줄)과 알림 토스트도 반투명(12-07): 읽기 괜찮은지, 알림 센터 카드
+- [ ] 팝업·메뉴·토스트 불투명(12-07, Mango `blur_layer=0`): 글씨, 호버 깜박임 없음, 네트워크 팝업 글씨 모두 일반 글꼴
 - [x] 너무 어두운 글씨(256색 회색 240 등)가 터미널에서 읽힘(Ghostty `minimum-contrast = 3`, 12-07)
 - [ ] `wine-vdesktop`(12-07): 블루 아카이브 포커스 잃어도 로딩바 없음·한글 입력 확인됨. 새 게임에 쓸 때 목록에서 골라 켜기
 - [ ] Super+F 전체 화면, Super+T/Enter 터미널, Super+Shift+Escape 전원 메뉴(마우스 있는 모니터에 뜨는지)

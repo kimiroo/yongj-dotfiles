@@ -27,7 +27,7 @@
 
 구조
 - `shell.qml`: IPC + 팝업 창(마우스가 있는 모니터, `mmsg get cursorpos`). 위치: left / right(위 모서리), cursor(마우스 아래 가운데), top(화면 위 가운데), spot(가운데 조금 위: 런처·클립보드·전원 메뉴)
-- `Theme.qml`: 팔레트(`~/.config/theme/colors.css` 값 복사 — 바꾸면 같이)와 글꼴·줄 치수. `glass` 0.42 = 팝업·메뉴 배경 불투명도(0.5는 어두운 터미널 위에서 거의 검게, 0.35는 흰 배경 위 글씨가 안 보였음), 안쪽 칸(`surface`·`surface2`)은 `innerGlass` 0.7, 토스트(`toastBg`)는 `toastGlass` 0.8, 상단바는 따로 `barGlass` 0.4 + 한 단계 밝은 색(`barBg` = surface). 팝업·메뉴 뒤는 Mango `blur_layer=1`이 흐림(터미널과 같은 느낌). 상단바 뒤는 `components/BarBackdrop.qml`이 바탕화면 그림을 직접 흐려서 깖(Mango 흐림은 `layer_rule=no_blur:1,layer_name:bar`로 끔 — 화면 가장자리에서 어둡게 나오고 다른 곳이 다시 그려질 때 깜박였음). 바탕화면이 바뀌면 `wallpaper set`이 `qs ipc call wallpaper changed`로 알림(`Wallpaper.qml`). 상단바 색감은 `BarBackdrop.qml`의 `saturation` 하나로: 0.1 = 무채색(지금, 터미널과 확실히 구분), 0.7 = 바탕화면 색이 살아남(터미널과 같은 색 계열, 살짝 어두움) — 12-07 둘 다 써 봄
+- `Theme.qml`: 팔레트(`~/.config/theme/colors.css` 값 복사 — 바꾸면 같이)와 글꼴·줄 치수. 팝업·메뉴·토스트는 불투명(12-07: 반투명 + Mango 실시간 흐림이 호버마다 깜박이고 글씨가 안 보였음). 반투명은 상단바만(`barGlass` 0.4, 뒤는 `components/BarBackdrop.qml`이 바탕화면을 직접 흐림). 글씨는 colors.css보다 밝게(fg `#f2f4f8`, muted `#b4bac6`)
 - `components/`: MenuRow(줄: 호버 = 배경 + 왼쪽 파란 띠, current = 띠만, 선택: 오른쪽 작은 버튼 `actionGlyph`), Heading(제목/소제목 + 오른쪽 버튼), ActionRow(줄 아래 펼치는 버튼·입력 줄: 높이 `Theme.ctlH` 26 + 위아래 `Theme.actPad` 5로 통일, 안의 Btn/Field는 `Layout.fillHeight`), Btn, Slider, Level,
   Field(입력칸, 포커스 중에도 안내 글자 보임), Note, Sep, Run(명령 실행, 암호는 stdin)
 - 새 팝업: `popups/X.qml` (`arg`, `corner`, `signal done()`, 선택 `panelWidth`, `ownFrame`(상자를 직접 그림, 앱 메뉴), `maxHeight`) + `shell.qml`의 `popups`에 등록

@@ -6,26 +6,17 @@ import QtQuick
 
 Singleton {
     readonly property color bg: "#14161a"
-    // see-through shell: the bar, popups and menus use bg at this opacity, Mango blurs what is behind
-    // (blur_layer=1 in stow/mango). Same feel as the terminal (Ghostty background-opacity 0.5)
-    readonly property real glass: 0.42   // 0.5: almost black over the dark terminal; 0.35: text hard to read over white
-    readonly property color bgGlass: Qt.rgba(bg.r, bg.g, bg.b, glass)
-    // the top bar on its own: a step lighter (surface) and more see-through than popups
+    // popups, menus and toasts are solid (12-07: see-through + Mango's live blur flickered on every hover and
+    // was hard to read; other apps' menus, e.g. Steam, are solid too). Only the top bar is see-through.
+    // the top bar: a step lighter (surface) and see-through, over its own blurred wallpaper (BarBackdrop.qml)
     readonly property real barGlass: 0.4
     readonly property color barBg: Qt.rgba(surface.r, surface.g, surface.b, barGlass)
-    // inner boxes (buttons, fields, number boxes, bar tracks, hover rows) are see-through too, so a popup
-    // stays one sheet of glass (hex = colors.css; the alpha is Quickshell only). barBg uses only the rgb
-    readonly property real innerGlass: 0.7
-    readonly property color surface: Qt.rgba(0x1c / 255, 0x1f / 255, 0x25 / 255, innerGlass)   // #1c1f25
-    readonly property color surface2: Qt.rgba(0x25 / 255, 0x2a / 255, 0x33 / 255, innerGlass)  // #252a33
-    // solid surface: for small windows Mango does not blur (bar tooltips are popups of the bar, not layers)
-    readonly property color surfaceSolid: "#1c1f25"
+    readonly property color surface: "#1c1f25"
+    readonly property color surface2: "#252a33"
     readonly property color border: "#2e333d"
-    // notification toasts float over windows: a clearly lighter box + border (Quickshell only, not in colors.css);
-    // see-through like the rest (Mango blurs behind), but less, as they sit on top of anything
-    readonly property real toastGlass: 0.8
-    readonly property color toastBg: Qt.rgba(0x33 / 255, 0x39 / 255, 0x44 / 255, toastGlass)   // #333944
-    readonly property color toastHover: Qt.rgba(0x3b / 255, 0x42 / 255, 0x50 / 255, toastGlass) // #3b4250
+    // notification toasts float over windows: a clearly lighter box + border (Quickshell only, not in colors.css)
+    readonly property color toastBg: "#333944"
+    readonly property color toastHover: "#3b4250"
     readonly property color borderHi: "#5a6272"
     // text is brighter than colors.css (fg #dfe3ea, muted #8a919e): on see-through popups over light windows
     // the gray text was hard to read (12-07)
