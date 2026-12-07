@@ -25,7 +25,7 @@ zram(메모리 안)만으로는 불가(logind `CanHibernate=na`) → 디스크 �
 - 위치: btrfs 최상위 서브볼륨 `swap` → `/swap/swapfile`. home·log처럼 따로라 루트 스냅샷에 안 들어가고
   snapper 롤백해도 그대로. `btrfs filesystem mkswapfile`이 압축 끔(NOCOW)·미리 할당까지 해 줌.
 - 우선순위 pri=10(zram은 100): 평소엔 zram 먼저, 디스크는 zram이 다 찼을 때와 hibernate 때만.
-- SELinux: 파일에 `swapfile_t` 레이블(`semanage fcontext`) — 없으면 swapon/hibernate가 막힘.
+- SELinux: `/swap` 폴더와 파일 둘 다 `swapfile_t` 레이블(`semanage fcontext '/swap(/.*)?'`). 새 서브볼륨 폴더는 레이블이 없어(`unlabeled_t`) logind가 못 들어가 `CanHibernate`가 "Access denied"였음(12-07).
 - 깨어날 위치: systemd(262)가 hibernate 때 EFI 변수 `HibernateLocation`에 적어 두고 initramfs가 읽음 →
   커널 인자 `resume=`/`resume_offset=` 필요 없음. initramfs에 dracut `resume` 모듈(`system/etc/dracut.conf.d/`).
 - 디스크가 LUKS라 깨어날 때도 디스크 암호를 물음(정상).
@@ -39,7 +39,7 @@ zram(메모리 안)만으로는 불가(logind `CanHibernate=na`) → 디스크 �
   sudo mkdir /swap
   sudo install -m 644 $R/system/etc/fstab /etc/fstab && sudo systemctl daemon-reload && sudo mount /swap
   sudo btrfs filesystem mkswapfile --size 32g --uuid clear /swap/swapfile
-  sudo semanage fcontext -a -t swapfile_t '/swap/swapfile' && sudo restorecon -v /swap/swapfile
+  sudo semanage fcontext -a -t swapfile_t '/swap(/.*)?' && sudo restorecon -Rv /swap
   sudo swapon -a
   sudo install -m 644 $R/system/etc/dracut.conf.d/90-desktop-baseline.conf /etc/dracut.conf.d/
   sudo dracut -f --regenerate-all
