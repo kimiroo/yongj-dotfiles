@@ -5,7 +5,7 @@
 그대로 다시 만들 수 있게 하는 것이 목적입니다.
 
 이 폴더는 **git 저장소**입니다(원격: GitHub `kimiroo/yongj-dotfiles`, 공개). 작업 방법은 아래 "0. 작업 원칙", 새 설치용 앱 목록은
-[docs/apps.md](docs/apps.md).
+[docs/apps.md](docs/apps.md), 두 번째 컴퓨터(노트북) 설치 순서는 [docs/new-machine.md](docs/new-machine.md).
 
 ```
 desktop-baseline/

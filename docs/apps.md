@@ -111,6 +111,8 @@ Wine 가상 데스크톱으로 해결(한글 입력 유지): `~/.config/wine-vde
 
 ## 5. 설치 후
 
+전체 순서(Workstation에서 시작, 컴퓨터마다 다른 파일 주의): [new-machine.md](new-machine.md)
+
 - `git clone https://github.com/kimiroo/yongj-dotfiles ~/.config/desktop-baseline`
 - 링크: `stow -d ~/.config/desktop-baseline/stow -t ~ $(ls ~/.config/desktop-baseline/stow)`
 - 시스템 파일(`system/`): 각 폴더 README의 `sudo install` 명령 — greetd(그리터), dracut·GRUB(부팅 화면),
