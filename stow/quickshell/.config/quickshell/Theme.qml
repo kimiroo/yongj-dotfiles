@@ -10,6 +10,9 @@ Singleton {
     // (blur_layer=1 in stow/mango). Same feel as the terminal (Ghostty background-opacity 0.5)
     readonly property real glass: 0.5
     readonly property color bgGlass: Qt.rgba(bg.r, bg.g, bg.b, glass)
+    // the top bar on its own: a step lighter (surface) and more see-through than popups
+    readonly property real barGlass: 0.4
+    readonly property color barBg: Qt.rgba(surface.r, surface.g, surface.b, barGlass)
     readonly property color surface: "#1c1f25"
     readonly property color surface2: "#252a33"
     readonly property color border: "#2e333d"
