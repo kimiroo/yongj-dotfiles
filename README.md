@@ -487,6 +487,8 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 **정할 것**
 - [x] 남은 Alt 키 정리(12-07): Super로 옮김(Super+M 최대화, Super+Shift+F 가짜 전체 화면, Super+Shift+Space 띄우기,
   Super+- 스크래치패드, Super+R 조절 모드 = 방향 크기·Shift+방향 이동, 설정 다시 읽기는 Super+Shift+R), 스크롤러·dwindle·틈 키 삭제. 남김: Alt+F4, Alt+Tab. 써 보며 조정(docs/keybindings.md)
+- [ ] 단축키 써 보고 정하기(타일링 처음이라 보류, 12-07): ① i3식 Super+Shift+방향 = 띄운 창이면 옮기기(Mango의 move_client는
+  띄운 창을 안 옮김 → 작은 스크립트 필요) ② 손이 꼬이는 Super+Ctrl+Shift+←/→ 지우기(Super+Shift+숫자로 충분) ③ 조절 모드에 Space 띄우기·O 항상 위
 - [ ] 카페인 우클릭을 "마지막으로 쓴 항목 켜기/끄기"로 바꿀지(지금: 꺼짐↔무기한, 좌클릭 = 패널 유지 추천)
 
 **Quickshell로 옮기기** (`stow/quickshell`, 12-07 시작)
