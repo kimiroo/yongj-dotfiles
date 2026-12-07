@@ -4,7 +4,7 @@
 나중에 dotfiles와 앱 목록으로 정리한 뒤 OS를 새로 설치할 때, 이 문서만 보고
 그대로 다시 만들 수 있게 하는 것이 목적입니다.
 
-이 폴더는 **git 저장소**입니다(원격 없음). 작업 방법은 아래 "0. 작업 원칙", 새 설치용 앱 목록은
+이 폴더는 **git 저장소**입니다(원격: GitHub `kimiroo/yongj-dotfiles`, 공개). 작업 방법은 아래 "0. 작업 원칙", 새 설치용 앱 목록은
 [docs/apps.md](docs/apps.md).
 
 ```
@@ -526,7 +526,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 다시 로그인 후 새 Ghostty 창이 zsh로 열리는지(세션의 `$SHELL`이 로그인 때 정해짐), Tab 완성·Ctrl+R·제안·venv 자동
 - [ ] 새 설치용 앱 목록: 셸/WM 12-07 갱신([docs/apps.md](docs/apps.md)), 남은 결정: nautilus, 설치 이미지 · 나머지 앱(브라우저·게임·개발)
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
-- [ ] git 원격 저장소 정하기(지금은 로컬만, push 안 함)
+- [x] git 원격 저장소(12-07): https://github.com/kimiroo/yongj-dotfiles (공개). 비밀(WireGuard 설정·키 등)은 절대 넣지 않음
 - [ ] (선택) Firefox 탭·주소창도 직각으로: `userChrome.css` 모듈
 - [x] Hibernate 준비(12-07): 디스크 스왑파일 32G(`/swap`, btrfs 서브볼륨, SELinux swapfile_t) + dracut resume, `CanHibernate=yes`, 런처·메뉴에 Hibernate 생김
 - [x] 확인(12-07): 실제 Hibernate → 꺼짐 → 디스크 암호 → 창·앱 그대로

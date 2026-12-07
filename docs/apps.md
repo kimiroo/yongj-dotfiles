@@ -80,7 +80,7 @@ sudo dnf install mangowm ghostty akmod-nvidia xorg-x11-drv-nvidia-cuda \
 
 ## 4. 설치 후
 
-- `~/.config/desktop-baseline`을 복원(git clone 등)
+- `git clone https://github.com/kimiroo/yongj-dotfiles ~/.config/desktop-baseline`
 - 링크: `stow -d ~/.config/desktop-baseline/stow -t ~ $(ls ~/.config/desktop-baseline/stow)`
 - 시스템 파일(`system/`): 각 폴더 README의 `sudo install` 명령 — greetd(그리터), dracut·GRUB(부팅 화면),
   fstab + 스왑파일(Hibernate, `stow/power/.config/power/README.md`), snapper(README 4.6), akmods 알림
