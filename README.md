@@ -100,6 +100,8 @@ desktop-baseline/
 | power | `stow/power/` (`~/.config/power`) | 잠금·로그아웃·절전·재부팅·종료. 바 전원 버튼·Super+Shift+Esc 메뉴 + 런처 항목(로그인 때 가능한 것만 생성) |
 | caffeine | `stow/caffeine/` (`~/.config/caffeine`) | 잠들지 않게(mugcup 리눅스판). 무기한/프리셋/직접 입력/시각까지, 화면도 켜두기. 바 컵 아이콘 + 팝업 + CLI |
 | wireplumber | `stow/wireplumber/` (`~/.config/wireplumber`) | 소리 출력이 조용할 때 잠들지 않게: 모니터 스피커(HDMI/DP)가 깨는 동안 알림 소리 앞부분이 잘리던 것 (12-07) |
+| zsh | `stow/zsh/` (`~/.zshrc`, `~/.zshenv`) | 기본 셸: 순수 zsh(프레임워크 없음), 히스토리·자동완성·venv 자동·fzf·제안·색 (12-07) |
+| starship | `stow/starship/` (`~/.config/starship*.toml`) | zsh 프롬프트 두 줄(경로·git·venv / ❯), 예전 레포 설정, 바이너리는 `~/.local/bin` (12-07) |
 
 ---
 
@@ -509,7 +511,18 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 창 묶기(그룹, 탭 막대): 창을 많이 여는 습관용. 키 후보 Super+Ctrl+HJKL 묶기 · Super+W 전환 · Super+Ctrl+U 빼기
 - [ ] `focus_window_or_workspace`: 그 방향에 창이 없으면 옆 태그로 넘어가는 HJKL
 - [ ] `view_insert`(빈 태그 끼워 넣기), `toggle_special_tag`(타일 스크래치패드)
-- [ ] 캡처 개선 (`stow/screenshot`):
+- [ ] VS Code 설치 시 `"editor.selectionClipboard": false` (가운데 드래그 = 세로 블록 선택, 윈도우처럼). 시스템 쪽 가운데 클릭 붙여넣기는 Mango `disable_middle_paste=1`로 끔
+
+**그 밖에**
+- [ ] VPN/WireGuard: 팝업 섹션은 있음(가짜 목록으로 화면만 확인). 실제 설정을 가져와
+  (`nmcli connection import type wireguard file …`) 연결·끊기·실패 안내 확인. 암호를 매번 묻는 VPN은 미지원
+- [ ] **zsh 설정**(12-07 파일 준비): 순수 zsh + Starship. 설치·stow·`chsh`는 [stow/zsh/README.md](stow/zsh/README.md), Starship 바이너리는 [stow/starship/README.md](stow/starship/README.md)
+- [ ] 새 설치용 앱 목록: 셸/WM 초안 완료([docs/apps.md](docs/apps.md)), 애매한 항목 결정·나머지 앱
+- [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
+- [ ] git 원격 저장소 정하기(지금은 로컬만, push 안 함)
+- [ ] (선택) Firefox 탭·주소창도 직각으로: `userChrome.css` 모듈
+- [ ] (선택) Hibernate: 디스크 스왑파일 + resume 설정(지금 zram만, `stow/power/.config/power/README.md`)
+- [ ] (맨 나중, 지금도 충분) 캡처 개선 (`stow/screenshot`):
   - [ ] "누른 순간 고정": Super+Shift+S 누르는 즉시 전체를 찍어 모니터마다 덮어(화면 멈춤) 그 위에서 메뉴·드래그·창 클릭,
         Region/Monitor/All은 그 사진에서 자름. Window는 (a) 멈춘 사진에서 자르기(시점 정확, 가려진 부분은 그대로)
         vs (b) 지금처럼 창 단위 캡처(가려져도 온전, 고른 순간 내용) 중 선택
@@ -521,17 +534,6 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   설치·되돌리기는 [system/etc/greetd/README.md](system/etc/greetd/README.md). 배경 이미지는 임시(Fedora 45 기본, 밤)
 - [x] 업데이트(12-07): 커널 7.3.7 실행 중, kmod-nvidia 620.73.04 빌드됨, 남은 업데이트 없음. akmods-shutdown 켜짐,
   NVIDIA 빌드 알림 설치됨(`system/usr/local/libexec/akmods-notify` 등; 시험: `sudo /usr/local/libexec/akmods-notify start test` → `done test`)
-- [ ] VS Code 설치 시 `"editor.selectionClipboard": false` (가운데 드래그 = 세로 블록 선택, 윈도우처럼). 시스템 쪽 가운데 클릭 붙여넣기는 Mango `disable_middle_paste=1`로 끔
-
-**그 밖에**
-- [ ] VPN/WireGuard: 팝업 섹션은 있음(가짜 목록으로 화면만 확인). 실제 설정을 가져와
-  (`nmcli connection import type wireguard file …`) 연결·끊기·실패 안내 확인. 암호를 매번 묻는 VPN은 미지원
-- [ ] **zsh 설정**: 기본 셸을 zsh로, 플러그인·프롬프트·히스토리·자동완성 정하기(모듈 `stow/zsh`). 지금 셸 확인부터
-- [ ] 새 설치용 앱 목록: 셸/WM 초안 완료([docs/apps.md](docs/apps.md)), 애매한 항목 결정·나머지 앱
-- [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
-- [ ] git 원격 저장소 정하기(지금은 로컬만, push 안 함)
-- [ ] (선택) Firefox 탭·주소창도 직각으로: `userChrome.css` 모듈
-- [ ] (선택) Hibernate: 디스크 스왑파일 + resume 설정(지금 zram만, `stow/power/.config/power/README.md`)
 - [ ] 기다리는 것
   - [ ] 둥근 모서리 다시 켜기: scenefx PR #208(NVIDIA 셰이더 정밀도) 병합 → scenefx·`mangowm` 갱신 후 `border_radius=6` 시험.
     https://github.com/wlrfx/scenefx/pull/208 , https://github.com/mangowm/mango/issues/1196 (12-06 기준 리뷰 없음·충돌)

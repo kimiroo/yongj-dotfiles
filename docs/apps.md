@@ -38,6 +38,7 @@ sudo dnf copr enable scottames/ghostty
 | fcitx5, fcitx5-hangul, fcitx5-configtool, fcitx5-gtk, fcitx5-qt | 한글 입력 | |
 | cliphist, wl-clipboard, wtype, jq | 클립보드 기록, Quickshell 클립보드 창(바로 붙여넣기) | |
 | grim, slurp | 스크린샷 (slurp는 화면 공유 모니터 선택에도) | |
+| zsh, zsh-autosuggestions, zsh-syntax-highlighting, fzf | 기본 셸과 플러그인 (`stow/zsh`) | oh-my-zsh 안 씀 |
 | gtklock, swayidle, wlopm | 잠금, 자동 잠금, 모니터 끄기 | |
 | swaylock | 비상용 잠금 | |
 | playerctl | 미디어 키 | |
@@ -74,4 +75,5 @@ sudo dnf install mangowm ghostty \
 - Quickshell 서비스: `systemctl --user link ~/.config/quickshell/systemd/quickshell.service`
 - fcitx5: fcitx5를 끈 상태에서 `snapshots/fcitx5/`를 `~/.config/fcitx5/`로 복사
 - 모듈 설치: `~/.config/fuzzel-spotlight/install.sh`
+- zsh: 기본 셸 `chsh -s /usr/bin/zsh`, Starship 바이너리(패키지 없음)는 `stow/starship/README.md`의 명령으로 `~/.local/bin`에
 - snapper 설정: README 4.6 (`system/`의 파일 사용)
