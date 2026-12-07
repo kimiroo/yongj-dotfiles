@@ -190,7 +190,7 @@ ColumnLayout {
                 text: modelData.ssid
                 maxTextWidth: 190
                 after: modelData.sec !== "" ? "" : ""
-                trail: p.busy[modelData.ssid] || ((modelData.inUse ? "Connected  " : modelData.saved && !modelData.auto ? "Manual  " : "")
+                trail: p.busy[modelData.ssid] || ((modelData.inUse ? "Connected, " : modelData.saved && !modelData.auto ? "Manual, " : "")
                                                   + String(modelData.signal).padStart(3, " ") + "%")
                 trailMono: !p.busy[modelData.ssid]
                 // every name in white (gray was hard to read on the see-through popup); connected = blue stripe, on top
