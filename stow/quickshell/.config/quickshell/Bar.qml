@@ -1,7 +1,7 @@
 // The top bar, one per monitor (replaces Waybar; same layout and look):
 //   left:   /<user> (app menu) | tags | layout | now playing
 //   center: focused window title (of this monitor)
-//   right:  tray | caffeine, GTK light/dark, bluetooth | cpu | gpu | memory | network | volume | clock | notifications | power
+//   right:  tray | caffeine, GTK light/dark, displays, bluetooth | cpu | gpu | memory | network | volume | battery (laptops) | clock | notifications | power
 // Clicks open the popups (signal openPopup -> shell.qml). Data: Mango.qml, BarData.qml, Quickshell services.
 // Tooltips: hover a segment (or tray icon) for 0.5 s -> a small box under it (`tip`); gone on leave or click.
 // They show state only; the mouse actions (right-click, wheel) are listed in README.md, not in the tooltips.
@@ -14,6 +14,7 @@ import Quickshell.Widgets
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
+import Quickshell.Services.UPower
 import Quickshell.Bluetooth
 import qs
 import qs.components as C
@@ -426,6 +427,26 @@ PanelWindow {
             onClicked: bar.openPopup("volume", "")
             onRightClicked: if (sink?.audio) sink.audio.muted = !sink.audio.muted
             onWheel: d => { if (sink?.audio) sink.audio.volume = Math.max(0, Math.min(1, Math.round(vol * 100 + (d > 0 ? 1 : -1)) / 100)); }
+        }
+        Sep { visible: batSeg.visible }
+        // battery (laptops only; BatteryInfo.qml): level + %, plug while on AC; red at 15% or less on battery.
+        // Click = battery / power profile popup, right-click = next power profile
+        Seg {
+            id: batSeg
+            readonly property var d: UPower.displayDevice
+            readonly property bool low: UPower.onBattery && d.percentage <= 0.15
+            visible: d.isLaptopBattery
+            glyph: BatteryInfo.glyph(d); glyphSize: 14; gap: 6
+            label: BatteryInfo.pct(d) + "%"; mono: true
+            tint: low ? Theme.urgent : BatteryInfo.charging(d) ? Theme.accent : Theme.fg
+            tip: BatteryInfo.summary(d, false) + "\nPower profile: " + PowerProfile.toString(PowerProfiles.profile)
+            onClicked: bar.openPopup("battery", "")
+            onRightClicked: {
+                const order = PowerProfiles.hasPerformanceProfile
+                    ? [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
+                    : [PowerProfile.PowerSaver, PowerProfile.Balanced];
+                PowerProfiles.profile = order[(order.indexOf(PowerProfiles.profile) + 1) % order.length];
+            }
         }
         Sep {}
         Seg {

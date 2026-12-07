@@ -92,6 +92,7 @@ stow -d $B -t ~ $(ls $B)
   ```sh
   systemctl --user link ~/.config/quickshell/systemd/quickshell.service
   ~/.config/fuzzel-spotlight/install.sh
+  systemctl --user enable --now ~/.config/quickshell/systemd/bt-agent.service   # 블루투스 페어링 에이전트(없으면 바 메뉴에서 페어링 안 됨)
   ```
   wine-sni-bridge(카카오톡 등 Wine 트레이)는 쓸 때만: [그 README](../stow/wine-sni-bridge/.config/wine-sni-bridge/README.md)
 - 배경화면: `~/.config/wallpaper/wallpaper set <이미지>`
@@ -122,7 +123,7 @@ stow -d $B -t ~ $(ls $B)
 
 ## 9. 노트북에서 아직 안 되는 것 (데스크톱 기준으로 만들어서)
 
-- **배터리**: 바에 배터리 표시가 없음.
+- ~~배터리~~: 12-08 바에 추가(잔량, 클릭 = 전원 프로필, 우클릭 = 다음 프로필).
 - **화면 밝기**: 바 디스플레이 팝업·밝기 휠은 외부 모니터용(DDC/CI, ddcutil)이라 노트북 화면(백라이트)엔 안 먹음. 밝기 키도 없음.
-- 터치패드는 Mango 설정에 이미 있음(탭 클릭, 입력 중 끄기).
+- 터치패드는 Mango 설정에 이미 있음(탭 클릭, 입력 중 끄기, 12-08부터 자연 스크롤·스크롤 속도 0.5배 `trackpad_scroll_factor` — 다시 로그인해야 적용).
 - 덮개 닫기 = 절전(systemd 기본값)이고, 잠금 화면은 절전 전에 걸림(swayidle).

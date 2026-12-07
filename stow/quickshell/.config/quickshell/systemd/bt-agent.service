@@ -1,0 +1,13 @@
+[Unit]
+Description=Bluetooth pairing agent for the Quickshell Bluetooth popup (desktop-baseline, ~/.config/quickshell/scripts/bt-agent)
+# Without an agent BlueZ refuses pairings that need a yes/no. Not tied to Wayland: starts at login.
+# Enable once: systemctl --user enable --now ~/.config/quickshell/systemd/bt-agent.service
+After=dbus.socket
+
+[Service]
+ExecStart=%h/.config/quickshell/scripts/bt-agent
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

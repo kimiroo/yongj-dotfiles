@@ -29,7 +29,7 @@ ShellRoot {
         "app-menu": appMenu, "volume": volume, "bluetooth": bluetooth, "network": network, "media": media,
         "sysinfo": sysinfo, "power": power, "caffeine": caffeine, "tray-menu": trayMenu,
         "launcher": launcher, "display": display, "clipboard": clipboard, "notifications": notifications,
-        "power-menu": powerMenu
+        "power-menu": powerMenu, "battery": battery
     })
     Component { id: appMenu; AppMenu {} }
     Component { id: volume; Volume {} }
@@ -45,11 +45,19 @@ ShellRoot {
     Component { id: clipboard; Clipboard {} }
     Component { id: notifications; Notifications {} }
     Component { id: powerMenu; PowerMenu {} }
+    Component { id: battery; Battery {} }
 
     // notification daemon (Notifs.qml, replaces swaync) + its toasts; touching Notifs starts the server
     readonly property int notifCount: Notifs.count
     Toasts {}
     Freeze {}      // Super+Shift+S: frozen screenshot chooser
+
+    // Bluetooth pairing questions (BtAgent.qml, `qs ipc call bt ...` from scripts/bt-agent); touching it starts
+    // the IPC handler. A question while the Bluetooth popup is closed opens it
+    Connections {
+        target: BtAgent
+        function onWantPopup() { if (root.current !== "bluetooth ") root.toggle("bluetooth", ""); }
+    }
 
     // the lock screen (replaces gtklock): qs ipc call lock lock / scripts/lock
     Lock {}

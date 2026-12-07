@@ -1,0 +1,205 @@
+#!/usr/bin/python3 -I
+# BlueZ pairing agent for the Bluetooth popup (popups/Bluetooth.qml, BtAgent.qml). Without an agent BlueZ refuses
+# every pairing that needs a yes/no ("No agent available for request type 2", 12-08 on the laptop). GNOME brings
+# its own; Mango does not.
+#
+# Capability KeyboardDisplay: a device may ask for a PIN / passkey (typed in the popup), show a code to compare
+# (Pair / Reject in the popup), or ask us to type a code shown here on it. Each such request goes to Quickshell
+# (`qs ipc call bt request <id> <kind> <address> <name> <code>`) and waits for the answer, which comes back as
+# `bt-agent reply <id> <yes|no> [value]` (session bus). No answer in 60 s, or Quickshell not running = rejected.
+# Quickshell decides what reaches the screen: pairing started in the popup, or any while "Discoverable" is on;
+# the rest is rejected there. Services of paired/trusted devices are allowed without asking.
+# The adapter stays pairable (= bondable: pairings keep their keys); a pairing another device starts is refused
+# by Quickshell unless the popup's Discoverable is on.
+#
+# Runs as the user service bt-agent (systemd/bt-agent.service). Log: journalctl --user -u bt-agent
+import subprocess
+import sys
+
+import gi
+
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib
+
+PATH = "/org/desktop_baseline/bt_agent"
+NAME = "org.desktop_baseline.BtAgent"
+TIMEOUT = 60
+AGENT_XML = """
+<node><interface name="org.bluez.Agent1">
+  <method name="Release"/>
+  <method name="RequestPinCode"><arg type="o" direction="in"/><arg type="s" direction="out"/></method>
+  <method name="DisplayPinCode"><arg type="o" direction="in"/><arg type="s" direction="in"/></method>
+  <method name="RequestPasskey"><arg type="o" direction="in"/><arg type="u" direction="out"/></method>
+  <method name="DisplayPasskey"><arg type="o" direction="in"/><arg type="u" direction="in"/><arg type="q" direction="in"/></method>
+  <method name="RequestConfirmation"><arg type="o" direction="in"/><arg type="u" direction="in"/></method>
+  <method name="RequestAuthorization"><arg type="o" direction="in"/></method>
+  <method name="AuthorizeService"><arg type="o" direction="in"/><arg type="s" direction="in"/></method>
+  <method name="Cancel"/>
+</interface></node>
+"""
+REPLY_XML = """
+<node><interface name="org.desktop_baseline.BtAgent">
+  <method name="Reply"><arg type="u" direction="in"/><arg type="b" direction="in"/><arg type="s" direction="in"/></method>
+</interface></node>
+"""
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+# ---- `bt-agent reply <id> <yes|no> [value]` (called by Quickshell) ----
+if len(sys.argv) > 1:
+    if sys.argv[1] != "reply" or len(sys.argv) < 4:
+        sys.exit("usage: bt-agent | bt-agent reply <id> <yes|no> [value]")
+    Gio.bus_get_sync(Gio.BusType.SESSION).call_sync(
+        NAME, PATH, NAME, "Reply",
+        GLib.Variant("(ubs)", (int(sys.argv[2]), sys.argv[3] == "yes", sys.argv[4] if len(sys.argv) > 4 else "")),
+        None, Gio.DBusCallFlags.NONE, 3000, None)
+    sys.exit(0)
+
+system = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+session = Gio.bus_get_sync(Gio.BusType.SESSION)
+pending = {}   # id -> (invocation, kind)
+next_id = 0
+
+
+def props(path, iface):
+    try:
+        r = system.call_sync("org.bluez", path, "org.freedesktop.DBus.Properties", "GetAll",
+                             GLib.Variant("(s)", (iface,)), GLib.VariantType("(a{sv})"),
+                             Gio.DBusCallFlags.NONE, 2000, None)
+        return r.unpack()[0]
+    except GLib.Error:
+        return {}
+
+
+def qs(*args):
+    """qs ipc call bt ...; False if Quickshell is not there."""
+    try:
+        r = subprocess.run(["qs", "ipc", "call", "bt", *map(str, args)], capture_output=True, timeout=3)
+        return r.returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def reject(inv, why):
+    log("rejected:", why)
+    inv.return_dbus_error("org.bluez.Error.Rejected", why)
+
+
+def ask(inv, kind, dev, code=""):
+    """Hand a request to the popup; the D-Bus call stays open until Reply / timeout / Cancel."""
+    global next_id
+    next_id += 1
+    rid = next_id
+    d = props(dev, "org.bluez.Device1")
+    name = d.get("Alias", dev.rsplit("/", 1)[-1])
+    log(f"#{rid} {kind} {name} {code}".rstrip())
+    if inv is None:                       # Display*: nothing to answer, just show it
+        qs("request", rid, kind, d.get("Address", ""), name, code)
+        return
+    pending[rid] = (inv, kind)
+    if not qs("request", rid, kind, d.get("Address", ""), name, code):
+        pending.pop(rid, None)
+        reject(inv, "Quickshell not running")
+        return
+    GLib.timeout_add_seconds(TIMEOUT, expire, rid)
+
+
+def expire(rid):
+    if rid in pending:
+        inv, _ = pending.pop(rid)
+        reject(inv, f"#{rid} no answer in {TIMEOUT} s")
+        qs("cancel", rid)
+    return False
+
+
+def on_agent(_c, _s, _p, _i, method, params, inv):
+    a = params.unpack()
+    if method == "RequestPinCode":
+        ask(inv, "pin", a[0])
+    elif method == "RequestPasskey":
+        ask(inv, "passkey", a[0])
+    elif method == "RequestConfirmation":     # numeric comparison: same number on both sides?
+        ask(inv, "confirm", a[0], f"{a[1]:06d}")
+    elif method == "RequestAuthorization":    # just-works pairing the other device started
+        ask(inv, "authorize", a[0])
+    elif method == "DisplayPinCode":          # type this PIN on the device
+        inv.return_value(None)
+        ask(None, "display", a[0], a[1])
+    elif method == "DisplayPasskey":          # same, called again per typed digit (a[2])
+        inv.return_value(None)
+        ask(None, "display", a[0], f"{a[1]:06d}")
+    elif method == "AuthorizeService":
+        d = props(a[0], "org.bluez.Device1")
+        if d.get("Paired") or d.get("Bonded") or d.get("Trusted"):
+            inv.return_value(None)
+        else:
+            reject(inv, f"service {a[1]} from unpaired {d.get('Alias', a[0])}")
+    elif method == "Cancel":                  # BlueZ gave up (timeout, device went away)
+        log("cancel")
+        for rid in list(pending):
+            pending.pop(rid)[0].return_dbus_error("org.bluez.Error.Canceled", "canceled")
+            qs("cancel", rid)
+        qs("cancel", 0)                       # 0 = also any code being displayed
+        inv.return_value(None)
+    else:                                     # Release
+        inv.return_value(None)
+
+
+def on_reply(_c, _s, _p, _i, method, params, inv):
+    rid, ok, value = params.unpack()
+    inv.return_value(None)
+    if rid not in pending:
+        return
+    binv, kind = pending.pop(rid)
+    if not ok:
+        reject(binv, f"#{rid} rejected in the popup")
+    elif kind == "pin":
+        binv.return_value(GLib.Variant("(s)", (value,)))
+    elif kind == "passkey":
+        try:
+            binv.return_value(GLib.Variant("(u)", (int(value),)))
+        except ValueError:
+            reject(binv, f"#{rid} passkey is not a number")
+    else:
+        binv.return_value(None)
+    log(f"#{rid} answered", "yes" if ok else "no")
+
+
+def bluez(path, iface, method, sig, *args):
+    system.call_sync("org.bluez", path, iface, method, GLib.Variant(sig, args),
+                     None, Gio.DBusCallFlags.NONE, 5000, None)
+
+
+def register(*_):
+    try:
+        bluez("/org/bluez", "org.bluez.AgentManager1", "RegisterAgent", "(os)", PATH, "KeyboardDisplay")
+        bluez("/org/bluez", "org.bluez.AgentManager1", "RequestDefaultAgent", "(o)", PATH)
+        log("registered as default agent")
+    except GLib.Error as e:
+        if "AlreadyExists" not in e.message:
+            log("register failed:", e.message)
+    # Pairable must stay on: BlueZ ties it to "bondable", and a pairing made while it is off keeps no keys -
+    # the device is unpaired again on disconnect (12-08: the mouse vanished from Paired devices). Outside
+    # pairing is refused by Quickshell instead (only while Discoverable is on).
+    try:
+        objs = system.call_sync("org.bluez", "/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects",
+                                None, None, Gio.DBusCallFlags.NONE, 5000, None).unpack()[0]
+        for path, ifaces in objs.items():
+            if "org.bluez.Adapter1" in ifaces and not ifaces["org.bluez.Adapter1"].get("Pairable"):
+                bluez(path, "org.freedesktop.DBus.Properties", "Set", "(ssv)",
+                      "org.bluez.Adapter1", "Pairable", GLib.Variant("b", True))
+    except GLib.Error as e:
+        log("pairable on failed:", e.message)
+
+system.register_object(PATH, Gio.DBusNodeInfo.new_for_xml(AGENT_XML).interfaces[0], on_agent, None, None)
+session.register_object(PATH, Gio.DBusNodeInfo.new_for_xml(REPLY_XML).interfaces[0], on_reply, None, None)
+Gio.bus_own_name_on_connection(session, NAME, Gio.BusNameOwnerFlags.NONE, None, None)
+# bluetoothd restarts (updates) drop agents: register again whenever org.bluez appears
+Gio.bus_watch_name_on_connection(system, "org.bluez", Gio.BusNameWatcherFlags.NONE, register, None)
+try:
+    GLib.MainLoop().run()
+except KeyboardInterrupt:
+    sys.exit(0)

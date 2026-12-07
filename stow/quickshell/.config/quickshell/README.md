@@ -12,7 +12,8 @@
 |---|---|---|
 | app-menu | `popups/AppMenu.qml` | MATE식 컨텍스트 메뉴: 분류에 호버하면 옆에 별도 하위 메뉴(그 줄 높이). 호버 즉시 바뀜(지연·"menu aim" 없음 — 둘 다 굼떠서 뺌. 대각선으로 가면 지나가는 분류로 바뀌니 오른쪽 먼저). 열린 분류의 강조는 다른 줄에 호버하는 순간 꺼짐. 애니메이션 없음. 바로 타이핑 = 앱 검색. ↑↓ →/Enter ←. `open app-menu Network` = 그 하위 메뉴 열고 시작 |
 | volume | `popups/Volume.qml` | 출력 볼륨·음소거, 출력 장치, 앱별 볼륨 — Pipewire + `scripts/audio`. 출력 목록에 꺼진 프로필의 출력도 모니터 이름으로 나옴(그래픽카드 HDMI/DP 소리는 한 번에 한 출력만 켜짐 → 누르면 카드 프로필 전환 + 재생 중인 것 옮김). 우클릭 = 숨기기("사용 안 함"), "Hidden (n)"에서 다시 보이기. 숨김 목록: `~/.local/state/quickshell/audio-hidden.json`. 앱 아이콘: 스트림 아이콘 → Steam 게임이면 `steam_icon_<SteamAppId>`(프로세스 환경에서, Proton 포함) → .desktop → 실행 파일 이름 |
-| bluetooth | `popups/Bluetooth.qml` | 켜기/끄기, 페어링된 기기 연결·해제·배터리, Scan 10초 → Pair(신뢰+연결) — BlueZ |
+| bluetooth | `popups/Bluetooth.qml` + `BtAgent.qml` | 켜기/끄기, **Discoverable**(다른 기기가 찾고 페어링 가능 — 팝업을 닫으면 자동으로 꺼짐), 페어링된 기기 클릭 = 연결·끊기(페어링은 그대로)·배터리, 우클릭 = Connect/Disconnect·Forget(페어링 해제), Scan 10초 → Pair(끝나면 신뢰+연결) — BlueZ. 페어링은 **에이전트** `scripts/bt-agent`가 받음(없으면 BlueZ가 "No agent available"로 거절, GNOME은 자체 에이전트가 있었음): 기기가 PIN·숫자 입력, 숫자 비교(같은지 확인), 페어링 허락을 물으면 Wi-Fi 비밀번호처럼 줄 아래에 입력칸·Reject/Pair가 펼쳐짐 — 여기서 시작한 페어링은 그 기기 줄 아래, 다른 기기가 걸어온 페어링은 Discoverable 줄 아래(Discoverable이 꺼져 있으면 바로 거절. Pairable은 늘 켬: BlueZ에선 Pairable = bondable이라 꺼 두면 페어링 키를 저장 안 해서 끊는 순간 페어링이 풀림, 12-08 마우스). 질문이 왔는데 팝업이 닫혀 있으면 열림, 닫으면 거절. 60초 안에 답 없으면 거절. 에이전트 ↔ Quickshell: `qs ipc call bt request|cancel`, 답은 `bt-agent reply <id> yes|no [값]`(세션 버스). 사용자 서비스 `systemd/bt-agent.service`(로그인 때 시작, 한 번 `systemctl --user enable --now ~/.config/quickshell/systemd/bt-agent.service`). 로그 `journalctl --user -u bt-agent` |
+| battery | `popups/Battery.qml` + `BatteryInfo.qml` | 노트북만(배터리 없으면 바에 안 보임). 잔량·상태·남은 시간·소비 전력·수명(있으면), 전원 프로필 Power saver / Balanced / Performance(현재 = 띠) — Quickshell UPower·PowerProfiles(Fedora는 tuned-ppd가 같은 D-Bus API, 암호 없이 바뀜) |
 | network | `popups/Network.qml` | 유선(IP/서브넷, 우클릭 = 실시간 속도), VPN/WireGuard(클릭 = 연결/끊기, 우클릭 = Connect/Disconnect·Auto-connect), Wi-Fi — `scripts/net`(nmcli). Wi-Fi 우클릭 = 연결/끊기·잊기·자동 연결 켜고 끄기, 새로 연결할 때 "Auto" 선택. 한 목록: 연결됨 "Connected, nn%"(파란 띠)·저장됨 "Saved, nn%"(자동 연결인데 지금 안 붙음)·"Manual, nn%"(자동 연결 꺼짐 — 왜 안 붙었는지)·나머지 순(모두 흰 글씨). 끊기는 저장은 그대로(NetworkManager가 다시 연결할 때까지 자동 재연결 안 함) |
 | media | `popups/Media.qml` | 앨범 아트, 제목·가수·앨범, 탐색 막대, 이전/재생/다음 — MPRIS |
 | sysinfo | `popups/SysInfo.qml` | 인자 cpu / gpu / mem — `scripts/sysinfo`(JSON), 2초마다. 세 팝업 같은 틀·고정 너비: 이름 붙은 막대(CPU Overall / GPU 3D·VRAM·Memory bus·CUDA·Encode·Decode·PCIe — 카드·드라이버가 안 알려 주는 값은 막대째 빠짐 / 메모리 RAM·Swap), 숫자 칸 3개(CPU 온도·최고 클럭·부하 평균 / GPU 온도·전력·팬 / 메모리 사용 %·Available·캐시), CPU는 스레드별 작은 막대(아래 번호 00~11 = Linux cpu0~, 자릿수 맞춤, 스레드가 많으면 번호를 건너뛰며 표시), GPU는 클럭·PCIe 한 줄. GPU 값은 `scripts/gpu.py`(바 % 도 같이 씀): NVIDIA는 드라이버의 NVML 라이브러리를 직접 부름(ctypes, nvidia-smi 실행 없음; CUDA = 연산 전용 프로세스의 사용률, 3D = 나머지), AMD는 amdgpu sysfs + DRM fdinfo(Compute·Copy·Encode·Decode), Intel은 DRM fdinfo(3D·Compute·Copy·Video) — AMD·Intel은 실제 카드로 시험 못 함. NVIDIA "Copy"(복사 엔진) 사용률은 NVML에 없어 PCIe 전송량(막대 = 지금 링크 대역 대비)으로 대신, PCIe는 쉴 때 낮은 세대로 내려가서 "(now 1.0)" 표시, 아래 상위 5개 앱(같은 이름 프로세스는 합침, `×n`). 탭: Overview / Processes(전체 목록, 스크롤). GPU 앱은 기본 `[3D]`(3D/연산 %, 3D 막대와 같은 값, `nvidia-smi pmon`) 순, 앱 목록(또는 `[3D]`)을 클릭하면 `[VRAM]` 순으로 전환. CPU 앱 %는 전체 CPU 기준(0.5초 측정) |
@@ -127,6 +128,7 @@
 | CPU·GPU·메모리 | 시스템 정보 팝업 | | | |
 | 네트워크 | 팝업 | 속도 ↔ IP 표시 | | |
 | 볼륨 | 팝업 | 음소거 | | ±1% |
+| 배터리(노트북만, 없으면 숨김) | 배터리·전원 프로필 팝업 | 다음 전원 프로필 | | |
 | 시계 | 시간 ↔ 날짜 | | | |
 | 알림 종 | 알림 센터 | 방해 금지 켜기/끄기 | | |
 | 전원 | 전원 팝업 | | | |
