@@ -71,7 +71,7 @@ def status():
                 seen.add(ssid)
                 nets.append({"ssid": ssid, "signal": int(sig or 0), "sec": "" if sec == "--" else sec,
                              "inUse": in_use == "*", "saved": ssid in saved, "auto": saved.get(ssid, False)})
-            nets.sort(key=lambda n: (not n["inUse"], -n["signal"]))
+            nets.sort(key=lambda n: (not n["inUse"], not n["saved"], -n["signal"]))   # connected, saved, others
         wifi = {"dev": wdev, "on": on, "nets": nets[:12]}
     return {"eth": eth, "vpn": vpn, "wifi": wifi}
 

@@ -195,7 +195,7 @@ ColumnLayout {
                 trail: p.busy[modelData.ssid] || ((modelData.inUse ? "Connected  " : modelData.saved && !modelData.auto ? "Manual  " : "")
                                                   + String(modelData.signal).padStart(3, " ") + "%")
                 trailMono: !p.busy[modelData.ssid]
-                muted: !modelData.inUse && !modelData.saved
+                // every name in white (gray was hard to read on the see-through popup); connected = blue stripe, on top
                 current: modelData.inUse
                 open: p.opts === modelData.ssid
                 onClicked: { p.opts = ""; p.wifiClick(modelData); }
