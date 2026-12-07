@@ -25,7 +25,7 @@ Singleton {
     Timer { interval: 30000; running: true; repeat: true; onTriggered: n.tick++ }
     // app names (as in the notification header) that never get the sound - e.g. ones that ring on their own
     readonly property var quietApps: []
-    // normal: a freedesktop theme sound name. Critical: sounds/critical.oga = two short 1 kHz beeps (made with
+    // normal: a freedesktop theme sound name. Critical: sounds/critical.oga = two quick 2 kHz beeps (made with
     // ffmpeg, see README; the theme's dialog-warning was too quiet to notice)
     readonly property string sound: "message-new-instant"
     readonly property string criticalSound: Qt.resolvedUrl("sounds/critical.oga").toString().replace(/^file:\/\//, "")

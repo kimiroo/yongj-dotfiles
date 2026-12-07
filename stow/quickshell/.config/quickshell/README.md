@@ -115,10 +115,10 @@
 
 ## 소리 파일
 
-`sounds/critical.oga`(위급 알림, 1 kHz 0.12초 × 2, 사이 0.09초) 만든 명령:
+`sounds/critical.oga`(위급 알림, 2 kHz 0.07초 × 2, 사이 0.05초) 만든 명령:
 
 ```
-ffmpeg -f lavfi -i "sine=frequency=1000:duration=0.12" -f lavfi -i "anullsrc=r=44100:cl=mono" \
-  -filter_complex "[0]volume=13dB,afade=t=in:d=0.01,afade=t=out:st=0.11:d=0.01,aresample=44100[b];[1]atrim=duration=0.09[s];[b]asplit[b1][b2];[b1][s][b2]concat=n=3:v=0:a=1" \
+ffmpeg -f lavfi -i "sine=frequency=2000:duration=0.07" -f lavfi -i "anullsrc=r=44100:cl=mono" \
+  -filter_complex "[0]volume=13dB,afade=t=in:d=0.005,afade=t=out:st=0.065:d=0.005,aresample=44100[b];[1]atrim=duration=0.05[s];[b]asplit[b1][b2];[b1][s][b2]concat=n=3:v=0:a=1" \
   -c:a libvorbis sounds/critical.oga
 ```
