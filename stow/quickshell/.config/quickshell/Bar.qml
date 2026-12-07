@@ -277,7 +277,7 @@ PanelWindow {
         }
         Sep { visible: bar.st?.gpu !== null }
         Seg {
-            glyphIcon: Icons.ram; glyphSize: 14; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
+            glyphIcon: Icons.ram; glyphSize: 13; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
             onClicked: bar.openPopup("sysinfo", "mem")
         }
         Sep {}
