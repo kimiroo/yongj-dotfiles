@@ -90,8 +90,12 @@ def grim_args(mode):
     if mode == "window" and FROZEN:
         picked = next((c for c in clients if box(c) == geom), None)
         if picked and not any(overlap(picked, c) for c in clients if c is not picked):
+            # Mango's window box includes its border: cut inside it (only the app, like grim -T)
             ox, oy = origin()
-            return ("crop", f"{picked['x'] - ox},{picked['y'] - oy} {picked['width']}x{picked['height']}")
+            b = mango_conf("borderpx", 2)
+            return ("crop", f"{picked['x'] - ox + b},{picked['y'] - oy + b} "
+                            f"{picked['width'] - 2 * b}x{picked['height'] - 2 * b}",
+                    mango_conf("border_radius", 0))
     if mode == "window" and FOCUS:
         # the chooser / slurp had the keyboard: the app now looks unfocused. Focus it again, let it redraw
         mmsg("dispatch", "focusid", f"client,{FOCUS}")
@@ -103,6 +107,18 @@ def grim_args(mode):
             # Mango 0.19) fail with "Invalid stride" -> fall back to the visible area
             tries.insert(0, ["-T", picked["foreign_toplevel_id"]])
     return tries
+
+
+def mango_conf(key, default):
+    """An integer setting from the Mango config (borderpx, border_radius), else Mango's default."""
+    try:
+        for line in open(os.path.expanduser("~/.config/mango/config.conf")):
+            k, _, v = line.partition("=")
+            if k.strip() == key:
+                return int(v.split("#")[0].strip())
+    except (OSError, ValueError):
+        pass
+    return default
 
 
 def overlap(a, b):
@@ -160,6 +176,7 @@ def main(argv):
         FOCUS = argv[argv.index("--focus") + 1]
     if "--delay" in argv:
         time.sleep(float(argv[argv.index("--delay") + 1]))
+    radius = 0      # window cut from the frozen picture with rounded corners: make the corners transparent
     if mode == "frozen":
         if len(argv) < 3:
             raise SystemExit(__doc__)
@@ -169,7 +186,7 @@ def main(argv):
         if tries is None:
             return 1  # cancelled
         if isinstance(tries, tuple):          # window not covered: cut it from the frozen picture
-            mode, src, geom = "frozen", FROZEN, tries[1]
+            mode, src, geom, radius = "frozen", FROZEN, tries[1], tries[2]
     if save:
         d = pictures_dir()
         os.makedirs(d, exist_ok=True)
@@ -185,7 +202,16 @@ def main(argv):
         else:
             xy, wh = geom.split()
             x, y = xy.split(",")
-            cmd = ["magick", src, "-crop", f"{wh}+{x}+{y}", "+repage", path]
+            cmd = ["magick", src, "-crop", f"{wh}+{x}+{y}", "+repage"]
+            if radius > 0:
+                # rounded-corner alpha mask (one corner drawn, then mirrored to the other three)
+                r = radius
+                cmd += ["(", "+clone", "-alpha", "extract", "-draw",
+                        f"fill black polygon 0,0 0,{r} {r},0 fill white circle {r},{r} {r},0",
+                        "(", "+clone", "-flip", ")", "-compose", "Multiply", "-composite",
+                        "(", "+clone", "-flop", ")", "-compose", "Multiply", "-composite", ")",
+                        "-alpha", "off", "-compose", "CopyOpacity", "-composite"]
+            cmd.append(path)
         if run(cmd).returncode != 0:
             run(["notify-send", "-u", "critical", "-a", "Screenshot", "Screenshot failed"])
             return 1

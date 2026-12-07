@@ -18,6 +18,7 @@
 - 선택 창은 Quickshell `Freeze.qml`(12-07, 전에는 `popups/Screenshot.qml`): `screenshot freeze`가 grim으로 전체를 한 장
   (`$XDG_RUNTIME_DIR/screenshot-freeze.png`, 약 0.1초) 찍고 `qs ipc call shot freeze`로 넘김 → 모니터마다 그 사진으로 덮음(영상·툴팁·메뉴가
   누른 순간 그대로). Region(그 위에서 드래그, 크기 표시)·Monitor·All은 그 사진에서 자름(`screenshot frozen`, magick).
-  Window는 덮개를 치우고 창을 고름(slurp): 다른 창에 안 가려졌으면 그것도 멈춘 사진에서 자름(누른 순간의 포커스 모양, 그림자 여백 없음),
+  Window는 덮개를 치우고 창을 고름(slurp): 다른 창에 안 가려졌으면 그것도 멈춘 사진에서 자름(누른 순간의 포커스 모양, 그림자 여백 없음;
+  Mango 테두리(`borderpx`, 기본 2) 안쪽만, `border_radius`를 켜면 모서리는 투명하게 깎음),
   가려졌으면 지금처럼 창 단위로 찍음(`grim -T`, 가려진 부분까지; 찍기 전에 원래 포커스 창에 포커스를 돌려줌). 덮개 층은 Mango 흐림·애니메이션 끔(`layer_name:screenshot`)
 - 도구: grim, slurp, wl-clipboard, libnotify, ImageMagick(magick) (전부 fedora). slurp 색은 팔레트
