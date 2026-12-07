@@ -1,4 +1,4 @@
-// One list line, the same in every panel: [icon] text [lock] ........ [trail]
+// One list line, the same in every panel: [icon] text [lock] ........ [trail] [action]
 // hover or key highlight = lighter background + blue stripe on the left; current = stripe only.
 import QtQuick
 import QtQuick.Layouts
@@ -23,10 +23,15 @@ Item {
     property bool danger: false        // icon turns red on hover (reboot, power off)
     property bool keyHighlight: false  // keyboard selection
     property real maxTextWidth: 260
-    readonly property bool hovered: mouse.containsMouse
-    readonly property bool hot: mouse.containsMouse || keyHighlight || open
+    // optional small button at the right end (clipboard pin): shown while the row is hot, or always when
+    // actionOn (then in the accent color)
+    property string actionGlyph: ""
+    property bool actionOn: false
+    readonly property bool hovered: mouse.containsMouse || act.containsMouse
+    readonly property bool hot: hovered || keyHighlight || open
     signal clicked()
     signal rightClicked()
+    signal actionClicked()
 
     implicitHeight: Theme.rowH
     implicitWidth: lay.implicitWidth + Theme.padL + Theme.padR
@@ -79,6 +84,10 @@ Item {
             font.family: row.trailMono ? Theme.mono : Theme.font; font.pixelSize: Theme.size
             color: Theme.muted
         }
+        Item {   // action button space: kept for every row of a list that has one, so trails line up
+            visible: row.actionGlyph !== ""
+            implicitWidth: 20; implicitHeight: 20
+        }
     }
     MouseArea {
         id: mouse
@@ -86,5 +95,20 @@ Item {
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: e => e.button === Qt.RightButton ? row.rightClicked() : row.clicked()
+    }
+    Text {
+        visible: row.actionGlyph !== "" && (row.hot || row.actionOn)
+        text: row.actionGlyph
+        anchors.right: parent.right; anchors.rightMargin: Theme.padR
+        anchors.verticalCenter: parent.verticalCenter
+        width: 20; horizontalAlignment: Text.AlignHCenter
+        font.family: Theme.icons; font.weight: 900; font.pixelSize: 12
+        color: act.containsMouse ? Theme.fg : row.actionOn ? Theme.accent : Theme.muted
+        MouseArea {   // above the row's own area: a click here is only the action
+            id: act
+            anchors.fill: parent; anchors.margins: -7
+            hoverEnabled: true
+            onClicked: row.actionClicked()
+        }
     }
 }

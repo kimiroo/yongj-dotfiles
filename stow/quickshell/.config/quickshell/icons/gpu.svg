@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512">
+  <!-- graphics card, solid like the Font Awesome icons next to it: bracket, board with two fans, PCIe tab -->
+  <g fill="#dfe3ea">
+    <path d="M0 64a32 32 0 0 1 32-32h16v448H32a32 32 0 0 1-32-32z"/>
+    <path fill-rule="evenodd" d="M96 96h496a48 48 0 0 1 48 48v208a48 48 0 0 1-48 48H96z
+      M248 152a96 96 0 1 0 0.1 0z M464 152a96 96 0 1 0 0.1 0z"/>
+    <circle cx="248" cy="248" r="36"/>
+    <circle cx="464" cy="248" r="36"/>
+    <path d="M160 400h288v40a24 24 0 0 1-24 24H184a24 24 0 0 1-24-24z"/>
+  </g>
+</svg>

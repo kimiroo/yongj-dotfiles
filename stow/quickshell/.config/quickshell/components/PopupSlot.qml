@@ -43,7 +43,10 @@ Rectangle {
         id: settle; interval: 16
         onTriggered: {
             slot.ready = true;
-            slot.item.forceActiveFocus();
+            // through the Loader (a focus scope): the popup's own `focus: true` item gets the keys - the search
+            // field of the launcher / app menu / clipboard. (item.forceActiveFocus() took it from the field:
+            // typing did nothing until the field was clicked.)
+            content.forceActiveFocus();
             if (slot.whenReady) slot.whenReady();
         }
     }

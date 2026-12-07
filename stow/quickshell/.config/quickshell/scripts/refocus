@@ -1,8 +1,14 @@
 #!/bin/sh
-# After a popup closes: give keyboard focus back to the window under the mouse (or the one focused before).
-# Mango only refocuses on pointer motion, so after clicking outside a popup the clicked window would stay
-# unfocused until the mouse moved. Called by shell.qml when the popup closes.
+# After a popup closes: give keyboard focus back to a window. Mango only refocuses on pointer motion, so
+# without this no window would have it until the mouse moved. Called by shell.qml when the popup closes.
+#   refocus <client id>   that window (the one focused when the popup opened: Esc, or a choice made in the
+#                         popup - the clipboard pastes into it), if it still exists; else as below
+#   refocus               the window under the mouse (after a click outside the popup), else the focused one
 sleep 0.05   # let the popup layer unmap first
+if [ -n "$1" ] && mmsg get all-clients 2>/dev/null | grep -q "\"id\":$1,"; then
+    mmsg dispatch focusid "client,$1" >/dev/null
+    exit 0
+fi
 pos=$(mmsg get cursorpos) || exit 0
 clients=$(mmsg get all-clients) || exit 0
 prev=$(mmsg get focusing-client 2>/dev/null)

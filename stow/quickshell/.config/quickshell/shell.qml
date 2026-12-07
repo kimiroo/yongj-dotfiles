@@ -75,8 +75,18 @@ ShellRoot {
     property real cursorX: 0        // pointer x on that screen
     property string pending: ""
     property int serial: 0          // +1 per open request: the window on `screen` loads it
-    // closed -> keyboard focus back to the window under the mouse (Mango would wait for pointer motion)
-    onCurrentChanged: if (current === "") Quickshell.execDetached([Quickshell.env("HOME") + "/.config/quickshell/scripts/refocus"])
+    // Closed -> keyboard focus back to a window (Mango would wait for pointer motion; scripts/refocus):
+    // the window that had it when the popup opened (Esc, a choice made in the popup - a clipboard paste
+    // must land there), or the one under the mouse after a click outside the popup (closeAtPointer()).
+    property string prevClient: ""  // Mango client id focused when the popup opened
+    property bool toPointer: false
+    function closeAtPointer() { toPointer = true; current = ""; }
+    onCurrentChanged: {
+        if (current !== "") return;
+        Quickshell.execDetached([Quickshell.env("HOME") + "/.config/quickshell/scripts/refocus"]
+            .concat(toPointer || prevClient === "" ? [] : [prevClient]));
+        toPointer = false;
+    }
     // Quickshell's own "config reloaded" notice (top left): not after a successful reload - files here are
     // reloaded often and the notice stayed while the pointer was over it. A failed reload still shows it.
     Connections {
@@ -113,14 +123,18 @@ ShellRoot {
         return true;
     }
 
-    // mmsg get cursorpos -> {"x":..,"y":..,"monitor":"DP-1"} (global coordinates)
+    // mmsg get cursorpos -> {"x":..,"y":..,"monitor":"DP-1"} (global coordinates), then the focused window
     Process {
         id: where
-        command: ["mmsg", "get", "cursorpos"]
+        command: ["sh", "-c", "mmsg get cursorpos; echo; mmsg get focusing-client"]
         stdout: StdioCollector {
             onStreamFinished: {
-                let c = null;
-                try { c = JSON.parse(text); } catch (e) {}
+                const lines = text.split("\n").filter(x => x.trim() !== "");
+                let c = null, f = null;
+                try { c = JSON.parse(lines[0]); } catch (e) {}
+                try { f = JSON.parse(lines[1]); } catch (e) {}
+                // only when nothing was open: switching popups keeps the window from before the first one
+                if (root.current === "") root.prevClient = f && f.id !== undefined ? String(f.id) : "";
                 const scr = c ? Quickshell.screens.find(s => s.name === c.monitor) : null;
                 root.screen = scr || Quickshell.screens[0];
                 root.cursorX = c && scr ? c.x - scr.x : root.screen.width / 2;
@@ -154,7 +168,7 @@ ShellRoot {
             WlrLayershell.keyboardFocus: mine ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             // click outside the panel (on any screen) = close
-            MouseArea { anchors.fill: parent; onPressed: root.current = "" }
+            MouseArea { anchors.fill: parent; onPressed: root.closeAtPointer() }
             Shortcut { sequence: "Escape"; onActivated: root.current = "" }
 
             property int front: 0    // which slot is on screen

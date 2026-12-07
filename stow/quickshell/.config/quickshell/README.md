@@ -20,15 +20,15 @@
 | caffeine | `popups/Caffeine.qml` | Disabled(끄기, 달 아이콘)·무기한·프리셋·직접 입력·화면 켜 두기(체크) (`~/.config/caffeine`) |
 | screenshot | `popups/Screenshot.qml` | Region/Window/Monitor/All, R W M A (`~/.config/screenshot`) |
 | launcher | `popups/Launcher.qml` | Super+Space(fuzzel 대체). 화면 가운데 위쪽 상자, 입력 = 앱 찾기(이름 정확 → 시작 → 단어 시작 → 포함 → 설명·키워드 → 글자 순서 "ffx"), 자주 실행한 앱이 위(`~/.local/state/quickshell/launcher.json`). `f ` 또는 `'`로 시작 = 파일(fuzzel-spotlight 색인, `spotlight --search-typed`, 열 때 홈 색인 갱신), Enter 열기·Ctrl+Enter 폴더 열기. ↑↓·Ctrl+J/K·Tab·PgUp/PgDn. Quickshell이 없으면 Super+Space는 예전 fuzzel |
-| display | `popups/Display.qml` + `scripts/display` | 바의 모니터 아이콘(트윙클 트레이처럼). 모니터마다 밝기 슬라이더(DDC/CI, ddcutil; 드래그 중 0.12초마다 전송)와 끄기/켜기(wlopm), "Turn off displays" = 전부 끄고 마우스·키보드 입력 시 다시 켜짐(swayidle; 켜진 마지막 모니터를 끄면 같은 방식). 바 아이콘 위 스크롤 = 전체 밝기 ±5. DDC/CI가 없는 모니터는 슬라이더 대신 안내. 모니터→I2C 버스 대응은 `$XDG_RUNTIME_DIR/display-ddc.json`에 캐시. GPU 아이콘은 모니터와 안 겹치게 게임패드로 바뀜 |
-| clipboard | `popups/Clipboard.qml` + `scripts/clip` | Super+V(cliphist-paste 대체). 가운데 상자, cliphist 기록 최신순, 입력 = 거르기. Enter·클릭 = 원래 창에 바로 붙여넣기(터미널은 Ctrl+Shift+V, `wtype`), Shift+Enter = 복사만, Del·우클릭 = 지우기, Clear = 전부. 이미지는 "Image 크기" 줄 |
+| display | `popups/Display.qml` + `scripts/display` | 바의 모니터 아이콘(트윙클 트레이처럼). 모니터마다 밝기 슬라이더(DDC/CI, ddcutil; 드래그 중 0.12초마다 전송)와 끄기/켜기(wlopm), "Turn off displays" = 전부 끄고 마우스·키보드 입력 시 다시 켜짐(swayidle; 켜진 마지막 모니터를 끄면 같은 방식). 바 아이콘 위 스크롤 = 전체 밝기 ±5. DDC/CI가 없는 모니터는 슬라이더 대신 안내. 모니터→I2C 버스 대응은 `$XDG_RUNTIME_DIR/display-ddc.json`에 캐시. 바 아이콘은 해(밝기) |
+| clipboard | `popups/Clipboard.qml` + `scripts/clip` | Super+V(cliphist-paste 대체). 가운데 상자, cliphist 기록 최신순, 입력 = 거르기. Enter·클릭 = 원래 창에 바로 붙여넣기(터미널은 Ctrl+Shift+V, `wtype`), Shift+Enter = 복사만, Del·우클릭 = 지우기, Clear = 기록 전부(고정은 남음). 이미지는 "Image 크기" 줄. **고정(pin)**: Ctrl+P 또는 줄 오른쪽 압정 → 맨 위에 늘 표시, 내용 사본을 `~/.local/share/quickshell/clip-pins/`에 따로 보관(기록 비우기·cliphist 개수 제한과 무관). 드롭다운 터미널(Super+`, `baseline.dropdown`)도 터미널로 침 |
 | notifications | `popups/Notifications.qml` | 알림 센터(swaync 대체): 바 종 아이콘 / Super+Shift+N. 최신순 카드(앱 아이콘·이름·시간, 제목, 본문 4줄, 그림, 버튼), 클릭 = 앱의 기본 동작, x = 지우기. 위에 Do not disturb·Clear all |
 | power-menu | `popups/PowerMenu.qml` | Super+Shift+Esc 키보드 전원 메뉴. 가운데, 선택은 Lock부터. ↑↓/JK/Tab + Enter·Space, 또는 글자 L E S H R P 바로. 바 버튼의 power 팝업(마우스 전용)과 같은 동작 |
 
 구조
 - `shell.qml`: IPC + 팝업 창(마우스가 있는 모니터, `mmsg get cursorpos`). 위치: left / right(위 모서리), cursor(마우스 아래 가운데), top(화면 위 가운데), spot(가운데 조금 위: 런처·클립보드·전원 메뉴)
 - `Theme.qml`: 팔레트(`~/.config/theme/colors.css` 값 복사 — 바꾸면 같이)와 글꼴·줄 치수
-- `components/`: MenuRow(줄: 호버 = 배경 + 왼쪽 파란 띠, current = 띠만), Heading(제목/소제목 + 오른쪽 버튼), Btn, Slider, Level,
+- `components/`: MenuRow(줄: 호버 = 배경 + 왼쪽 파란 띠, current = 띠만, 선택: 오른쪽 작은 버튼 `actionGlyph`), Heading(제목/소제목 + 오른쪽 버튼), Btn, Slider, Level,
   Field(입력칸, 포커스 중에도 안내 글자 보임), Note, Sep, Run(명령 실행, 암호는 stdin)
 - 새 팝업: `popups/X.qml` (`arg`, `corner`, `signal done()`, 선택 `panelWidth`, `ownFrame`(상자를 직접 그림, 앱 메뉴), `maxHeight`) + `shell.qml`의 `popups`에 등록
 - 구조(12-07 개편): 팝업이 열려 있는 동안 모니터마다 투명 창 하나(바 아래). 어느 모니터든 빈 곳 클릭 = 닫기.
@@ -36,8 +36,11 @@
   만들어지고, 다 되면(데이터 `loaded` + 한 프레임 뒤 레이아웃, 최대 1.5초) 옛 팝업과 한 번에 바뀜.
   → 작은 상자, 떴다 사라졌다 다시 뜨는 깜빡임이 구조적으로 안 생김
 - 새 팝업을 누르면 기존 팝업은 바로 닫히고, 새 것은 다 만들어진 뒤 뜸
-- 닫히면 `scripts/refocus`: 마우스 아래 창(없으면 전에 포커스된 창)에 `mmsg dispatch focusid`. Mango는 포인터가
-  움직여야 포커스를 다시 주므로, 바깥 클릭으로 닫은 뒤 그 창에 키 입력이 안 가던 것 해결
+- 닫히면 `scripts/refocus`가 창 하나에 `mmsg dispatch focusid`(Mango는 포인터가 움직여야 포커스를 다시 줌):
+  바깥 클릭으로 닫으면 마우스 아래 창, 그 밖(Esc, 팝업 안에서 고름)은 **팝업을 열 때 포커스였던 창**(shell.qml이 열 때
+  `mmsg get focusing-client`로 기억). 클립보드 붙여넣기가 마우스 아래의 엉뚱한 창으로 가던 것 해결
+- 키 입력: 팝업이 다 만들어지면 Loader(포커스 범위)에 포커스 → 팝업 안의 `focus: true` 항목(검색 칸)이 키를 받음.
+  전에는 팝업 자체에 포커스를 줘서 런처·앱 메뉴·클립보드 검색 칸을 한 번 눌러야 입력됐음
 - 데이터를 받아 오는 팝업(network·caffeine·power)은 `property bool loaded`를 둠(첫 데이터가 오면 true)
 - CPU/GPU/메모리는 틀이 정해져 있어 기다리지 않음: `SysCache.qml`(싱글턴)이 마지막 값을 들고 있다가
   자리 표시로 바로 보여 주고, 새 값이 같은 자리에 덮어씀. 셸 시작 때 한 번 미리 채움(`SysCache.warm()`)
@@ -75,8 +78,8 @@
 | `Bar.qml` | 모니터마다 하나(위쪽, top 레이어, 높이 30). 배치·모양은 Waybar 그대로. 클릭 → 팝업(`openPopup` → `shell.qml`의 toggle) |
 | `Mango.qml` | 싱글턴. `mmsg watch all-monitors` 한 줄씩 → 모니터별 태그·레이아웃·포커스 창. `onMonitor(이름, dispatch...)` = 그 모니터로 `focusmon` 후 실행 |
 | `BarData.qml` | 싱글턴. `scripts/barstat`(CPU·메모리·GPU·네트워크, 2초마다 JSON 한 줄), 카페인(30초 + `qs ipc call bar refresh`), GTK 다크(`gsettings monitor`) |
-| `Notifs.qml` | 싱글턴, 알림 서버(`org.freedesktop.Notifications`, swaync 대체). 모든 알림을 센터용으로 보관, 새 알림은 토스트. 방해 금지(`~/.local/state/quickshell/dnd`, 위급은 그래도 뜸). 일시 알림(transient)은 토스트만. `qs ipc call notifications toggleDnd / clear / count` |
-| `Toasts.qml` | 토스트: 포커스된 모니터 오른쪽 위(바 아래), 최대 5개, 6초(앱이 정한 시간이 있으면 그것, 위급은 닫을 때까지), 마우스를 올리면 멈춤. 클릭 = 기본 동작, x = 지우기. 시간이 지나 사라진 건 센터에 남음. 레이어 `notifications` |
+| `Notifs.qml` | 싱글턴, 알림 서버(`org.freedesktop.Notifications`, swaync 대체). 모든 알림을 센터용으로 보관, 새 알림은 토스트. 방해 금지(`~/.local/state/quickshell/dnd`, 위급은 그래도 뜸). 일시 알림(transient)은 토스트만. `qs ipc call notifications toggleDnd / clear / count`. 소리: 토스트마다 `canberra-gtk-play`(message-new-instant, 위급 = dialog-warning, 앱이 sound-name/sound-file을 주면 그것). 방해 금지로 토스트가 안 뜰 때, 앱이 suppress-sound를 줄 때(자기 소리를 냄), `quietApps`에 넣은 앱은 소리 없음 |
+| `Toasts.qml` | 토스트: 포커스된 모니터 오른쪽 위(바 아래), 밝은 배경 + 테두리(`Theme.borderHi`), 다 배치된 뒤(글 줄바꿈·그림, 약 0.1초) 한 번에 보임, 최대 5개, 6초(앱이 정한 시간이 있으면 그것, 위급은 닫을 때까지), 마우스를 올리면 멈춤. 클릭 = 기본 동작, x = 지우기. 시간이 지나 사라진 건 센터에 남음. 레이어 `notifications` |
 | `components/NotifCard.qml` | 토스트·센터 공용 알림 카드 |
 | `popups/TrayMenu.qml` | 트레이 아이콘 우클릭 메뉴(DBusMenu)를 우리 메뉴 모양으로. 하위 메뉴는 옆 상자. arg = 트레이 항목 id |
 
@@ -91,7 +94,8 @@
   다리 창 크기는 Mango 규칙에서 `width:32,height:32`(1은 100%로 읽혀 화면만 한 창이 됐었음)
 - 카페인 스크립트는 바뀔 때 `qs ipc call bar refresh`를 보냄(Waybar 신호도 남아 있지만 무해)
 - 알림 종: 숫자 = 센터에 있는 알림 수(파란색), 빗금 종 = 방해 금지. 클릭 = 센터, 우클릭 = 방해 금지 켜기/끄기
-- GPU 아이콘은 게임패드(모니터 아이콘은 디스플레이 팝업 버튼)
+- 아이콘: 밝기(디스플레이 팝업) = 해, 라이트/다크 전환 = 반원(해가 겹쳐서), GPU = `icons/gpu.svg`(직접 그린 그래픽카드:
+  Font Awesome에는 없고, 다들 쓰는 Nerd Font `nf-md-expansion_card`는 이 모노 글꼴에서 너무 작게 나옴)
 - 한/EN: Fcitx 트레이 항목 대신 글자 배지(Fcitx 아이콘 이름이 한글일 때 `fcitx-hangul` → "한", 아니면 "EN", 색은 늘 같음). 클릭 = 전환.
   Fcitx 원래 아이콘(`input-keyboard-symbolic`)은 Qt 아이콘 테마에 없어 깨진 격자로 나왔음
 - 아직 없음: 툴팁

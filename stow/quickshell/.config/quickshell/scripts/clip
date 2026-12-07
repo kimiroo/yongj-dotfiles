@@ -4,27 +4,57 @@
 #                                like Windows Win+V: Ctrl+Shift+V for terminals, Ctrl+V for the rest
 #   clip copy <cliphist line>    copy only
 #   clip delete <cliphist line>  remove it from the history
-#   clip wipe                    remove everything
-# Needs: cliphist (`wl-paste --watch cliphist store` runs from Mango), wl-clipboard, wtype; mmsg + jq.
-# (The pasting part came from the old stow/cliphist-paste module.)
+#   clip wipe                    remove the history (pins stay)
+#   clip pins                    pinned entries, newest first: "<pin id>\t<preview>" per line
+#   clip pin <cliphist line>     keep a copy of that entry as a pin (outlives wipe and the history limit)
+#   clip unpin <pin id>
+#   clip paste-pin|copy-pin <pin id>
+# Needs: cliphist (`wl-paste --watch cliphist store` runs from Mango), wl-clipboard, wtype, file; mmsg + jq.
+# Pins: ~/.local/share/quickshell/clip-pins/<id> (the content) + <id>.label (the preview cliphist showed).
 
-# Windows whose app_id matches this (case-insensitive regex) get Ctrl+Shift+V.
-TERMINALS="${CLIP_TERMINALS:-ghostty|foot|kitty|alacritty|wezterm|konsole|gnome-terminal|ptyxis|xterm}"
+# Windows whose app_id matches this (case-insensitive regex) get Ctrl+Shift+V
+# (baseline.dropdown = the Super+` Ghostty, which runs with its own app id).
+TERMINALS="${CLIP_TERMINALS:-ghostty|foot|kitty|alacritty|wezterm|konsole|gnome-terminal|ptyxis|xterm|baseline\.dropdown}"
 # Wait for the popup to close and the focus to return (seconds).
 DELAY="${CLIP_DELAY:-0.2}"
+PINS="${XDG_DATA_HOME:-$HOME/.local/share}/quickshell/clip-pins"
+
+send_paste() {
+    sleep "$DELAY"
+    app=$(mmsg get focusing-client 2>/dev/null | jq -r '.appid // empty' 2>/dev/null)
+    if printf '%s' "$app" | grep -qiE "$TERMINALS"; then
+        wtype -M ctrl -M shift v -m shift -m ctrl
+    else
+        wtype -M ctrl v -m ctrl
+    fi
+}
+pin_copy() {
+    f="$PINS/$(basename -- "$1")"
+    [ -f "$f" ] || exit 1
+    wl-copy -t "$(file -b --mime-type "$f")" < "$f"
+}
 
 case "$1" in
     paste|copy)
         printf '%s\n' "$2" | cliphist decode | wl-copy || exit 1
-        [ "$1" = copy ] && exit 0
-        sleep "$DELAY"
-        app=$(mmsg get focusing-client 2>/dev/null | jq -r '.appid // empty' 2>/dev/null)
-        if printf '%s' "$app" | grep -qiE "$TERMINALS"; then
-            wtype -M ctrl -M shift v -m shift -m ctrl
-        else
-            wtype -M ctrl v -m ctrl
-        fi ;;
+        [ "$1" = paste ] && send_paste ;;
+    paste-pin|copy-pin)
+        pin_copy "$2"
+        [ "$1" = paste-pin ] && send_paste ;;
     delete) printf '%s\n' "$2" | cliphist delete ;;
     wipe) cliphist wipe ;;
-    *) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 2 ;;
+    pins)
+        [ -d "$PINS" ] || exit 0
+        ls -1r "$PINS" | grep -v '\.label$' | while read -r id; do
+            printf '%s\t%s\n' "$id" "$(cat "$PINS/$id.label" 2>/dev/null)"
+        done ;;
+    pin)
+        mkdir -p "$PINS"
+        id=$(date +%s%N)
+        printf '%s\n' "$2" | cliphist decode > "$PINS/$id" || { rm -f "$PINS/$id"; exit 1; }
+        printf '%s' "${2#*	}" > "$PINS/$id.label" ;;
+    unpin)
+        id=$(basename -- "$2")
+        rm -f "$PINS/$id" "$PINS/$id.label" ;;
+    *) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

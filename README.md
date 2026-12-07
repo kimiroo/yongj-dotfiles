@@ -274,7 +274,7 @@ terra(`includepkgs=mangowm scenefx* terra-release`, `/etc/dnf/repos.override.d/`
 |---|---|---|
 | Super+Space | 런처: 앱 찾기, `f `/`'` + 이름 = 파일 | `qs ipc call popups toggle launcher ""` |
 | Super+Shift+N | 알림 센터 열기/닫기 (바 종 아이콘, 우클릭 = 방해 금지) | `qs ipc call popups toggle notifications ""` |
-| Super+V | 클립보드 기록 → 골라 Enter → **바로 붙여넣기** (Shift+Enter 복사만, Del 지우기) | `qs ipc call popups toggle clipboard ""` (붙여넣기 `~/.config/quickshell/scripts/clip`, 12-07까지 cliphist-paste 모듈) |
+| Super+V | 클립보드 기록 → 골라 Enter → **바로 붙여넣기** (Shift+Enter 복사만, Ctrl+P 고정, Del 지우기) | `qs ipc call popups toggle clipboard ""` (붙여넣기 `~/.config/quickshell/scripts/clip`, 12-07까지 cliphist-paste 모듈) |
 | Super+Shift+Esc | 키보드 전원 메뉴(가운데, ↑↓/JK·Enter, L E S H R P) | `qs ipc call popups toggle power-menu ""` |
 | Print | 영역 선택 캡처 | `slurp` → `grim` → `~/Pictures/Screenshots/날짜_시간.png` + 클립보드 + 알림. Esc=취소 |
 | Shift+Print | 전체 화면(두 모니터) 캡처 | 위와 같음, 영역 선택 없이 |
@@ -495,6 +495,7 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 패키지 정리(사용자): `sudo dnf remove waybar SwayNotificationCenter fuzzel` — 12-07 전환 확인 뒤
 - [ ] 바 툴팁(네트워크 SSID/IP, 블루투스 기기, 카페인 남은 시간 등 Waybar에 있던 것)
 - [ ] CPU·GPU·메모리 팝업(`popups/SysInfo.qml`) 레이아웃 더 보기 좋게: 지금은 표 + 막대만 늘어놓은 모양
+  (12-07 보고: GPU 팝업은 열 때 너비가 고정 안 되고 더 넓어지기도 함 — 값 길이에 따라 늘어남. 개편 때 너비 고정)
 - [ ] Mango 전용 Quickshell 연동은 없음(태그·창 정보는 `mmsg`로). Mango 쪽 IPC가 굳으면 생길 수 있음 — 지켜보기
 
 **시도해 볼 것** (자세한 건 [docs/keybindings.md](docs/keybindings.md) "Good to know")

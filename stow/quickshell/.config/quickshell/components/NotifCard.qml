@@ -17,10 +17,13 @@ Rectangle {
     signal activated()
     signal closeClicked()
     implicitHeight: lay.implicitHeight + 20
-    color: hover.hovered ? Theme.surface : Theme.bg
+    // toasts float over windows: a lighter box with a visible border; in the center it is a plain row
+    color: toast ? (hover.hovered ? "#2c323c" : Theme.surface2) : hover.hovered ? Theme.surface : Theme.bg
     border.width: toast ? 1 : 0
-    border.color: Theme.border
+    border.color: Theme.borderHi
 
+    // the picture (if any) is in, so the height is final (Toasts.qml shows a toast only then)
+    readonly property bool settled: pic.source == "" || pic.status !== Image.Loading
     readonly property bool critical: notif?.urgency === NotificationUrgency.Critical
     readonly property string icon: {
         const i = notif?.appIcon ?? "";
@@ -33,7 +36,7 @@ Rectangle {
     }
 
     HoverHandler { id: hover }
-    Rectangle { visible: c.critical; width: 3; height: parent.height; color: Theme.urgent }
+    Rectangle { visible: c.critical; x: c.border.width; y: c.border.width; width: 3; height: parent.height - 2 * y; color: Theme.urgent }
 
     MouseArea {
         anchors.fill: parent
@@ -109,6 +112,7 @@ Rectangle {
                 }
             }
             Image {
+                id: pic
                 visible: (c.notif?.image ?? "") !== "" && status === Image.Ready
                 source: c.notif?.image ?? ""
                 Layout.preferredWidth: 48; Layout.preferredHeight: 48

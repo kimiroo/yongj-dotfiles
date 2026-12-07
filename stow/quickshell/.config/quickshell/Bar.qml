@@ -35,6 +35,7 @@ PanelWindow {
         property string glyph: ""
         property string glyphFamily: Theme.icons
         property int glyphSize: 14
+        property string glyphImage: ""   // an SVG in icons/ instead of a font glyph (drawn glyphSize tall)
         property string label: ""
         property bool mono: false
         property color tint: Theme.fg
@@ -54,6 +55,15 @@ PanelWindow {
             x: seg.padL
             anchors.verticalCenter: parent.verticalCenter
             spacing: seg.gap
+            Image {
+                visible: seg.glyphImage !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                source: seg.glyphImage
+                height: seg.glyphSize
+                width: Math.round(height * 1.25)   // the SVGs here are 640x512, like Font Awesome's wide icons
+                sourceSize: Qt.size(width * 2, height * 2)
+                smooth: true; mipmap: true
+            }
             Text {
                 visible: seg.glyph !== ""
                 anchors.verticalCenter: parent.verticalCenter
@@ -235,12 +245,12 @@ PanelWindow {
             onRightClicked: Quickshell.execDetached([BarData.home + "/.config/caffeine/caffeine", "right-click"])
         }
         Seg {
-            glyph: BarData.dark ? "" : ""; glyphSize: 13
+            glyph: "\uf042"; glyphSize: 13   // half circle = light/dark (the sun is the displays button)
             onClicked: Quickshell.execDetached([BarData.home + "/.config/gtk-mode/gtk-mode", "toggle"])
         }
         // displays (like Twinkle Tray): brightness per monitor, turn off. Scroll = all monitors +-5
         Seg {
-            glyph: ""; glyphSize: 13
+            glyph: "\uf185"; glyphSize: 14   // sun (brightness), as Twinkle Tray / waybar backlight
             onClicked: bar.openPopup("display", "")
             onWheel: d => Quickshell.execDetached([BarData.home + "/.config/quickshell/scripts/display", "step", d > 0 ? "+5" : "-5"])
         }
@@ -262,8 +272,9 @@ PanelWindow {
         Sep {}
         Seg {
             visible: bar.st?.gpu !== null
-            // gamepad = GPU (the monitor icon is the displays button's; the Nerd Font graphics-card glyph is tiny)
-            glyph: "\uf11b"; glyphSize: 13
+            // graphics card, drawn for this bar (icons/gpu.svg): Font Awesome has none and the Nerd Font one
+            // (nf-md-expansion_card, what waybar setups use) comes out tiny in the mono font
+            glyphImage: Qt.resolvedUrl("icons/gpu.svg"); glyphSize: 14
             label: bar.st ? bar.pad(bar.st.gpu ?? "", 3) + "%" : ""; mono: true; padL: 6; padR: 6
             onClicked: bar.openPopup("sysinfo", "gpu")
         }

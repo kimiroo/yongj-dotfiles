@@ -1,6 +1,8 @@
 // Clipboard history (Super+V; replaces cliphist-paste's fuzzel list), like Windows Win+V: centered list of
-// what was copied (cliphist), newest first; type to filter. Enter / click = paste into the window you were
-// in (scripts/clip), Shift+Enter = copy only, Delete = remove the entry. "Clear" empties the history.
+// what was copied (cliphist), newest first, pinned entries on top; type to filter. Enter / click = paste into
+// the window you were in (scripts/clip; shell.qml gives that window the focus back), Shift+Enter = copy only,
+// Ctrl+P / the pin button = pin or unpin, Delete / right-click = remove. "Clear" empties the history; pins
+// stay (they are copies kept by scripts/clip, so they also outlive cliphist's limit).
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -12,19 +14,28 @@ ColumnLayout {
     id: p
     property string arg: ""
     property string corner: "spot"
-    property bool loaded: false
+    readonly property bool loaded: histLoaded && pinsLoaded
     signal done()
     spacing: 0
     property int panelWidth: 600
     readonly property int visibleRows: 10
     readonly property string clip: Quickshell.env("HOME") + "/.config/quickshell/scripts/clip"
 
-    property var entries: []      // cliphist lines: "<id>\t<preview>"
+    // entries: { pin: true, id, label } | { pin: false, line ("<cliphist id>\t<preview>"), label }
+    property var history: []
+    property var pins: []
+    property bool histLoaded: false
+    property bool pinsLoaded: false
+    // a pinned text that is also in the history shows once (as the pin)
+    readonly property var entries: {
+        const pinned = new Set(pins.map(x => x.label));
+        return pins.concat(history.filter(x => !pinned.has(x.label)));
+    }
     readonly property string query: search.text.trim().toLowerCase()
-    readonly property var shown: query === "" ? entries
-        : entries.filter(l => l.slice(l.indexOf("\t") + 1).toLowerCase().includes(query))
+    readonly property var shown: query === "" ? entries : entries.filter(x => x.label.toLowerCase().includes(query))
     property int sel: 0
     onQueryChanged: { sel = 0; list.positionViewAtBeginning(); }
+    function clampSel() { sel = Math.min(sel, Math.max(0, shown.length - 1)); }
 
     Process {
         id: lister
@@ -32,30 +43,63 @@ ColumnLayout {
         command: ["cliphist", "list"]
         stdout: StdioCollector {
             onStreamFinished: {
-                p.entries = text.split("\n").filter(l => l.includes("\t")).slice(0, 500);
-                p.sel = Math.min(p.sel, Math.max(0, p.shown.length - 1));
-                p.loaded = true;
+                p.history = text.split("\n").filter(l => l.includes("\t")).slice(0, 500)
+                    .map(l => ({ pin: false, line: l, label: l.slice(l.indexOf("\t") + 1) }));
+                p.clampSel();
+                p.histLoaded = true;
             }
         }
     }
-    function reload() { lister.running = false; lister.running = true; }
+    Process {
+        id: pinLister
+        running: true
+        command: [p.clip, "pins"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                p.pins = text.split("\n").filter(l => l.includes("\t"))
+                    .map(l => ({ pin: true, id: l.slice(0, l.indexOf("\t")), label: l.slice(l.indexOf("\t") + 1) }));
+                p.clampSel();
+                p.pinsLoaded = true;
+            }
+        }
+    }
+    // after pin/unpin (the script has to finish first)
+    Process {
+        id: pinRun
+        onExited: { pinLister.running = false; pinLister.running = true; }
+    }
 
-    function isImage(l) { return /^\d+\t\[\[ binary data /.test(l); }
-    function label(l) {
-        const t = l.slice(l.indexOf("\t") + 1);
-        const m = t.match(/^\[\[ binary data (.*) \]\]$/);
-        return m ? "Image  " + m[1] : t.replace(/\s+/g, " ").trim() || "(blank)";
+    function isImage(x) { return /^\[\[ binary data /.test(x.label); }
+    function label(x) {
+        const m = x.label.match(/^\[\[ binary data (.*) \]\]$/);
+        return m ? "Image  " + m[1] : x.label.replace(/\s+/g, " ").trim() || "(blank)";
     }
-    function use(l, pasteIt) {
-        if (!l) return;
+    function use(x, pasteIt) {
+        if (!x) return;
         done();
-        Quickshell.execDetached([clip, pasteIt ? "paste" : "copy", l]);
+        Quickshell.execDetached(x.pin ? [clip, pasteIt ? "paste-pin" : "copy-pin", x.id]
+                                      : [clip, pasteIt ? "paste" : "copy", x.line]);
     }
-    function remove(l) {
-        if (!l) return;
-        entries = entries.filter(x => x !== l);
-        sel = Math.min(sel, Math.max(0, shown.length - 1));
-        Quickshell.execDetached([clip, "delete", l]);
+    function remove(x) {
+        if (!x) return;
+        if (x.pin) {
+            pins = pins.filter(y => y !== x);
+            Quickshell.execDetached([clip, "unpin", x.id]);
+        } else {
+            history = history.filter(y => y !== x);
+            Quickshell.execDetached([clip, "delete", x.line]);
+        }
+        clampSel();
+    }
+    function togglePin(x) {
+        if (!x || pinRun.running) return;
+        if (x.pin) {
+            pinRun.command = [clip, "unpin", x.id];
+            pins = pins.filter(y => y !== x);    // shows again as a history entry if it is still there
+        } else {
+            pinRun.command = [clip, "pin", x.line];
+        }
+        pinRun.running = true;
     }
     function move(d) {
         if (shown.length === 0) return;
@@ -71,6 +115,7 @@ ColumnLayout {
         else if (e.key === Qt.Key_PageUp) move(-visibleRows);
         else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) use(shown[sel], !(e.modifiers & Qt.ShiftModifier));
         else if (e.key === Qt.Key_Delete) remove(shown[sel]);
+        else if (ctrl && e.key === Qt.Key_P) togglePin(shown[sel]);
         else return;
         e.accepted = true;
     }
@@ -88,8 +133,8 @@ ColumnLayout {
         }
         Btn {
             text: "Clear"
-            enabled: p.entries.length > 0
-            onClicked: { Quickshell.execDetached([p.clip, "wipe"]); p.entries = []; }
+            enabled: p.history.length > 0
+            onClicked: { Quickshell.execDetached([p.clip, "wipe"]); p.history = []; p.clampSel(); }
         }
     }
 
@@ -106,12 +151,15 @@ ColumnLayout {
             required property int index
             width: list.width
             text: p.label(modelData)
-            maxTextWidth: 520
-            glyph: p.isImage(modelData) ? "" : ""
+            maxTextWidth: 500
+            glyph: p.isImage(modelData) ? "\uf03e" : ""   // image
             glyphSlot: true
+            actionGlyph: "\uf08d"   // thumbtack
+            actionOn: modelData.pin
             keyHighlight: index === p.sel
             onClicked: p.use(modelData, true)
             onRightClicked: p.remove(modelData)
+            onActionClicked: p.togglePin(modelData)
         }
     }
 
@@ -123,7 +171,7 @@ ColumnLayout {
     }
     Text {
         visible: p.shown.length > 0
-        text: "Enter paste · Shift+Enter copy · Del / right-click remove"
+        text: "Enter paste · Shift+Enter copy · Ctrl+P pin · Del / right-click remove"
         Layout.leftMargin: Theme.padL
         Layout.bottomMargin: 8
         font.family: Theme.font; font.pixelSize: 11
