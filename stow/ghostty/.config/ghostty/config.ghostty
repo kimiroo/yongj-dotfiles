@@ -8,6 +8,10 @@ font-size = 12
 theme = xterm
 # bold text in the bright color (8-15), like the text console / classic xterm: bold blue = #5c5cff, not #0000ee
 bold-is-bright = true
+# Too-dark text (e.g. 256-color gray 240 on this background) is brightened until it reaches this contrast
+# ratio against the background color (#1a1a1a; Ghostty ignores the see-through part, so the blur must stay
+# dark - it does: Mango blur brightness). 1 = off, 3 = readable; colors already bright enough don't change
+minimum-contrast = 3
 
 # See-through background: what is behind (windows, wallpaper) shows through, blurred by Mango (blur=1 in
 # stow/mango config.conf). Text and cell colors stay solid; only the background is see-through
