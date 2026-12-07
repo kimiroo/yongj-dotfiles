@@ -5,6 +5,9 @@
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=mango
 export XDG_SESSION_DESKTOP=mango
+# user programs installed to ~/.local/bin (yazi, starship, scripts): only zsh added it, so anything started
+# from Mango, the launcher or a .desktop file (Super+E -> ghostty -e yazi) could not find them
+export PATH="$HOME/.local/bin:$PATH"
 # systemd-cat: Mango's log goes to the journal (journalctl -t mango) instead of flashing on the console
 # before the first frame (it runs as mango itself, same process)
 exec systemd-cat -t mango mango

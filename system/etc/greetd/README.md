@@ -22,7 +22,7 @@
   greetd는 그리터가 끝나야 세션을 시작함(최대 5초 기다린 뒤 강제 종료). `greeter`가 `exec qs`였을 때는 뒤에 띄운
   kanshi가 cage를 붙잡아 그리터가 안 끝나서 로그인마다 5초씩 멈춰 있었음 → qs가 끝나면 kanshi를 끄고 종료
 - 비밀번호가 틀리면 greetd가 세션을 스스로 끝냄 → 그리터가 다시 취소하지 않음(했더니 "Connection refused"가 "Wrong password"를 덮었음)
-- `../../usr/local/bin/mango-session`: GDM이 넣어 주던 `XDG_SESSION_TYPE=wayland`·`XDG_CURRENT_DESKTOP=mango`·
+- `../../usr/local/bin/mango-session`: PATH 앞에 `~/.local/bin`(yazi 등, 12-07 — 전에는 zsh에서만 붙어 Super+E·.desktop이 못 찾음), GDM이 넣어 주던 `XDG_SESSION_TYPE=wayland`·`XDG_CURRENT_DESKTOP=mango`·
   `XDG_SESSION_DESKTOP=mango`를 넣고 `mango` 실행(포털·Quickshell 등 사용자 서비스가 이 값을 씀)
 - 배경 `/etc/greetd/background.png`: `wallpaper set`이 알려 주는 sudo 명령으로 복사(greetd 사용자는 홈을 못 읽음)
 - 왜 greetd: GDM은 GNOME 쪽(무겁고 꾸미기 어려움). greetd는 화면 없이 로그인만 맡아 그리터를 마음대로 고를 수 있음
