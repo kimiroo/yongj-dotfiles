@@ -6,5 +6,4 @@ profile desk {
     # DP-2
     output "@@@ BM22LH 0000000000001" enable mode 1920x1080@60.000Hz position 2560,0 scale 1 transform normal
     exec [ -x ~/.config/kanshi/xwayland-primary ] && ~/.config/kanshi/xwayland-primary
-    exec [ -x ~/.config/mango/scripts/scratchpad-fix ] && ~/.config/mango/scripts/scratchpad-fix
 }

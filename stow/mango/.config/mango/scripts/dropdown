@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""dropdown: Super+` drop-down terminal (Ghostty, app id baseline.dropdown), always in the right place.
+
+Mango's named scratchpad (toggle_named_scratchpad) shows / hides it, but the size and place from the
+window_rule (width 0.7, height 0.5, top-center) are only applied when the window first opens. After a monitor
+goes away and comes back (hibernate, monitor off), Mango moves the window and it shows up off-center, or gets
+stuck in a limbo (has a tag but stays hidden; toggle can't find it and opens a second one). So each press:
+  1. close stuck ones (scratchpad, hidden, but with a tag) and extra copies (keep one: the visible one,
+     else the newest)
+  2. toggle_named_scratchpad (opens Ghostty if there is none)
+  3. if it is now shown: set 70 % x 50 % of its monitor, centered, just under the bar (movewin/resizewin =
+     absolute pixels for a client id)
+Closing loses that terminal's shell. Needs: mmsg. Bound in ../config.conf (SUPER+grave).
+"""
+import json
+import subprocess
+import time
+
+APP = "baseline.dropdown"
+CMD = "ghostty --class=baseline.dropdown --env=NO_FASTFETCH=1"   # NO_FASTFETCH: no banner (stow/zsh/.zshrc)
+W, H = 0.7, 0.5
+TOP = 38          # fallback top of the usable area (bar 30 + outer gap 8) when no tiled window shows it
+
+
+def get(*what):
+    return json.loads(subprocess.run(["mmsg", "get", *what], capture_output=True, text=True, timeout=5).stdout)
+
+
+def dispatch(*args):
+    subprocess.run(["mmsg", "dispatch", ",".join(str(a) for a in args[0])] + list(args[1:]),
+                   capture_output=True, timeout=5)
+
+
+def mine(clients):
+    return [c for c in clients if c.get("appid") == APP]
+
+
+def main():
+    clients = get("all-clients").get("clients", [])
+    drop = mine(clients)
+    stuck = [c for c in drop if not c.get("is_visible") and c.get("tags")]
+    ok = [c for c in drop if c not in stuck]
+    keep = next((c for c in ok if c.get("is_visible")), None) or max(ok, key=lambda c: c["id"], default=None)
+    for c in drop:
+        if keep is None or c["id"] != keep["id"]:
+            dispatch(["killclient"], f"client,{c['id']}")
+
+    dispatch(["toggle_named_scratchpad", APP, "none", CMD])
+
+    # shown now? (a new Ghostty needs a moment to map)
+    c = None
+    for _ in range(40 if keep is None else 5):
+        c = next((c for c in mine(get("all-clients").get("clients", [])) if c.get("is_visible")), None)
+        if c:
+            break
+        time.sleep(0.05)
+    if not c:
+        return                                  # it was hidden
+    mon = next((m for m in get("all-monitors").get("monitors", []) if m["name"] == c["monitor"]), None)
+    if not mon:
+        return
+    tiled = [x["y"] for x in get("all-clients").get("clients", [])
+             if x.get("monitor") == mon["name"] and x.get("is_visible") and not x.get("is_floating")]
+    top = min(tiled) if tiled else mon["y"] + TOP
+    w, h = round(mon["width"] * W), round(mon["height"] * H)
+    x, y = mon["x"] + (mon["width"] - w) // 2, top
+    if (c["x"], c["y"], c["width"], c["height"]) != (x, y, w, h):
+        dispatch(["resizewin", w, h], f"client,{c['id']}")
+        dispatch(["movewin", x, y], f"client,{c['id']}")
+
+
+if __name__ == "__main__":
+    main()
