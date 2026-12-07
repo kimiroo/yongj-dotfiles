@@ -2,8 +2,8 @@
 // Every notification is kept (tracked) for the center (popups/Notifications.qml) until dismissed there;
 // new ones also show as a toast (Toasts.qml) unless Do Not Disturb is on (critical ones always do).
 // DND is kept across restarts in ~/.local/state/quickshell/dnd.
-// Sound: each toast plays the freedesktop "message-new-instant" (critical: "dialog-warning") through
-// canberra-gtk-play, or the sound the app asked for (sound-name / sound-file hints). None when DND hides the
+// Sound: each toast plays `sound` (critical: always `criticalSound`) through canberra-gtk-play, or the sound
+// the app asked for (sound-name / sound-file hints). None when DND hides the
 // toast, when the app says suppress-sound (it plays its own), or for apps in quietApps below.
 pragma Singleton
 import Quickshell
@@ -25,6 +25,10 @@ Singleton {
     Timer { interval: 30000; running: true; repeat: true; onTriggered: n.tick++ }
     // app names (as in the notification header) that never get the sound - e.g. ones that ring on their own
     readonly property var quietApps: []
+    // normal: a freedesktop theme sound name. Critical: sounds/critical.oga = two short 1 kHz beeps (made with
+    // ffmpeg, see README; the theme's dialog-warning was too quiet to notice)
+    readonly property string sound: "message-new-instant"
+    readonly property string criticalSound: Qt.resolvedUrl("sounds/critical.oga").toString().replace(/^file:\/\//, "")
 
     NotificationServer {
         id: server
@@ -56,8 +60,8 @@ Singleton {
         const h = notif.hints || {};
         if (h["suppress-sound"] || quietApps.includes(notif.appName)) return;
         const file = String(h["sound-file"] || ""), name = String(h["sound-name"] || "");
-        const how = file !== "" ? ["-f", file]
-                  : ["-i", name || (notif.urgency === NotificationUrgency.Critical ? "dialog-warning" : "message-new-instant")];
+        const how = notif.urgency === NotificationUrgency.Critical ? ["-f", criticalSound]
+                  : file !== "" ? ["-f", file] : ["-i", name || sound];
         Quickshell.execDetached(["canberra-gtk-play"].concat(how, ["-d", "notification"]));
     }
     function hideToast(notif) {

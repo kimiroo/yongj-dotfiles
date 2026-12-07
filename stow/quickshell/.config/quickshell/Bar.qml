@@ -257,7 +257,7 @@ PanelWindow {
             readonly property var adapter: Bluetooth.defaultAdapter
             readonly property var conn: adapter ? adapter.devices.values.filter(x => x.connected) : []
             visible: adapter !== null
-            glyph: "\uf294"; glyphFamily: "Font Awesome 7 Brands"; glyphSize: 14; gap: 8   // bare B rune: the round badge's cut-out B smudged
+            glyph: "\uf293"; glyphFamily: "Font Awesome 7 Brands"; glyphSize: 16; gap: 8   // 16: at 14 the cut-out B smudged
             label: conn.length ? conn[0].name : ""
             tint: !adapter?.enabled ? Theme.muted : conn.length ? Theme.accent : Theme.fg
             onClicked: bar.openPopup("bluetooth", "")
@@ -287,7 +287,10 @@ PanelWindow {
             property bool showIp: false
             readonly property var n: bar.st?.net ?? null
             readonly property bool up: n && (n.kind === "ethernet" || n.kind === "wifi")
-            glyph: showIp && up ? "" : !n ? "" : n.kind === "wifi" ? "" : up ? "" : ""
+            // wired (and the IP view) = drawn Ethernet socket (Icons.qml), Wi-Fi, or a broken link when down
+            glyphIcon: up && (showIp || n.kind !== "wifi") ? Icons.ethernet : null
+            glyph: glyphIcon ? "" : !n ? "" : n.kind === "wifi" ? "\uf1eb" : "\uf127"
+            glyphSize: glyphIcon ? 13 : 14
             gap: 7
             label: !up ? "" : showIp ? n.ip : "↓" + bar.pad(bar.rate(n.rx), 5) + " ↑" + bar.pad(bar.rate(n.tx), 5)
             mono: true; padL: 6; padR: 6
