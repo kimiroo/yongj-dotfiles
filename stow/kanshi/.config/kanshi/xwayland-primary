@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""xwayland-primary: make the primary monitor (~/.config/kanshi/primary) the primary one for X11 apps too.
+
+X11 apps under XWayland (Proton/Wine games, Steam) open on XWayland's "primary" output, which Mango
+doesn't set: it was DP-2 (the small monitor), so games started there. This sets it with
+`xrandr --output <port> --primary`. Runs from every kanshi profile (`exec` line, written by monitor-save),
+so it is redone after login, hotplug and monitors waking up. Without a primary file: the biggest monitor.
+XWayland may not be up yet when kanshi starts: retries for ~15 s. Needs: wlr-randr, xrandr (Fedora).
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+PRIMARY = os.path.expanduser("~/.config/kanshi/primary")
+
+
+def criteria(o):
+    return " ".join([o.get("make") or "Unknown", o.get("model") or "Unknown", o.get("serial") or "Unknown"])
+
+
+def port():
+    outs = [o for o in json.loads(subprocess.run(["wlr-randr", "--json"], capture_output=True, text=True,
+                                                  check=True).stdout) if o.get("enabled")]
+    want = open(PRIMARY).readline().strip() if os.path.exists(PRIMARY) else ""
+    o = next((o for o in outs if criteria(o) == want), None)
+    if not o and outs:
+        def area(o):
+            m = next((m for m in o.get("modes", []) if m.get("current")), {})
+            return m.get("width", 0) * m.get("height", 0)
+        o = max(outs, key=area)
+    return o["name"] if o else None
+
+
+def main():
+    if not os.environ.get("DISPLAY"):
+        return
+    for _ in range(30):
+        try:
+            p = port()
+            if p and subprocess.run(["xrandr", "--output", p, "--primary"], capture_output=True).returncode == 0:
+                return
+        except (subprocess.CalledProcessError, FileNotFoundError, json.JSONDecodeError):
+            pass
+        time.sleep(0.5)
+    sys.exit("xwayland-primary: could not set the XWayland primary output")
+
+
+if __name__ == "__main__":
+    main()

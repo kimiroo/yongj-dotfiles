@@ -15,6 +15,7 @@ import subprocess
 import sys
 
 CONFIG = os.path.expanduser("~/.config/kanshi/config")
+EXEC_LINE = "    exec [ -x ~/.config/kanshi/xwayland-primary ] && ~/.config/kanshi/xwayland-primary"
 HEADER = "# kanshi profiles: written by monitor-save (see README.md). Hand edits are kept.\n"
 
 
@@ -58,7 +59,10 @@ def main():
     crits = {criteria(o) for o in outs}
     name = sys.argv[1] if len(sys.argv) > 1 else "_".join(
         sorted(re.sub(r"\W+", "-", o.get("model") or o["name"]).strip("-") for o in outs))
-    block = f"profile {name} {{\n" + "\n".join(directive(o) for o in sorted(outs, key=lambda o: o["name"])) + "\n}\n"
+    # exec: X11 apps (games) open on the primary monitor too (xwayland-primary; skipped where it is missing,
+    # e.g. the login screen, which reads a copy of this file)
+    block = (f"profile {name} {{\n" + "\n".join(directive(o) for o in sorted(outs, key=lambda o: o["name"]))
+             + "\n"+EXEC_LINE+"\n}\n")
 
     text = open(CONFIG).read() if os.path.exists(CONFIG) else HEADER
     for pname, ptext, pcrits in parse_profiles(text):

@@ -16,7 +16,10 @@
 
 - 모니터는 포트 이름(DP-1) 대신 "제조사 모델 일련번호"로 구분 → 다른 포트에 꽂아도 같은 모니터로 인식.
 - 같은 조합의 프로필은 새로 저장할 때 교체됨. `config`는 손으로 고쳐도 됨(`man 5 kanshi`).
+- **게임(X11 앱)도 주 모니터에**: XWayland는 주 모니터를 따로 가짐(Mango가 안 정해 DP-2였음 → 블루아카이브가 작은
+  모니터에 뜸). 프로필마다 `exec … xwayland-primary`가 `primary`의 모니터를 XWayland 주 모니터로(`xrandr --primary`).
+  monitor-save가 이 줄을 자동으로 넣음. 확인: `xrandr --listmonitors`에서 `*`가 붙은 쪽
 - kanshi는 Mango 시작 시 실행(`exec_once=kanshi`). 설정을 고친 뒤 즉시 적용: `kanshictl reload`.
 
 ## 의존성
-kanshi, wlr-randr, wdisplays (모두 Fedora 공식 저장소), python3
+kanshi, wlr-randr, wdisplays, xrandr (모두 Fedora 공식 저장소), python3

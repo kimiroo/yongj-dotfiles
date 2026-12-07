@@ -5,4 +5,5 @@ profile desk {
     output "LG Electronics LG ULTRAGEAR 208NTTQBM225" enable mode 2560x1440@164.958Hz position 0,0 scale 1 transform normal
     # DP-2
     output "@@@ BM22LH 0000000000001" enable mode 1920x1080@60.000Hz position 2560,0 scale 1 transform normal
+    exec [ -x ~/.config/kanshi/xwayland-primary ] && ~/.config/kanshi/xwayland-primary
 }
