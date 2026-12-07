@@ -21,6 +21,7 @@ Scope {
     property string mon: ""            // monitor under the mouse at the key press: the chooser goes there
     property int ox: 0                 // global position of the picture's top-left corner
     property int oy: 0
+    property string focusId: ""        // the focused window at the key press (Window gives it the focus back)
     property int serial: 0             // same file every time: force Image to reload it
     property bool selecting: false     // Region: dragging a rectangle
     readonly property bool active: image !== ""
@@ -30,7 +31,7 @@ Scope {
     function run(args) { const img = image; close(); Quickshell.execDetached([script].concat(args(img))); }
     function take(mode) {
         if (mode === "region") { selecting = true; return; }
-        if (mode === "window") { run(img => ["window", "--save", "--delay", "0.2"]); return; }
+        if (mode === "window") { run(img => ["window", "--save", "--delay", "0.2"].concat(root.focusId ? ["--focus", root.focusId] : [])); return; }
         const s = mode === "monitor" ? Quickshell.screens.find(x => x.name === root.mon) : null;
         run(img => ["frozen", img, s ? cut(s.x, s.y, s.width, s.height) : "all", "--save"]);
     }
@@ -39,8 +40,8 @@ Scope {
 
     IpcHandler {
         target: "shot"
-        function freeze(image: string, mon: string, ox: int, oy: int): void {
-            root.ox = ox; root.oy = oy; root.mon = mon; root.selecting = false;
+        function freeze(image: string, mon: string, ox: int, oy: int, focus: string): void {
+            root.ox = ox; root.oy = oy; root.mon = mon; root.focusId = focus; root.selecting = false;
             root.serial++;
             root.image = image;
         }

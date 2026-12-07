@@ -11,6 +11,8 @@
   screenshot frozen <png> <x,y WxH|all> [--save]
                                  cut a rectangle (picture coordinates) from that frozen picture
   --delay <seconds>              wait first (Window from the chooser uses it so the cover is gone)
+  --focus <client id>            window: give this window the focus back before taking it (the chooser and
+                                 slurp took the keyboard, so the app would be drawn unfocused: grey title bar)
 
 Always copies the PNG to the clipboard; --save also writes it to
 $(xdg-user-dir PICTURES)/Screenshots/YYYYMMDD_HHMMSS.png. A notification shows the result
@@ -28,6 +30,9 @@ sys.dont_write_bytecode = True
 # slurp colors = desktop-baseline palette (~/.config/theme/colors.css)
 SLURP = ["slurp", "-b", "#14161a80", "-c", "#7ebae4ff", "-s", "#7ebae41a", "-B", "#7ebae41a",
          "-w", "2", "-F", "Pretendard JP Variable"]
+
+
+FOCUS = ""   # --focus <client id>
 
 
 def run(cmd, **kw):
@@ -78,6 +83,10 @@ def grim_args(mode):
     if r.returncode != 0 or not geom:
         return None
     tries = [["-g", geom]]
+    if mode == "window" and FOCUS:
+        # the chooser / slurp had the keyboard: the app now looks unfocused. Focus it again, let it redraw
+        mmsg("dispatch", "focusid", f"client,{FOCUS}")
+        time.sleep(0.15)
     if mode == "window":
         picked = next((c for c in clients if box(c) == geom), None)
         if picked and picked.get("foreign_toplevel_id"):
@@ -98,7 +107,8 @@ def freeze():
     ox = min((m["x"] for m in mons), default=0)     # grim's picture starts at the layout's top-left
     oy = min((m["y"] for m in mons), default=0)
     mon = mmsg("get", "cursorpos").get("monitor") or ""
-    if run(["qs", "ipc", "call", "shot", "freeze", path, mon, str(ox), str(oy)]).returncode != 0:
+    focus = str(mmsg("get", "focusing-client").get("id", ""))   # for Window: give it back before the shot
+    if run(["qs", "ipc", "call", "shot", "freeze", path, mon, str(ox), str(oy), focus]).returncode != 0:
         run(["notify-send", "-u", "critical", "-a", "Screenshot", "Screenshot chooser failed",
              "Quickshell is not running"])
         return 1
@@ -125,6 +135,9 @@ def main(argv):
     mode, save = argv[0], "--save" in argv
     if mode == "freeze":
         return freeze()
+    global FOCUS
+    if "--focus" in argv:
+        FOCUS = argv[argv.index("--focus") + 1]
     if "--delay" in argv:
         time.sleep(float(argv[argv.index("--delay") + 1]))
     if mode == "frozen":
