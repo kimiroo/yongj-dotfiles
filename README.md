@@ -443,6 +443,12 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
   "태그는 있는데 안 보이는" 상태로 굳고 두 번째 창이 생겼음(kanshi에서 닫던 첫 방법은 다른 경우를 놓침) → Super+` 가
   `~/.config/mango/scripts/dropdown`을 거쳐, 누를 때마다 굳은·여분 창을 닫고 보여 줄 때 크기·위치를 다시 맞춤.
   확인: Hibernate 뒤 Super+` 가 위쪽 가운데에 하나만
+- [ ] **반투명·흐림(12-07)**: 터미널·팝업·메뉴 뒤가 흐리게 비침(Mango `blur_optimized=0` = 실제 뒤 창까지), 상단바는 Quickshell이
+  바탕화면을 직접 흐림(`components/BarBackdrop.qml`, 깜박임 없음). 시험: `wallpaper set ~/.config/wallpaper/blur-test.png`
+  → 밝은 줄 위 글씨가 읽히는지 → 원래 이미지로 다시 `set`. 바탕화면을 바꾸면 상단바도 따라 바뀌는지
+- [ ] 팝업 안쪽 칸(버튼·입력칸·숫자 칸·막대·호버 줄)과 알림 토스트도 반투명(12-07): 읽기 괜찮은지, 알림 센터 카드
+- [x] 너무 어두운 글씨(256색 회색 240 등)가 터미널에서 읽힘(Ghostty `minimum-contrast = 3`, 12-07)
+- [ ] `wine-vdesktop`(12-07): 블루 아카이브 포커스 잃어도 로딩바 없음·한글 입력 확인됨. 새 게임에 쓸 때 목록에서 골라 켜기
 - [ ] Super+F 전체 화면, Super+T/Enter 터미널, Super+Shift+Escape 전원 메뉴(마우스 있는 모니터에 뜨는지)
 - [ ] 앱에 돌려준 키: 브라우저 Ctrl+1~9 탭, 글 입력 중 Ctrl+←/→ 단어 이동
 - [ ] 가운데 클릭: 선택한 글자가 붙여넣어지지 않음, 링크 가운데 클릭 = 새 탭
@@ -533,7 +539,6 @@ sudo snapper -c root undochange 1..2      # 그 변경 되돌리기 (파일 단�
 - [ ] 새 설치용 앱 목록: 셸/WM 12-07 갱신([docs/apps.md](docs/apps.md)), 남은 결정: nautilus, 설치 이미지, android-tools·gcc-c++·cmake·python3-devel 용도
 - [ ] NFS/SMB 붙인 뒤 spotlight `external_roots` 추가
 - [x] git 원격 저장소(12-07): https://github.com/kimiroo/yongj-dotfiles (공개). 비밀(WireGuard 설정·키 등)은 절대 넣지 않음
-- [ ] (선택) Firefox 탭·주소창도 직각으로: `userChrome.css` 모듈
 - [x] Hibernate 준비(12-07): 디스크 스왑파일 32G(`/swap`, btrfs 서브볼륨, SELinux swapfile_t) + dracut resume, `CanHibernate=yes`, 런처·메뉴에 Hibernate 생김
 - [x] 확인(12-07): 실제 Hibernate → 꺼짐 → 디스크 암호 → 창·앱 그대로
 - [ ] (맨 나중, 지금도 충분) 캡처 개선 (`stow/screenshot`):
