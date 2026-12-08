@@ -368,25 +368,28 @@ PanelWindow {
             onRightClicked: adapter.enabled = !adapter.enabled
         }
         Sep {}
-        // CPU / GPU / memory / network: icons only (the numbers made the bar busy, the network rate jumped every
-        // second); values in the tooltip and the popup
         Seg {
-            glyph: ""; padL: 10
+            glyph: ""; label: bar.st ? bar.pad(bar.st.cpu, 3) + "%" : ""; mono: true; padL: 10; padR: 6
             tip: bar.st ? "CPU " + bar.st.cpu + "%" : ""
             onClicked: bar.openPopup("sysinfo", "cpu")
         }
+        Sep {}
         Seg {
             visible: bar.st?.gpu !== null
             glyphIcon: Icons.gpu   // Icons.qml
+            label: bar.st ? bar.pad(bar.st.gpu ?? "", 3) + "%" : ""; mono: true; padL: 6; padR: 6
             tip: bar.st?.gpu != null ? "GPU " + bar.st.gpu + "%" : ""
             onClicked: bar.openPopup("sysinfo", "gpu")
         }
+        Sep { visible: bar.st?.gpu !== null }
         Seg {
-            glyphIcon: Icons.ram
+            glyphIcon: Icons.ram; label: bar.st ? bar.pad(bar.st.mem, 3) + "%" : ""; mono: true; padL: 6; padR: 6
             tip: bar.st ? "Memory " + bar.st.mem + "%" : ""
             onClicked: bar.openPopup("sysinfo", "mem")
         }
-        // network: icon only (rates in the tooltip); right-click = show the IP/prefix next to it
+        Sep {}
+        // network: icon only (12-08: the live rate jumped every second; rates are in the tooltip);
+        // right-click = show the IP/prefix next to it
         Seg {
             id: netSeg
             property bool showIp: false
