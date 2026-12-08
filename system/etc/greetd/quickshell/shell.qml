@@ -28,7 +28,8 @@ ShellRoot {
     readonly property string clockFont: mono ? monoFont : font
     readonly property string nameFont: mono ? monoFont : font
 
-    readonly property string sessionCmd: "/usr/local/bin/mango-session"
+    // GREETER_SESSION: set by the NixOS greetd config (the script lives in the Nix store there)
+    readonly property string sessionCmd: Quickshell.env("GREETER_SESSION") || "/usr/local/bin/mango-session"
     // the monitor for the clock and the sign-in box: GREETER_PRIMARY (port name, set by /usr/local/bin/greeter
     // from /etc/greetd/primary) -> a built-in laptop panel -> the biggest monitor
     readonly property string primary: Quickshell.env("GREETER_PRIMARY") || ""
