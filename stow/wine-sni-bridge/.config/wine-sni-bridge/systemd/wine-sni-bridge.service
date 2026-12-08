@@ -5,6 +5,6 @@ Documentation=https://github.com/waliori/wine-sni-bridge
 # it needs Xwayland (DISPLAY) and Waybar's StatusNotifierWatcher.
 
 [Service]
-ExecStart=/usr/bin/python3 %h/.config/wine-sni-bridge/wine-sni-bridge.py --byte-order network
+ExecStart=/usr/bin/env python3 %h/.config/wine-sni-bridge/wine-sni-bridge.py --byte-order network
 Restart=on-failure
 RestartSec=5

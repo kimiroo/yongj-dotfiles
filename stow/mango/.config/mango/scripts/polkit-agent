@@ -1,0 +1,9 @@
+#!/bin/sh
+# polkit-agent: the admin password window (mate-polkit) for this session, started by Mango (exec_once).
+# Its program is not on PATH (libexec), and the folder differs per OS: Fedora /usr/libexec, NixOS the system
+# profile (/run/current-system/sw/libexec) or the user's profiles. First one found wins.
+for d in /usr/libexec /run/current-system/sw/libexec "/etc/profiles/per-user/$USER/libexec" "$HOME/.nix-profile/libexec"; do
+    [ -x "$d/polkit-mate-authentication-agent-1" ] && exec "$d/polkit-mate-authentication-agent-1"
+done
+echo "polkit-agent: mate-polkit not found" >&2
+exit 1

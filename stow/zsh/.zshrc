@@ -124,11 +124,19 @@ else
   PROMPT='%F{cyan}%3~%f %(?.%F{green}.%F{red})❯%f '   # until Starship is installed
 fi
 
-# ---------- plugins (Fedora packages) ----------
+# ---------- plugins (Fedora packages / Nix) ----------
+# the first share/ dir that has the plugin: Fedora /usr/share, NixOS system packages, home-manager / nix profile
+_plugin() {
+  local d
+  for d in /usr/share /run/current-system/sw/share /etc/profiles/per-user/$USER/share $HOME/.nix-profile/share; do
+    [[ -r $d/$1/$1.zsh ]] && { source $d/$1/$1.zsh; return; }
+  done
+}
 # grey suggestion from history while typing; → or End takes it
-[[ -r /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+_plugin zsh-autosuggestions
 # command colors; must be sourced last (it wraps every widget defined before it)
-[[ -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+_plugin zsh-syntax-highlighting
+unfunction _plugin
 
 # ---------- fastfetch on start ----------
 # only in a real terminal window (not `zsh -c ...`, not when output is piped); `NO_FASTFETCH=1 zsh` skips it

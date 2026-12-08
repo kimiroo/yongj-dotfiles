@@ -1,4 +1,4 @@
-#!/usr/bin/python3 -I
+#!/usr/bin/env -S python3 -I
 # BlueZ pairing agent for the Bluetooth popup (popups/Bluetooth.qml, BtAgent.qml). Without an agent BlueZ refuses
 # every pairing that needs a yes/no ("No agent available for request type 2", 12-08 on the laptop). GNOME brings
 # its own; Mango does not.

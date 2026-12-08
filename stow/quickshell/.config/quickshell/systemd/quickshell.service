@@ -5,6 +5,6 @@ Documentation=https://quickshell.org
 # Restart: Quickshell 0.2.1 crashed once (SIGSEGV in its IPC server, 12-07): the bar comes back by itself.
 
 [Service]
-ExecStart=/usr/bin/qs -n
+ExecStart=/usr/bin/env qs -n
 Restart=on-failure
 RestartSec=2

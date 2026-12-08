@@ -1,7 +1,7 @@
 /* desktop-baseline GTK3 theme "Baseline-dark" = adw-gtk3-dark + our palette (~/.config/theme/colors.css).
    Only colors here; square corners are in ~/.config/gtk-3.0/gtk.css (needs user priority).
    Switched by gtk-mode (light: Baseline, dark: Baseline-dark). Docs: stow/gtk/README.md */
-@import url("file:///usr/share/themes/adw-gtk3-dark/gtk-3.0/gtk.css");
+@import url("../../adw-gtk3-dark/gtk-3.0/gtk.css");
 
 @define-color accent_bg_color #5277c3;
 @define-color accent_fg_color #ffffff;
